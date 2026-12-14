@@ -2,8 +2,9 @@ import type { PublicKey } from "@solana/web3.js";
 import { createAssociatedTokenAccountIdempotentInstruction, getMinimumBalanceForRentExemptAccount } from "@solana/spl-token";
 import bs58 from "bs58";
 import { collectedPlayers, enumKey, IDL, PROGRAM_ID, toBn, TOKEN_PROGRAM_ID, type EscrowProgram, type MatchAccount } from "../src/chain/escrow.js";
-import { ata, mint, onlySol, requireFeeFunds } from "./_lib.js";
-import { dbSelect, dbUpdate, withinLimit, withinSharedLimit } from "./_db.js";
+import { PRICE_TIERS } from "../src/state/types.js";
+import { ata, entryUnits, mint, onlySol, requireFeeFunds } from "./_lib.js";
+import { DB_ENABLED, dbSelect, dbUpdate, dbUpsert, usdc, withinLimit, withinSharedLimit } from "./_db.js";
 import { hasMatchRecovery, reconcileClosedMatches } from "./_sponsorBudget.js";
 
 /**
@@ -75,6 +76,25 @@ export async function closeFinished(p: EscrowProgram, id: bigint, m: MatchAccoun
     .accountsPartial({ authority, mint: mint(), feeAta: ata(m.feeWallet), tokenProgram: TOKEN_PROGRAM_ID })
     .preInstructions([createAssociatedTokenAccountIdempotentInstruction(authority, ata(m.feeWallet), m.feeWallet, mint(), TOKEN_PROGRAM_ID)])
     .rpc();
+}
+
+// Call after every claim has succeeded. A missing opening row must not
+// leave a refunded game looking pending after its account is reclaimed.
+// A sweep may arrive after the last claim, with zero remaining stakes.
+export async function recordRefund(id: bigint, m: MatchAccount): Promise<boolean> {
+  if (enumKey(m.state) !== "cancelled" || collectedPlayers(m).length !== 0) return false;
+  if (!DB_ENABLED) return true;
+  const stakers = m.players.filter((p) => enumKey(p.status) === "refunded").length;
+  const state = stakers > 0 ? "refunded" : "closed";
+  if (m.economyVersion !== 7) return dbUpdate("matches", { id: id.toString() }, { state });
+  const entry = BigInt(m.entry.toString());
+  const tier = PRICE_TIERS.find((t) => entryUnits(t) === entry);
+  if (!tier) return false;
+  return dbUpsert("matches", {
+    id: id.toString(), tier: tier.id, entry: usdc(entry), stakers, fee: 0,
+    economy_version: m.economyVersion, winner_weights: m.winnerWeights.slice(0, m.winnerCount),
+    state,
+  });
 }
 
 const MATCH_DISCRIMINATOR = bs58.encode(
@@ -181,14 +201,14 @@ export async function sweepOwed(p: EscrowProgram, payer: PublicKey, until: numbe
       }
       out.refunded++;
       console.log("[sweep] every stake returned", { id: id.toString(), stakes: owed });
-      await dbUpdate("matches", { id: id.toString() }, { state: "refunded" });
     }
     // Nothing is owed now; the close only reclaims rent, and can wait a sweep.
     if (Date.now() > until) continue;
     try {
       if (staleOpen) await p.methods.cancel(toBn(id)).accountsPartial({ authority: payer }).rpc();
-      await closeFinished(p, id, await p.account.match.fetch(pubkey), payer);
-      if (!owed) await dbUpdate("matches", { id: id.toString() }, { state: "closed" });
+      const after = await p.account.match.fetch(pubkey);
+      if (!await recordRefund(id, after)) continue;
+      await closeFinished(p, id, after, payer);
     } catch (e) {
       console.error("[sweep] not closed yet", { id: id.toString(), error: (e as Error).message });
     }

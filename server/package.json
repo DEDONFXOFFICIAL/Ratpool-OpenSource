@@ -1,0 +1,9 @@
+{
+  "name": "ratpool-rooms",
+  "private": true,
+  "description": "RatPool room server for Cloudflare Workers.",
+  "devDependencies": {
+    "wrangler": "^4.132.0"
+  },
+  "license": "AGPL-3.0-only"
+}

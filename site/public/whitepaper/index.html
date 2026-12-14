@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0a09" />
+    <meta name="description" content="RatPool White Paper v0.3: skill-based USDC arena pools, progression, payouts, escrow, security and risks. Live on Solana devnet with test USDC." />
+    <title>RatPool White Paper</title>
+    <link rel="canonical" href="https://www.ratpool.example/whitepaper/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="RatPool White Paper" />
+    <meta property="og:description" content="Skill-based USDC arena pools on Solana: progression, payouts, the escrow, security and risks." />
+    <meta property="og:url" content="https://www.ratpool.example/whitepaper/" />
+    <meta property="og:image" content="https://www.ratpool.example/assets/hero/war.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/assets/badge.png" />
+    <link rel="preload" href="/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: Anton;
+        src: url('/fonts/anton-400.woff2') format('woff2');
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #0b0a09;
+        --panel: #14110e;
+        --bone: #ece5d6;
+        --text: #d0c8b8;
+        --muted: #a99f8d;
+        --gold: #d8ad4e;
+        --line: #2c2721;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse 80% 460px at 80% 0, rgba(198, 42, 42, 0.09), transparent), var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        font-size: 17px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; text-underline-offset: 4px; }
+      a:hover { color: var(--gold); }
+      a:focus-visible { outline: 3px solid #f0cd6e; outline-offset: 5px; }
+      ::selection { background: #c62a2a; color: #fff; }
+      .wrap { width: min(68ch, calc(100% - 40px)); margin-inline: auto; }
+      .site-header { padding-block: 22px; border-bottom: 1px solid var(--line); }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--bone);
+        font-family: Anton, Impact, system-ui, sans-serif;
+        font-size: 24px;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+      }
+      .brand img { display: block; }
+      main { padding-block: clamp(48px, 8vw, 88px); }
+      .document-head { padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+      h1, h2, h3 {
+        color: var(--bone);
+        font-family: Anton, Impact, system-ui, sans-serif;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        line-height: 1.15;
+        text-transform: uppercase;
+        text-wrap: balance;
+      }
+      h1 { margin: 0; font-size: clamp(44px, 8vw, 72px); }
+      h2 { margin: 0 0 20px; font-size: clamp(29px, 5vw, 36px); }
+      h3 { margin: 30px 0 16px; font-size: 23px; color: var(--gold); }
+      .version { margin: 18px 0 0; color: var(--muted); font-size: 13px; letter-spacing: 0.02em; }
+      p { margin: 0 0 20px; }
+      .opening { margin-top: 28px; }
+      .status { border-left: 2px solid var(--gold); padding-left: 18px; color: var(--bone); }
+      section { margin-top: 48px; }
+      table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+      caption { text-align: left; color: var(--muted); font-size: 13px; padding-bottom: 12px; }
+      th, td { padding: 12px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+      thead { background: var(--panel); color: var(--bone); }
+      tbody th { font-weight: 400; }
+      .number { text-align: right; white-space: nowrap; }
+      .table-scroll { overflow-x: auto; }
+      .site-footer { border-top: 1px solid var(--line); background: var(--panel); padding-block: 28px; color: var(--muted); font-size: 13px; }
+      .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 28px; }
+      .site-footer .credit { flex-basis: 100%; margin: 0; font-size: 11px; opacity: 0.7; }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="RatPool home"><img src="/assets/badge.png" width="32" height="35" alt="" /> RATPOOL</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <article aria-labelledby="paper-title">
+        <header class="document-head">
+          <h1 id="paper-title">RatPool White Paper</h1>
+          <p class="version">v0.5 · Updated 30 November 2026</p>
+        </header>
+        <div class="opening">
+          <p>RatPool is a real-time multiplayer 2D arena shooter on Solana. Players compete with guns, grenades, jetpacks and a cutlass, earning points from kills and from holding a moving zone. Paid pools distribute 90% of the players' USDC stakes to the top seven by score, with 10% allocated to the platform. An on-chain escrow program collects stakes when a room locks, settles the payouts and returns stakes in full if settlement misses its deadline. Google sign-in, an embedded wallet and sponsored transactions make the game accessible without a seed phrase or SOL.</p>
+          <p class="status">RatPool is live on Solana devnet with test USDC. Mainnet follows an independent audit.</p>
+        </div>
+        <nav aria-label="Table of contents">
+          <h2>Contents</h2>
+          <ol>
+            <li><a href="#introduction">Introduction</a></li>
+            <li><a href="#solution">The solution</a></li>
+            <li><a href="#match">Gameplay</a></li>
+            <li><a href="#rooms">Pools and progression</a></li>
+            <li><a href="#economics">Economics</a></li>
+            <li><a href="#technology">Technology</a></li>
+            <li><a href="#fair">Security and fairness</a></li>
+            <li><a href="#roadmap">Roadmap</a></li>
+            <li><a href="#risks">Risks and disclaimer</a></li>
+            <li><a href="#credits">Credits</a></li>
+          </ol>
+        </nav>
+        <section aria-labelledby="introduction">
+          <h2 id="introduction">1. Introduction</h2>
+          <p>Play-to-earn games often build their reward systems around a token. Token ownership and early participation can matter more than performance in the game. That model ties the player experience to demand for an asset as well as to the quality of play.</p>
+          <p>Crypto onboarding adds another barrier. Installing a wallet, managing a seed phrase and acquiring a network token can interrupt a player before a match begins. RatPool addresses these problems through skill-based competition with USDC stakes and an account flow that handles the wallet and network fees within the game.</p>
+        </section>
+        <section aria-labelledby="solution">
+          <h2 id="solution">2. The solution</h2>
+          <p>RatPool organises arena matches into pools with a fixed USDC entry. Every player in a pool enters on the same stake. Performance determines the finishing order, and the top seven receive a defined share of the pool.</p>
+          <p>Rewards come from the players' own stakes. RatPool has no token, and pool payouts do not depend on token issuance or rewards for early holders. Free Play provides a way to learn the game without a stake.</p>
+        </section>
+        <section aria-labelledby="match">
+          <h2 id="match">3. Gameplay</h2>
+          <p>Rats fight in a real-time 2D arena using guns, grenades, jetpacks and a cutlass. Movement, aim and position all affect the result. Points come from kills and from holding a moving zone, so the contest rewards both combat and control of space.</p>
+          <p>The 1 and 10 USDC pools run for five minutes. The 20 and 50 USDC pools run for ten minutes. The room server owns the match clock and scores.</p>
+          <h3>Free Play</h3>
+          <p>The Yards offer ten-minute Free Play matches against bots with zero stake. Eligible finishes earn points on a separate leaderboard for human players. First through seventh earn 50, 45, 40, 30, 25, 20 and 15 points respectively. Finishes from 8th to 40th earn 10 points. Bots don’t appear on the leaderboard.</p>
+        </section>
+        <section aria-labelledby="rooms">
+          <h2 id="rooms">4. Pools and progression</h2>
+          <div class="table-scroll">
+            <table>
+              <caption>Pool entry, match length and unlock requirements</caption>
+              <thead><tr><th scope="col">Pool</th><th scope="col" class="number">Entry (USDC)</th><th scope="col" class="number">Minutes</th><th scope="col">Unlock requirement</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">The Drain</th><td class="number">1</td><td class="number">5</td><td>Starting pool</td></tr>
+                <tr><th scope="row">Sewer Works</th><td class="number">10</td><td class="number">5</td><td>2 matches in the 1 USDC pool</td></tr>
+                <tr><th scope="row">The Furnace</th><td class="number">20</td><td class="number">10</td><td>2 matches in the 10 USDC pool</td></tr>
+                <tr><th scope="row">The Vault</th><td class="number">50</td><td class="number">10</td><td>2 matches in the 20 USDC pool</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>The lobby</h3>
+          <p>A pool starts with at least 25 players with approved entries and holds up to forty. Joining approves exactly one entry; no funds move while players wait in the lobby.</p>
+          <p>The room shares a one-minute lobby timer. While fewer than 25 players have approved entries, the minute restarts. The room can lock at the end of the first minute if 25–40 players are ready. The escrow then collects the stakes. Approving an entry and collecting it are separate steps.</p>
+          <h3>The unlock ladder</h3>
+          <p>The 1 USDC pool is open from the start. The 10 USDC pool unlocks after 2 matches in the 1 USDC pool. The 20 USDC pool unlocks after 2 matches in the 10 USDC pool. The 50 USDC pool unlocks after 2 matches in the 20 USDC pool.</p>
+        </section>
+        <section aria-labelledby="economics">
+          <h2 id="economics">5. Economics</h2>
+          <p>The seven highest-scoring players share 90% of the pot. Their shares of the full pot, from first through seventh, are 20%, 18%, 16%, 12%, 10%, 8% and 6%. RatPool keeps 10%. Eighth place and below receive zero of the pot.</p>
+          <div class="table-scroll">
+            <table>
+              <caption>Examples for full 40-player rooms. All amounts are test USDC. Each payout includes the winner’s original entry. Percentages are of the full pot.</caption>
+              <thead><tr><th scope="col">Entry</th><th scope="col" class="number">Pot</th><th scope="col" class="number">Platform (10%)</th><th scope="col" class="number">1st (20%)</th><th scope="col" class="number">2nd (18%)</th><th scope="col" class="number">3rd (16%)</th><th scope="col" class="number">4th (12%)</th><th scope="col" class="number">5th (10%)</th><th scope="col" class="number">6th (8%)</th><th scope="col" class="number">7th (6%)</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">1</th><td class="number">40</td><td class="number">4</td><td class="number">8</td><td class="number">7.20</td><td class="number">6.40</td><td class="number">4.80</td><td class="number">4</td><td class="number">3.20</td><td class="number">2.40</td></tr>
+                <tr><th scope="row">10</th><td class="number">400</td><td class="number">40</td><td class="number">80</td><td class="number">72</td><td class="number">64</td><td class="number">48</td><td class="number">40</td><td class="number">32</td><td class="number">24</td></tr>
+                <tr><th scope="row">20</th><td class="number">800</td><td class="number">80</td><td class="number">160</td><td class="number">144</td><td class="number">128</td><td class="number">96</td><td class="number">80</td><td class="number">64</td><td class="number">48</td></tr>
+                <tr><th scope="row">50</th><td class="number">2,000</td><td class="number">200</td><td class="number">400</td><td class="number">360</td><td class="number">320</td><td class="number">240</td><td class="number">200</td><td class="number">160</td><td class="number">120</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Placement points</h3>
+          <p>The top seven in staked matches earn 100, 90, 80, 60, 50, 40 and 30 base points, multiplied by 1×, 2×, 3× or 4× for the 1, 10, 20 or 50 test USDC pool respectively. Finishes from 8th to 40th earn 10 points each.</p>
+          <h3 id="invites">Invite rewards</h3>
+          <p>Direct inviters earn 20 referral leaderboard points when their invitee finishes in the top seven of a staked match, or 5 points for a top-seven Free Play finish. These points have no USDC payout.</p>
+          <h3>No token or pay-to-win</h3>
+          <p>RatPool has no token. The store sells weapons with trade-offs, never health, armour or a bigger share of the pool. Buying a weapon does not change the payout formula.</p>
+          <p>Players never pay network fees. The platform sponsors every transaction, including entry approvals, collection, settlement and refunds. No SOL is needed to play.</p>
+        </section>
+        <section aria-labelledby="technology">
+          <h2 id="technology">6. Technology</h2>
+          <h3 id="access">Clients and accounts</h3>
+          <p>RatPool runs in the browser at <a href="/play">ratpool.example/play</a> and as an Android app downloaded from <a href="/">ratpool.example</a>. Sign-in is Google only. An embedded Solana wallet is created for the player, with no seed phrase to manage and no SOL required.</p>
+          <h3>The room server</h3>
+          <p>The room server owns health, scores, the clock and the zone. It checks every hit against the shot that caused it and reports the finishing order for settlement. The platform admits on-chain seats only for players actually seated in the room.</p>
+          <h3 id="escrow">The escrow lifecycle</h3>
+          <p>RatPool uses a non-custodial, on-chain escrow built as an Anchor program on Solana. Stakes are collected into a vault owned by the match and controlled by the program. Each match fixes its fee, fee destination, minimum players, payout weights and refund delay when it is created.</p>
+          <ol>
+            <li><strong>Approve.</strong> Joining approves exactly one entry. Nothing moves while the player waits in the lobby.</li>
+            <li><strong>Collect.</strong> When the room locks, the program collects the approved stakes into the match's vault.</li>
+            <li><strong>Settle.</strong> The room server signs the finishing order. The escrow pays the top seven and the platform in one settlement.</li>
+            <li><strong>Refund.</strong> If a match is not paid within 30 minutes of collection, settlement is refused and every stake is returned in full. No fee is deducted, and the platform pays the network fees.</li>
+          </ol>
+        </section>
+        <section aria-labelledby="fair">
+          <h2 id="fair">7. Security and fairness</h2>
+          <h3>Escrow guarantees and limits</h3>
+          <p>Escrow separates the collection and distribution of stakes from the game server. The program applies the match's fixed payout rules and refund deadline. It does not observe the arena or verify who won: the room server reports the results, and the escrow trusts them. Players therefore rely on the server's integrity for the finishing order.</p>
+          <p>The program's upgrade key is held offline. It is a single key for now; a multisig is planned before or at mainnet. The key that pays out cannot change the program. The current single upgrade key remains a trust dependency because its holder can change the program.</p>
+          <h3>Fair play</h3>
+          <p>RatPool never flags a player for skill. Only physically impossible actions are measured, such as moving or firing faster than the game allows. The room server checks every hit against the shot that caused it while retaining control of health, scores, the clock and the zone.</p>
+          <h3>Transaction checks and audit</h3>
+          <p>The app checks every transaction before the wallet signs it. This check sits alongside the escrow rules and the separation between the payout and upgrade keys. Mainnet follows an independent audit; the current deployment remains on devnet.</p>
+        </section>
+        <section aria-labelledby="roadmap">
+          <h2 id="roadmap">8. Roadmap</h2>
+          <ol>
+            <li><strong>Current deployment:</strong> live multiplayer pools on Solana devnet with test USDC, browser access and the Android app.</li>
+            <li><strong>Independent audit:</strong> complete the audit and address its findings before mainnet.</li>
+            <li><strong>Upgrade governance:</strong> replace the single offline upgrade key with a multisig before or at mainnet.</li>
+            <li><strong>Mainnet:</strong> move to mainnet after the independent audit.</li>
+          </ol>
+        </section>
+        <section aria-labelledby="risks">
+          <h2 id="risks">9. Risks and disclaimer</h2>
+          <p>RatPool currently runs on Solana devnet. Test USDC has no cash value. The pool amounts and examples in this paper describe the accounting rules, not cash earnings available from the current deployment.</p>
+          <p>Competitive pool play involves the risk of losing the entry stake. A top-seven finish is never guaranteed. Service interruptions, network disruption, software defects and compromised results reporting can affect matches or the timing of transactions. Escrow cannot establish the accuracy of the server's finishing order.</p>
+          <p>This paper describes the project and is not financial advice. Access to RatPool and paid pools is subject to applicable law and availability by jurisdiction.</p>
+        </section>
+        <section aria-labelledby="credits">
+          <h2 id="credits">10. Credits</h2>
+          <p class="credit">Firearm recordings by Vincent Sevedge, <a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>.</p>
+        </section>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap"><a href="/">RatPool home</a><a href="/play">Play RatPool</a><a href="mailto:support@ratpool.example">Support</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/responsible-play/">Responsible play</a><a href="https://x.com/Ratpoolxyz" target="_blank" rel="noopener">X</a><a href="https://www.tiktok.com/@ratpoolxyz" target="_blank" rel="noopener">TikTok</a><a href="https://www.youtube.com/@ratpoolxyz" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/ratpoolxyz" target="_blank" rel="noopener">Instagram</a><a href="https://t.me/ratpoolxyz" target="_blank" rel="noopener">Telegram</a></div>
+    </footer>
+  </body>
+</html>

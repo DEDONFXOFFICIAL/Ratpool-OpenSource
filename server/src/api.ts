@@ -15,7 +15,7 @@
 export interface Env {
   ROOM: DurableObjectNamespace;
   LOBBY: DurableObjectNamespace;
-  /** The site whose /api this room server drives, e.g. https://www.ratpool.xyz */
+  /** The site whose /api this room server drives, e.g. https://www.ratpool.example */
   API_URL: string;
   /**
    * The room server's own signing key: Ed25519, PKCS#8, base64. Held by
@@ -135,15 +135,17 @@ export async function signSettlement(
   startedAt: number,
   ranking: string[],
   winnerCount = 7,
+  draw = false,
 ): Promise<{ message: string; signature: string } | null> {
   try {
     const key = signingKey(env);
     const program = env.ESCROW_PROGRAM?.trim();
     if (!key || !program) return null;
     if (!Number.isInteger(winnerCount) || winnerCount < 1 || winnerCount > SIGNED_RANKING) return null;
+    if (draw && ranking.length) return null;
     const wallets = [...new Set(ranking)].slice(0, winnerCount).map(addressBytes);
-    if (!wallets.length) return null;
-    const domain = new TextEncoder().encode(SETTLE_DOMAIN);
+    if (!draw && !wallets.length) return null;
+    const domain = new TextEncoder().encode(draw ? "ratpool-refund-v7" : SETTLE_DOMAIN);
     if (!Number.isSafeInteger(startedAt) || startedAt <= 0) return null;
     const msg = new Uint8Array(domain.length + 32 + 8 + 8 + 1 + 32 * wallets.length);
     msg.set(domain, 0);
@@ -173,7 +175,7 @@ export class ApiError extends Error {
 }
 
 /** POST to the site's /api, signed. Throws ApiError with the function's own message. */
-export async function api<T>(env: Env, path: string, body: unknown): Promise<T> {
+export async function api<T>(env: Env, path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   const text = JSON.stringify(body);
   const headers: Record<string, string> = { "content-type": "application/json" };
   const ts = String(Date.now());
@@ -187,7 +189,7 @@ export async function api<T>(env: Env, path: string, body: unknown): Promise<T> 
     headers["x-room-sig-v"] = signed.v;
     headers["x-room-signature"] = signed.sig;
   }
-  const res = await fetch(env.API_URL.replace(/\/$/, "") + path, { method: "POST", headers, body: text });
+  const res = await fetch(env.API_URL.replace(/\/$/, "") + path, { method: "POST", headers, body: text, signal });
   const raw = await res.text();
   let data: unknown = null;
   try {

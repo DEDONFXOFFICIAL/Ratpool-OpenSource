@@ -2555,8 +2555,8 @@ fn unhex(s: &str) -> Vec<u8> {
 /// fails before any payout does.
 #[test]
 fn the_room_servers_own_bytes_are_accepted() {
-    const MSG: &str = "726174706f6f6c2d736574746c652d7636b0bc0a517d71414f686b8686dc70caae41dc190bdd46ba069467675148e3a31a5a000000000000004098c66a00000000038139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d18a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c";
-    const SIG: &str = "7de352874f041a29eaf038906ee0d5dd84760b16ba46cad2b018fd952af0d867d86476cd065ccffc1a5d5486f4af9b5da13ec6fb869bf7a85ca01fa4aef6c506";
+    const MSG: &str = "726174706f6f6c2d736574746c652d7636fa253c7784accfa708de1d933dfce9e1354a3f21858c7ab9580e55824a0da3065a000000000000004098c66a00000000038139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d18a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c";
+    const SIG: &str = "3096427ccc7edf9a6cf6469fd159fdfcfc22163824419b42ba896270324ab96bd839dd3ba9ce1e49eb7dcf8d252b83fc7300a8bf7f755ecdc0e48bb6f7f85f0f";
     let mut w = World::new();
     w.room = Keypair::new_from_array([9u8; 32]);
     // The start time the room signed: the clock is there before the match opens.
@@ -2730,4 +2730,59 @@ fn twenty_five_players_pay_exactly_seven_and_conserve_every_unit() {
       assert_eq!(w.balance(&w.fee_ata), pool / 10); assert_eq!(w.balance(&w.vault_pda(503)), 0);
       assert_eq!(w.get_match(503).unwrap().players.iter().filter(|p| p.status == PlayerStatus::Paid).count(),7);
     }
+}
+
+#[test]
+fn dynamic_pools_pin_collected_brackets_and_conserve_the_pot() {
+    for count in [2,3,4,6,7,9,10,13,14,18,19,24,25,40] {
+        let mut w = World::new();
+        w.initialize(2).unwrap();
+        w.set_policy(&PODIUM_SHARES).unwrap();
+        w.update_config(Some(1_000), None).unwrap();
+        w.create_match(504, USDC).unwrap();
+        let players = w.room(504, count + 1);
+        let atas: Vec<_> = players[..count].iter().map(|(_, a)| *a).collect();
+        for batch in atas.chunks(8) { w.collect(504, batch).unwrap(); }
+        // The last approved seat never paid. Later admin edits do not reprice the room.
+        w.update_terms(Some(25), None, None, None).unwrap();
+        w.start(504).unwrap();
+        let m = w.get_match(504).unwrap();
+        let gross = pool_bracket(count).unwrap();
+        assert_eq!(m.economy_version, 7);
+        assert_eq!(m.winner_count as usize, gross.len());
+        assert_eq!(&m.winner_weights[..gross.len()], gross);
+        let podium: Vec<_> = players[..gross.len()].iter().map(|(k,a)| (k.pubkey(),*a)).collect();
+        w.settle(504, &podium).unwrap();
+        let pool = count as u64 * USDC;
+        for (i, ata) in atas.iter().enumerate() {
+            let amount = pool * u64::from(*gross.get(i).unwrap_or(&0)) / 100;
+            assert_eq!(w.balance(ata), 4 * USDC + amount);
+        }
+        assert_eq!(w.balance(&w.fee_ata), pool / 10);
+        assert_eq!(w.balance(&w.vault_pda(504)), 0);
+    }
+}
+
+#[test]
+fn only_a_signed_dynamic_draw_unlocks_immediate_refunds() {
+    let mut w = World::new();
+    w.initialize(2).unwrap();
+    w.set_policy(&PODIUM_SHARES).unwrap();
+    w.update_config(Some(1_000), None).unwrap();
+    let players = started(&mut w, 505, 2);
+    let mut msg = w.settle_message(505, &[]);
+    let auth = w.authority.insecure_clone();
+    let ix = w.settle_signed_ix(505, &auth.pubkey(), &w.fee_ata, &[], &[]);
+    assert!(w.send_all(&[ed25519_ix(&w.room, &msg), ix.clone()], &[&auth]).is_err());
+    msg[..REFUND_DOMAIN.len()].copy_from_slice(REFUND_DOMAIN);
+    assert!(w.send_all(&[ed25519_ix(&auth, &msg), ix.clone()], &[&auth]).is_err());
+    w.send_all(&[ed25519_ix(&w.room, &msg), ix], &[&auth]).unwrap();
+    assert!(w.settle(505, &[(players[0].0.pubkey(), players[0].1)]).is_err());
+    for (_, ata) in players {
+        w.claim_refund(505, &ata).unwrap();
+        assert_eq!(w.balance(&ata), 5 * USDC);
+        assert!(w.claim_refund(505, &ata).is_err());
+    }
+    assert_eq!(w.balance(&w.fee_ata), 0);
+    assert_eq!(w.balance(&w.vault_pda(505)), 0);
 }

@@ -1,0 +1,30 @@
+name: Source checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm --dir site install --frozen-lockfile --ignore-scripts
+      - run: pnpm check
+      - run: pnpm check:rooms
+      - run: pnpm test:offline
+      - run: pnpm test:payment-safety
+      - run: pnpm test:faucet
+      - run: pnpm --dir site build
+      - run: pnpm build
+        env:
+          VITE_CHAIN: "off"
+          NODE_OPTIONS: "--max-old-space-size=4096"

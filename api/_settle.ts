@@ -10,6 +10,7 @@ import {
   type MatchAccount,
 } from "../src/chain/escrow.js";
 import { ata, authority, HttpError, mint, onlySol, ROOM_KEY, signedBytesByRoom } from "./_lib.js";
+import { grossShares } from "../src/state/payout.js";
 import { withinLimit } from "./_db.js";
 import { signSponsoredTransaction } from "./_sponsorBudget.js";
 
@@ -46,6 +47,12 @@ export interface Payout {
  * order; the program refuses any other.
  */
 export async function paySigned(p: EscrowProgram, id: bigint, m: MatchAccount, signed: unknown): Promise<Payout> {
+  const { msg, sig, head, count } = readRoomDecision(id, m, signed, SETTLE_DOMAIN);
+  if (count < 1 || count > SIGNED_RANKING || msg.length !== head + 32 * count) throw new HttpError(400, "malformed signed ranking");
+  return settleWinners(p, id, m, msg, sig, head, count);
+}
+
+function readRoomDecision(id: bigint, m: MatchAccount, signed: unknown, domain: Buffer) {
   const s = signed as { message?: unknown; signature?: unknown } | null | undefined;
   if (!s || typeof s.message !== "string" || typeof s.signature !== "string") {
     throw new HttpError(503, "the room's signed ranking is missing");
@@ -54,9 +61,9 @@ export async function paySigned(p: EscrowProgram, id: bigint, m: MatchAccount, s
   const sig = Buffer.from(s.signature, "base64");
   if (!signedBytesByRoom(msg, sig)) throw new HttpError(403, "the ranking is not signed by the room server");
 
-  const d0 = SETTLE_DOMAIN.length;
+  const d0 = domain.length;
   const head = d0 + 32 + 8 + 8 + 1;
-  if (msg.length < head || !msg.subarray(0, d0).equals(SETTLE_DOMAIN)) throw new HttpError(400, "not a signed ranking");
+  if (msg.length < head || !msg.subarray(0, d0).equals(domain)) throw new HttpError(400, "not a signed ranking");
   if (!new PublicKey(msg.subarray(d0, d0 + 32)).equals(PROGRAM_ID)) throw new HttpError(400, "signed for another program");
   if (msg.readBigUInt64LE(d0 + 32) !== id) throw new HttpError(400, "signed for another match");
   // Signed for another start of this id: the room asks again, and the
@@ -64,17 +71,56 @@ export async function paySigned(p: EscrowProgram, id: bigint, m: MatchAccount, s
   if (msg.readBigInt64LE(d0 + 40) !== BigInt(m.collectedAt.toString())) {
     throw new HttpError(409, "signed for another start of this match");
   }
-  const count = msg[d0 + 48];
-  if (count < 1 || count > SIGNED_RANKING || msg.length !== head + 32 * count) throw new HttpError(400, "malformed signed ranking");
+  return { msg, sig, head, count: msg[d0 + 48] };
+}
+
+async function prepareAccounts(p: EscrowProgram, id: bigint, creates: TransactionInstruction[]) {
+  const conn = p.provider.connection;
+  const auth = authority();
+  // Made first, in their own transactions: with them the payout would not
+  // fit one.
+  for (let i = 0; i < creates.length; i += 3) {
+    const latest = await conn.getLatestBlockhash("confirmed");
+    const tx = new Transaction({ feePayer: auth.publicKey, ...latest }).add(...creates.slice(i, i + 3));
+    await signSponsoredTransaction(conn, tx, auth, "payout-accounts", id);
+    const prepared = await conn.sendRawTransaction(tx.serialize());
+    const confirmation = await conn.confirmTransaction({ signature: prepared, ...latest }, "confirmed");
+    if (confirmation.value.err) throw new HttpError(503, "Payout accounts could not be prepared. Try again shortly.");
+  }
+}
+
+/** The guard-signed scoreless result can only unlock the normal refund path. */
+export async function cancelDraw(p: EscrowProgram, id: bigint, m: MatchAccount, signed: unknown) {
+  const { msg, sig, head, count } = readRoomDecision(id, m, signed, Buffer.from("ratpool-refund-v7"));
+  if (m.economyVersion !== 7 || count !== 0 || msg.length !== head) throw new HttpError(409, "Invalid draw.");
+  const check = Ed25519Program.createInstructionWithPublicKey({ publicKey: ROOM_KEY.toBytes(), message: msg, signature: sig });
+  // The existing instruction validates the fee account even though a draw
+  // sends it nothing. A missing fee ATA must not delay the first refund.
+  const fee = ata(m.feeWallet);
+  if (!await p.provider.connection.getAccountInfo(fee, "confirmed")) {
+    await prepareAccounts(p, id, [
+      createAssociatedTokenAccountIdempotentInstruction(authority().publicKey, fee, m.feeWallet, mint(), TOKEN_PROGRAM_ID),
+    ]);
+  }
+  await p.methods.settleSigned(toBn(id)).accountsPartial({
+    guard: guardPda(), mint: mint(), feeAta: ata(m.feeWallet), authority: authority().publicKey,
+    tokenProgram: TOKEN_PROGRAM_ID, instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
+  }).preInstructions([check]).rpc();
+}
+
+async function settleWinners(p: EscrowProgram, id: bigint, m: MatchAccount, msg: Buffer, sig: Buffer, head: number, count: number): Promise<Payout> {
   const ranking = Array.from({ length: count }, (_, i) => new PublicKey(msg.subarray(head + 32 * i, head + 32 * (i + 1))));
 
   // The podium, as the program picks it: the first stakers in the ranking.
   const collected = m.players.filter((pl) => enumKey(pl.status) === "collected").map((pl) => pl.key);
-  if (m.economyVersion !== 6 || m.winnerCount < 1 || m.winnerCount > SUPPORTED_WINNERS) {
+  if (![6, 7].includes(m.economyVersion) || m.winnerCount < 1 || m.winnerCount > SUPPORTED_WINNERS) {
     throw new HttpError(503, "This payout policy needs a supported settlement transport.");
   }
   const weights = m.winnerWeights.slice(0, m.winnerCount).map(BigInt);
   if (weights.some((w) => w <= 0n)) throw new HttpError(503, "Invalid pinned payout policy.");
+  if (m.economyVersion === 7 && (m.feeBps !== 1000 || weights.join(",") !== grossShares(collected.length).join(","))) {
+    throw new HttpError(409, "Escrow terms differ from the confirmed room size.");
+  }
   const n = Math.min(m.winnerCount, collected.length);
   if (count !== n || new Set(ranking.map((key) => key.toBase58())).size !== count) {
     throw new HttpError(409, "Sign exactly the pinned winner count for this match.");
@@ -114,16 +160,7 @@ export async function paySigned(p: EscrowProgram, id: bigint, m: MatchAccount, s
   if (creates.length > 1 && !(await withinLimit(`settle:make:${id}`, 3, 86400))) {
     throw new HttpError(503, "This payout keeps needing new accounts; it waits for the refund.");
   }
-  // Made first, in their own transactions: with them the payout would not
-  // fit one.
-  for (let i = 0; i < creates.length; i += 3) {
-    const latest = await conn.getLatestBlockhash("confirmed");
-    const tx = new Transaction({ feePayer: auth.publicKey, ...latest }).add(...creates.slice(i, i + 3));
-    await signSponsoredTransaction(conn, tx, auth, "payout-accounts", id);
-    const prepared = await conn.sendRawTransaction(tx.serialize());
-    const confirmation = await conn.confirmTransaction({ signature: prepared, ...latest }, "confirmed");
-    if (confirmation.value.err) throw new HttpError(503, "Payout accounts could not be prepared. Try again shortly.");
-  }
+  await prepareAccounts(p, id, creates);
 
   // The room's signature, checked by the precompile straight before the payout.
   const check = Ed25519Program.createInstructionWithPublicKey({ publicKey: ROOM_KEY.toBytes(), message: msg, signature: sig });

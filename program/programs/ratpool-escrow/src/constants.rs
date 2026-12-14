@@ -16,12 +16,27 @@ pub const MAX_PLAYERS: u8 = 50;
 
 /// Default payout weights, first place first, applied to the net pool.
 /// With a 10% fee, 10/9/8/6/5/4/3 gives gross-pot shares
-/// 20/18/16/12/10/8/6%. The current game starts with at least 25
-/// actual stakers. Future policies may have up to twelve winners.
+/// 20/18/16/12/10/8/6%. Dynamic rooms pin a bracket at start.
 /// Each match pins its policy at creation; updates apply to future rooms.
 /// Integer rounding remainder goes to first place.
 pub const MAX_WINNERS: usize = 12;
 pub const ECONOMY_VERSION: u8 = 6;
+pub const DYNAMIC_VERSION: u8 = 7;
+pub const REFUND_DOMAIN: &[u8] = b"ratpool-refund-v7";
+
+/// Gross percentages. Their sum of 90 normalizes against the 90% net pot.
+pub fn pool_bracket(players: usize) -> Option<&'static [u16]> {
+    match players {
+        2..=3 => Some(&[90]),
+        4..=6 => Some(&[52, 38]),
+        7..=9 => Some(&[40, 28, 22]),
+        10..=13 => Some(&[32, 24, 19, 15]),
+        14..=18 => Some(&[27, 21, 17, 14, 11]),
+        19..=24 => Some(&[23, 19, 16, 13, 11, 8]),
+        25..=40 => Some(&[20, 18, 16, 12, 10, 8, 6]),
+        _ => None,
+    }
+}
 pub const PODIUM_SHARES: [u16; 7] = [10, 9, 8, 6, 5, 4, 3];
 
 pub fn default_payout_weights() -> [u16; MAX_WINNERS] {

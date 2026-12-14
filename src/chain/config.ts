@@ -32,17 +32,11 @@ export const RPC_ENDPOINT = env.VITE_SOLANA_RPC || DEFAULT_RPC[CLUSTER];
 /**
  * USDC, per cluster.
  *
- * Mainnet is Circle's USDC and nothing else. Devnet is a test mint of our
- * own, minted by the in-app faucet (Round 16): Circle's devnet faucet makes a
- * tester leave the app and caps them at 20 per two hours, and a claim button
- * inside the game needs a mint the faucet function holds the authority for.
- * The address comes from the environment because it is created by
- * scripts/devnet-setup.mjs, not known in advance; a devnet build without it
- * is misconfigured and says so rather than pointing at a mint we cannot fund.
+ * Provide a mint from your isolated test deployment. Mainnet is disabled here.
  */
 export const USDC_MINT: Record<Cluster, string | null> = {
   devnet: env.VITE_USDC_MINT || null,
-  "mainnet-beta": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "mainnet-beta": null,
   localnet: env.VITE_USDC_MINT || null,
 };
 
@@ -86,7 +80,7 @@ export const ESCROW_PROGRAM_ID: string | null = env.VITE_ESCROW_PROGRAM_ID || nu
  *
  * On only when there is a program to talk to and a mint to stake, and never
  * when VITE_CHAIN=off. Everything else is the demo: a made-up wallet, a mock
- * balance, every screen labelled as such (ratpool.xyz/demo), the build arena
+ * balance, every screen labelled as such (ratpool.example/demo), the build arena
  * work iterates on with no wallet or RPC in the way, and — deliberately —
  * where a misconfigured build lands. The alternative,
  * a real wallet at the door with mock money behind it, is the one

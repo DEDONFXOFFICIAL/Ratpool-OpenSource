@@ -120,8 +120,7 @@ export interface SettleOptions {
 
 /**
  * Payout curve. The platform keeps its cut (PLATFORM_FEE); the rest — the *net* pool — is
- * split across the podium and nowhere else: 50 / 30 / 20 to the top three
- * (src/state/payout.ts). Fourth place and below earn nothing.
+ * split among the paid places defined in src/state/payout.ts.
  */
 export function payoutSplit(playerCount: number): number[] {
   return placeShares(playerCount);

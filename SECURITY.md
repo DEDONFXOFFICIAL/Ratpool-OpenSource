@@ -1,9 +1,7 @@
-# Reporting a vulnerability
+# Reporting a security issue
 
-Please report anything you find privately, not as a public issue:
-**support@ratpool.xyz**
+Use [GitHub private vulnerability reporting](https://github.com/DEDONFXOFFICIAL/Ratpool-OpenSource/security/advisories/new). Include the affected revision, expected behavior, impact and a minimal reproduction using synthetic data in a local test environment.
 
-Include what you found, how to reproduce it, and what it could do. We will
-answer, fix what is real, and credit you if you wish.
+Keep sensitive details out of public issues and pull requests. Never attach credentials, wallet material, player records, authentication headers, production logs or database exports. Do not test against live rooms, other people's accounts or real funds.
 
-RatPool runs on Solana devnet with test USDC; no real funds are at stake yet.
+If you suspect a credential was disclosed, revoke or rotate it with its provider immediately and notify the maintainers privately. Deleting a file cannot revoke a credential.

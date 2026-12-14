@@ -1,6 +1,6 @@
 import { enumKey, matchPda, toBn } from "../../src/chain/escrow.js";
 import { preflight, authority, endpoint, parseId, parsePubkey, program } from "../_lib.js";
-import { closeFinished, refundAll, sweepOwed } from "../_refund.js";
+import { closeFinished, recordRefund, refundAll, sweepOwed } from "../_refund.js";
 import { dbSelect, dbUpdate } from "../_db.js";
 
 /**
@@ -83,8 +83,8 @@ export const POST = endpoint(async (body) => {
     m = await p.account.match.fetch(key);
   }
 
+  if (!await recordRefund(id, m)) throw new Error("Retrying refund record.");
   await closeFinished(p, id, m, auth);
-  await dbUpdate("matches", { id: id.toString() }, { state: state === "collected" ? "refunded" : "closed" });
   return { ok: true, state: "closed" };
 }, { signed: true });
 

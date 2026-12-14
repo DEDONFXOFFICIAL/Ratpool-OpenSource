@@ -2,14 +2,14 @@ import { PublicKey } from "@solana/web3.js";
 import { BorshCoder, EventParser, type Idl } from "@anchor-lang/core";
 import IDL_V5 from "../../src/chain/idl/ratpool_escrow.v5.idl.js";
 import IDL_V3 from "../../src/chain/idl/ratpool_escrow.v3.idl.js";
-import { collectedPlayers, enumKey, guardPda, matchPda, ownedByEscrow, PROGRAM_ID, referralPda, toBn, TOKEN_PROGRAM_ID, type EscrowProgram } from "../../src/chain/escrow.js";
+import { collectedPlayers, enumKey, guardPda, matchPda, ownedByEscrow, PROGRAM_ID, referralPda, toBn, TOKEN_PROGRAM_ID, type EscrowProgram, type MatchAccount } from "../../src/chain/escrow.js";
 import { preflight, ata, authority, endpoint, entryUnits, HttpError, mint, parseId, parsePubkey, program } from "../_lib.js";
 import { PRICE_TIERS } from "../../src/state/types.js";
 import { DB_ENABLED, dbUpdate, dbUpsert, dbSelect, dbInsertMissing, dbRpc, dbPatchCount, usdc } from "../_db.js";
-import { closeFinished, refundAll } from "../_refund.js";
-import { paySigned, type Payout } from "../_settle.js";
-import { skullsForRank } from "../../src/state/skulls.js";
-import { COUNTDOWN_SECONDS, matchSecondsFor } from "../../src/arena/shared.js";
+import { closeFinished, recordRefund, refundAll } from "../_refund.js";
+import { cancelDraw, paySigned, type Payout } from "../_settle.js";
+import { poolSkulls, skullsForRank } from "../../src/state/skulls.js";
+import { COUNTDOWN_SECONDS, matchSecondsFor } from "../../src/state/poolClock.js";
 import { signSponsoredTransaction } from "../_sponsorBudget.js";
 
 /**
@@ -25,7 +25,7 @@ const CLOCK_SLACK_S = 90;
  *
  * `ranking` is the finishing order of wallets, for the record; `signed` is
  * the same order signed by the room server for the escrow (server/src/api.ts
- * signSettlement). The program pays the first three stakers of the signed
+ * signSettlement). The program pays the prize places of the signed
  * order, every invited winner's recorded referrer and the fee wallet in one
  * instruction (api/_settle.ts), and the amounts returned here are computed
  * the way the program computes them, so the board the client draws is what
@@ -48,6 +48,18 @@ export const POST = endpoint(async (body) => {
   const p = program();
   const m = await p.account.match.fetchNullable(matchPda(id));
   const state = m ? enumKey(m.state) : "closed";
+
+  // A draw is a durable room decision. If the first request lost its
+  // response, finish outstanding claims without attempting any payout.
+  const draw = body.draw === true;
+  if (draw && state === "closed") {
+    const rows = await dbSelect<{ state: string }>(`matches?id=eq.${id}&select=state`);
+    if (rows?.[0]?.state === "refunded") return { refunded: true };
+    throw new HttpError(410, "Draw account closed.");
+  }
+  if (draw && (!m || m.economyVersion !== 7 || ranking.length > 0 ||
+      (state !== "collected" && state !== "cancelled"))) throw new HttpError(409, "Invalid draw state.");
+  if (draw && m && state === "cancelled") return finishDraw(p, id, m);
 
   // Paid already, by an earlier call whose answer never arrived (or paid and
   // closed since): the chain's receipt says who got what.
@@ -88,8 +100,9 @@ export const POST = endpoint(async (body) => {
   if (Number(m!.refundAfter) !== 0 && Date.now() / 1000 >= Number(m!.refundAfter)) {
     await refundAll(p, id, m!, auth);
     const after = await p.account.match.fetch(matchPda(id));
+    if (!await recordRefund(id, after)) throw new HttpError(503, "Retrying refund record.");
     await closeFinished(p, id, after, auth).catch(() => {});
-    await dbUpdate("matches", { id: id.toString() }, { state: "refunded" });
+    if (draw) return { refunded: true };
     throw new HttpError(410, "the refund deadline passed; every stake was returned");
   }
   // The match must have been played. The program stamps when it started
@@ -98,7 +111,7 @@ export const POST = endpoint(async (body) => {
   // asks again later (a 409 is retried), so a slow clock costs nothing.
   const tier = PRICE_TIERS.find((t) => entryUnits(t) === BigInt(m!.entry.toString()));
   const override = Number(process.env.MATCH_SECONDS_OVERRIDE);
-  const playSeconds = Number.isFinite(override) && override > 0 ? override : matchSecondsFor(tier?.id);
+  const playSeconds = Number.isFinite(override) && override > 0 ? override : matchSecondsFor(tier?.id, m!.economyVersion === 7 ? collectedPlayers(m!).length : undefined);
   const playedFrom = Number(m!.collectedAt);
   const earliest = playedFrom + COUNTDOWN_SECONDS + playSeconds - CLOCK_SLACK_S;
   if (playedFrom > 0 && Date.now() / 1000 < earliest) {
@@ -106,6 +119,10 @@ export const POST = endpoint(async (body) => {
     throw new HttpError(409, "the match has not been played yet");
   }
 
+  if (draw) {
+    await cancelDraw(p, id, m!, body.signed);
+    return finishDraw(p, id, await p.account.match.fetch(matchPda(id)));
+  }
   const stakers = collectedPlayers(m!).map((k) => k.toBase58());
   // Every staker is on the room's board, quitters included (their rat stays
   // in the arena). One missing is worth a line in the log, not a refusal.
@@ -125,6 +142,18 @@ export const POST = endpoint(async (body) => {
   if (out.recorded) await sendClose(p, id, m!.feeWallet);
   return out;
 }, { signed: true });
+
+async function finishDraw(p: EscrowProgram, id: bigint, m: MatchAccount) {
+  if (enumKey(m.state) !== "cancelled") throw new HttpError(409, "Waiting for draw confirmation.");
+  const payer = authority().publicKey;
+  await refundAll(p, id, m, payer);
+  const after = await p.account.match.fetch(matchPda(id));
+  if (!await recordRefund(id, after)) {
+    throw new HttpError(503, "Retrying draw record.");
+  }
+  await closeFinished(p, id, after, payer).catch(() => {});
+  return { refunded: true };
+}
 
 /**
  * Rent back, sent and not waited for: the room is waiting on this answer, and
@@ -336,7 +365,7 @@ async function record(id: bigint, stakers: string[], ranking: string[], pay: Pay
   const previous = DB_ENABLED ? await dbSelect<{ rank: number; skulls: number }>(`results?match_id=eq.${id}&select=rank,skulls&limit=1`) : [];
   const price = entry === undefined ? Number(stored?.[0]?.entry ?? 0) : usdc(entry);
   // A partially recorded legacy match keeps the rule under which it started.
-  const version = pay.economyVersion === 6 ? 2 : 1;
+  const version = pay.economyVersion === 7 ? 3 : pay.economyVersion === 6 ? 2 : 1;
   const old = previous?.[0];
   const factor = version === 1 && old && skullsForRank(old.rank, 0, 1) > 0
     ? old.skulls / skullsForRank(old.rank, 0, 1) : undefined;
@@ -345,7 +374,7 @@ async function record(id: bigint, stakers: string[], ranking: string[], pay: Pay
     wallet,
     rank: i + 1,
     payout: usdc(paid[wallet] ?? 0),
-    skulls: factor === undefined ? skullsForRank(i + 1, price, version) : Math.round(skullsForRank(i + 1, 0, 1) * factor),
+    skulls: version === 3 ? poolSkulls(i + 1, price, stakers.length) : factor === undefined ? skullsForRank(i + 1, price, version) : Math.round(skullsForRank(i + 1, 0, 1) * factor),
   }));
   // Awaited, all of them: Vercel suspends a function the moment it has
   // responded, and a write still in flight is a write that never happens.
@@ -366,7 +395,9 @@ async function record(id: bigint, stakers: string[], ranking: string[], pay: Pay
     previous !== null && stored !== null && (entry !== undefined || stored.length > 0)
       ? await dbInsertMissing("results", rows) : !DB_ENABLED,
   ];
-  if (pay.economyVersion === 6 && DB_ENABLED) {
+  // Preserve large-room referral rewards. Small private rematches cannot
+  // generate a stream of full-sized referral awards.
+  if ((pay.economyVersion === 6 || (pay.economyVersion === 7 && stakers.length >= 25)) && DB_ENABLED) {
     const at = pay.collectedAt;
     const credited = at && Number.isSafeInteger(at) && at > 0 ? await dbRpc<{ ok: boolean }>("credit_paid_referral_points", {
       p_network: process.env.SOLANA_CLUSTER || process.env.VITE_SOLANA_CLUSTER || "devnet",

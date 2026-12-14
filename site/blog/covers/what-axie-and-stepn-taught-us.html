@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cover: What Axie Infinity and STEPN Taught Us</title>
+    <!-- Rendered by scripts/blog-graphics.mjs at 1600x900 (the blog and X),
+         1080x1350 (Instagram) and 1080x1920 (stories): wide puts the words on
+         the left of the art, tall puts them under it. -->
+    <style>
+      @font-face {
+        font-family: Anton;
+        src: url('../../public/fonts/anton-400.woff2') format('woff2');
+      }
+      :root {
+        --bg: #0b0a09;
+        --bone: #ece5d6;
+        --muted: #b5ab98;
+        --gold: #d8ad4e;
+        --gold-hi: #f0cd6e;
+        --red: #ff5446;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      body {
+        color: var(--bone);
+        font-family: 'Segoe UI', system-ui, sans-serif;
+      }
+      .cover {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .art {
+        position: absolute;
+        inset: 0 0 0 30%;
+        background: url('../../public/assets/hero/takedown.jpg') 70% 40% / cover;
+        filter: brightness(0.7) saturate(1.05);
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, var(--bg) 30%, rgba(11, 10, 9, 0.88) 46%, rgba(11, 10, 9, 0.2) 75%, rgba(11, 10, 9, 0.35)),
+          linear-gradient(0deg, rgba(11, 10, 9, 0.85), transparent 35%);
+      }
+      .copy {
+        position: absolute;
+        z-index: 2;
+        top: 15vh;
+        left: 4.5vw;
+        width: 58vw;
+      }
+      .kicker {
+        color: var(--gold);
+        font-size: 1.3vw;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .six {
+        margin-top: 1.4vh;
+        color: var(--gold-hi);
+        font-family: Anton, Impact, sans-serif;
+        font-size: 12.4vw;
+        line-height: 0.92;
+        text-transform: uppercase;
+        text-shadow: 0 8px 40px rgba(0, 0, 0, 0.8);
+      }
+      .from {
+        margin-top: 0.6vh;
+        font-family: Anton, Impact, sans-serif;
+        font-size: 4.6vw;
+        line-height: 1;
+        text-transform: uppercase;
+        text-shadow: 0 6px 30px rgba(0, 0, 0, 0.85);
+      }
+      .then {
+        margin-top: 2.4vh;
+        color: var(--bone);
+        font-size: 1.75vw;
+        font-weight: 600;
+      }
+      .then b {
+        color: var(--gold-hi);
+      }
+      .falls {
+        position: absolute;
+        z-index: 2;
+        bottom: 8vh;
+        left: 4.5vw;
+        display: flex;
+        gap: 1.2vw;
+      }
+      .fall {
+        padding: 1.6vh 1.5vw 1.4vh;
+        border: 1px solid rgba(255, 84, 70, 0.45);
+        border-left: 4px solid var(--red);
+        background: rgba(11, 10, 9, 0.82);
+      }
+      .fall span {
+        display: block;
+        color: var(--muted);
+        font-size: 1vw;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .fall b {
+        display: block;
+        margin-top: 0.6vh;
+        color: var(--red);
+        font-family: Anton, Impact, sans-serif;
+        font-size: 3.6vw;
+        font-weight: 400;
+        line-height: 1;
+      }
+      .fall small {
+        display: block;
+        margin-top: 0.5vh;
+        color: var(--bone);
+        font-size: 0.95vw;
+      }
+      .top {
+        position: absolute;
+        z-index: 3;
+        top: 6vh;
+        left: 4.5vw;
+        right: 4.5vw;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.8vw;
+        font-family: Anton, Impact, sans-serif;
+        font-size: 1.7vw;
+        letter-spacing: 0.04em;
+      }
+      .brand img {
+        width: 2.6vw;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.8));
+      }
+      .url {
+        font-size: 1.2vw;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        opacity: 0.85;
+      }
+
+      /* Tall: the art above, the words and the three falls under it. */
+      @media (orientation: portrait) {
+        .art {
+          inset: 0 0 45% 0;
+          background-position: 62% 40%;
+        }
+        .shade {
+          background: linear-gradient(0deg, var(--bg) 46%, rgba(11, 10, 9, 0.55) 62%, rgba(11, 10, 9, 0.15) 80%, rgba(11, 10, 9, 0.45));
+        }
+        .top {
+          top: 3.6vh;
+          left: 6vw;
+          right: 6vw;
+        }
+        .brand {
+          gap: 1.4vw;
+          font-size: 3.4vw;
+        }
+        .brand img {
+          width: 5vw;
+        }
+        .url {
+          font-size: 2.6vw;
+        }
+        .copy {
+          top: auto;
+          bottom: 27vh;
+          left: 6vw;
+          width: 88vw;
+        }
+        .kicker {
+          font-size: 2.5vw;
+        }
+        .six {
+          font-size: 23vw;
+        }
+        .from {
+          font-size: 8.4vw;
+        }
+        .then {
+          font-size: 3.3vw;
+        }
+        .falls {
+          bottom: 6vh;
+          left: 6vw;
+          right: 6vw;
+          gap: 2.2vw;
+        }
+        .fall {
+          flex: 1;
+          padding: 1.4vh 2.4vw 1.2vh;
+        }
+        .fall span {
+          font-size: 1.9vw;
+        }
+        .fall b {
+          font-size: 6.8vw;
+        }
+        .fall small {
+          font-size: 1.9vw;
+        }
+      }
+      @media (max-aspect-ratio: 10/16) {
+        .copy {
+          bottom: 22vh;
+        }
+        .falls {
+          bottom: 8vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cover">
+      <div class="art"></div>
+      <div class="shade"></div>
+      <div class="top">
+        <div class="brand"><img src="../../public/assets/badge.png" alt="" /> RATPOOL BLOG</div>
+        <div class="url">ratpool.example/blog</div>
+      </div>
+      <div class="copy">
+        <p class="kicker">What Axie, STEPN and Thetan Arena taught us</p>
+        <p class="six">6 lessons</p>
+        <p class="from">from the play-to-earn crash</p>
+        <p class="then">…and what <b>skill-to-earn</b> does differently</p>
+      </div>
+      <div class="falls">
+        <div class="fall"><span>Axie Infinity</span><b>−99%</b><small>SLP from its peak</small></div>
+        <div class="fall"><span>STEPN</span><b>−98%</b><small>GST in two months</small></div>
+        <div class="fall"><span>Thetan Arena</span><b>−$0.61</b><small>a match for earners</small></div>
+      </div>
+    </div>
+  </body>
+</html>

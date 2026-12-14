@@ -5,7 +5,7 @@
 import type { RatpoolEscrow } from "./ratpool_escrow.js";
 
 const IDL = {
-  "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj",
+  "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH",
   "metadata": {
     "name": "ratpool_escrow",
     "version": "0.1.0",
@@ -710,7 +710,7 @@ const IDL = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "program_data"
@@ -942,7 +942,7 @@ const IDL = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "program_data"
@@ -1004,7 +1004,7 @@ const IDL = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "program_data"
@@ -1151,7 +1151,7 @@ const IDL = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "program_data"
@@ -1421,7 +1421,7 @@ const IDL = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "program_data"

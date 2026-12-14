@@ -1,6 +1,6 @@
 /**
  * GET /app-auth?privy_oauth_code=...&privy_oauth_state=...&privy_oauth_provider=...
- * (rewritten here from https://www.ratpool.xyz/app-auth, see vercel.json)
+ * (rewritten here from https://www.ratpool.example/app-auth, see vercel.json)
  *
  * Where Privy sends a Google sign-in started inside the Android app. It answers
  * with a redirect straight into the app, `ratpool://auth?<same query>`, sent as
@@ -19,7 +19,7 @@
  */
 export function GET(req: Request): Response {
   const query = new URL(req.url).search;
-  const fallback = `https://www.ratpool.xyz/app-auth/manual/${query}`;
+  const fallback = `https://www.ratpool.example/app-auth/manual/${query}`;
   const intent =
     `intent://auth${query}#Intent;scheme=ratpool;package=xyz.ratpool.app;` +
     `S.browser_fallback_url=${encodeURIComponent(fallback)};end`;

@@ -1,6 +1,7 @@
 import { HttpError, ipKey, parsePubkey, requireWalletProof } from "./_lib.js";
 import { dbRpc, withinLimit } from "./_db.js";
-import { freePlayDetail, freePlayStartDetail } from "../src/chain/walletRequest.js";
+import { REVIEW_AT } from "../src/state/reviewThreshold.js";
+import { freePlayDetail, freePlayStartDetail, type FreeAimSummary } from "../src/chain/walletRequest.js";
 
 const NETWORK = process.env.SOLANA_CLUSTER || process.env.VITE_SOLANA_CLUSTER || "devnet";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -20,8 +21,11 @@ export async function freePlayMessage(body: Record<string, unknown>, req: Reques
   if (finish && (!Number.isInteger(rank) || rank < 1 || rank > 40 || !Number.isInteger(elapsedMs) || elapsedMs < 600000 || elapsedMs > 630000)) {
     throw new HttpError(400, "Only a completed Free Play match can earn skulls.");
   }
+  const raw = body.aim as FreeAimSummary | undefined;
+  const aim = finish && raw && Number.isInteger(raw.total) && raw.total > 0 && raw.total <= 160 &&
+    Number.isInteger(raw.peak) && raw.peak > 0 && raw.peak <= Math.min(raw.total, 16) ? raw : undefined;
   await requireWalletProof(body, wallet, finish ? "freeplay-finish" : "freeplay-start",
-    finish ? freePlayDetail(session, rank, elapsedMs, version) : freePlayStartDetail(session, version));
+    finish ? freePlayDetail(session, rank, elapsedMs, version, aim) : freePlayStartDetail(session, version));
   // Request abuse throttles, not a daily play quota. A full match is 10 min.
   if (!(await withinLimit(`freeplay:ip:${ipKey(req)}`, 240, 60)) ||
       !(await withinLimit(`freeplay:w:${wallet.toBase58()}`, 30, 60))) {
@@ -35,5 +39,10 @@ export async function freePlayMessage(body: Record<string, unknown>, req: Reques
     });
   if (!result) throw new HttpError(503, "Free Play rankings are unavailable. Your game can still be played.");
   if (!result.ok) throw new HttpError(400, result.error || "This match could not be credited.");
+  // Client-reported hints only. Retries share a session ID. Never change rewards.
+  if (aim) console.log(JSON.stringify({
+    ev: aim.peak >= REVIEW_AT ? "aim-review" : "aim-observation",
+    mode: "free", source: "client", session, total: aim.total, peak: aim.peak,
+  }));
   return result;
 }

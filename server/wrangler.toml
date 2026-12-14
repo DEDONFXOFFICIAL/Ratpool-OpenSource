@@ -1,0 +1,31 @@
+
+name = "ratpool-local"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+tsconfig = "tsconfig.json"
+workers_dev = false
+
+[vars]
+API_URL = "http://127.0.0.1:4185"
+MIN_POOL_PLAYERS = "2"
+ESCROW_PROGRAM = "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
+PRIVY_APP_ID = ""
+ROOM_GOOGLE = "require"
+ROOM_SIGNIN = "challenge"
+NEVER_FIRED = "refuse"
+REPEAT_KILL_SECONDS = "8"
+REWIND_LIMIT_MS = "500"
+
+[durable_objects]
+bindings = [
+  { name = "ROOM", class_name = "Room" },
+  { name = "LOBBY", class_name = "Lobby" },
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room", "Lobby"]
+
+
+[observability]
+enabled = true

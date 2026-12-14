@@ -1,6 +1,6 @@
 import { SystemProgram } from "@solana/web3.js";
-import { configPda, matchPda, toBn, TOKEN_PROGRAM_ID } from "../../src/chain/escrow.js";
-import { SUPPORTED_WINNERS } from "../_settle.js";
+import { matchPda, toBn, TOKEN_PROGRAM_ID } from "../../src/chain/escrow.js";
+import { escrowReady } from "../_readiness.js";
 import { requirePaidPoolsOpen } from "../_maintenance.js";
 import { MATCH_RENT_LAMPORTS, requireFeeFunds, preflight, ata, connection, authority, endpoint, entryUnits, HttpError, mint, newMatchId, parsePubkey, program, tierById } from "../_lib.js";
 import { DB_ENABLED, dbUpsert, usdc, withinLimit, withinSharedLimit } from "../_db.js";
@@ -19,9 +19,8 @@ export const maxDuration = 60;
 export const POST = endpoint(async (body) => {
   requirePaidPoolsOpen();
   const p = program();
-  const config = await p.account.config.fetch(configPda());
-  if (config.winnerCount < 1 || config.winnerCount > SUPPORTED_WINNERS) {
-    throw new HttpError(503, "This payout policy needs an updated settlement service.");
+  if (body.economyVersion !== 7 || !await escrowReady(p)) {
+    throw new HttpError(503, "Paid rooms are updating. Please try again shortly.");
   }
   const tier = tierById(body.tier);
   if (!tier) throw new HttpError(400, "unknown tier");
@@ -81,6 +80,9 @@ export const POST = endpoint(async (body) => {
   // A few tries before giving up on the record; the match is open on chain
   // either way, and settlement writes the row whole if this one never landed.
   const opened = await p.account.match.fetch(matchPda(id));
+  if (opened.economyVersion !== 7) {
+    throw new HttpError(503, "The dynamic escrow is not active yet.");
+  }
   const winnerWeights = opened.winnerWeights.slice(0, opened.winnerCount);
   const row = { id: id.toString(), tier: tier.id, entry: usdc(entry), state: "open",
     economy_version: opened.economyVersion, winner_weights: winnerWeights };

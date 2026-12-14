@@ -4,7 +4,7 @@
 
 /**
  * Cloudflare's own addresses (cloudflare.com/ips-v4 and ips-v6, 2026-10-18).
- * ratpool.xyz is proxied through Cloudflare, so the address Vercel reports is
+ * ratpool.example is proxied through Cloudflare, so the address Vercel reports is
  * Cloudflare's, not the player's, and every per-network count was shared by
  * everyone behind the same Cloudflare data centre (outside report,
  * 2026-10-18). From one of these, the player's own address is Cloudflare's
@@ -48,7 +48,7 @@ export function fromCloudflare(ip: string): boolean {
 }
 
 /** The domains Cloudflare proxies for us. */
-const OUR_HOSTS = new Set(["ratpool.xyz", "www.ratpool.xyz"]);
+const OUR_HOSTS = new Set(["ratpool.example", "www.ratpool.example"]);
 
 let saidHow = false;
 export function clientIp(req: Request): string {

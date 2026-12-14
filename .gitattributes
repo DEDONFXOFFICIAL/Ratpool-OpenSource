@@ -1,1 +1,5 @@
-* -text
+* text=auto eol=lf
+*.bat text eol=crlf
+# Shell scripts run inside WSL/Linux and must keep LF endings.
+*.sh text eol=lf
+android/gradlew text eol=lf

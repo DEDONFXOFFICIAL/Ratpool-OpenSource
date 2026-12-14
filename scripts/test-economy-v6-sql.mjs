@@ -56,7 +56,7 @@ const parallel = randomUUID(); start(parallel); age(parallel);
 await Promise.all(Array.from({ length: 5 }, () => promisify(execFile)(psql, [...common, '-d', 'ratpool_economy_v6_test', '-c',
   `set role service_role; select public.finish_free_play_session_versioned('devnet','human','${parallel}',7,600000,2);`])));
 assert.equal(run("select points from public.referral_points_totals where wallet='parent';"), '40');
-const paidArgs = "'devnet','Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj','confirmed-match:123',array['human','child'],now()-interval '1 hour'";
+const paidArgs = "'devnet','HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH','confirmed-match:123',array['human','child'],now()-interval '1 hour'";
 assert.equal(call('credit_paid_referral_points', paidArgs).credited, 20); // late invite excluded
 assert.equal(call('credit_paid_referral_points', paidArgs).credited, 0);
 assert.equal(run("select points from public.referral_points_totals where wallet='parent';"), '60');
@@ -73,7 +73,7 @@ for (const role of ['anon','authenticated']) {
   assert.equal(run(`set role ${role}; select points from public.referral_points_leaderboard where wallet='parent';`).split('\n').at(-1), '60');
 }
 run("insert into public.referrals(referred_wallet,referrer_wallet,code,created_at,verified_at) values ('removed-profile','parent','TEST',now()-interval '2 days',now()-interval '2 days');");
-const mixed = "'devnet','Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj','confirmed-match:456',array['removed-profile','human'],now()";
+const mixed = "'devnet','HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH','confirmed-match:456',array['removed-profile','human'],now()";
 assert.deepEqual(call('credit_paid_referral_points', mixed), { ok: true, credited: 20 });
 assert.deepEqual(call('credit_paid_referral_points', mixed), { ok: true, credited: 0 });
 assert.equal(run("select count(*) from public.referral_points_ledger where referred_wallet='removed-profile';"), '0');

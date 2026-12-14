@@ -28,6 +28,13 @@ pub fn handle_start(ctx: Context<AuthorityOnly>, id: u64) -> Result<()> {
     let collected = m.collected_count();
     require!(collected >= m.min_players as usize, EscrowError::TooFewPlayers);
 
+    if m.economy_version == DYNAMIC_VERSION {
+        let shares = pool_bracket(collected).ok_or(EscrowError::BadPayoutPolicy)?;
+        m.winner_count = shares.len() as u8;
+        m.winner_weights = [0; MAX_WINNERS];
+        m.winner_weights[..shares.len()].copy_from_slice(shares);
+    }
+
     // Whoever was never collected is not in this match. Their approval is
     // now dead weight the client revokes on its own; this program can no
     // longer spend it, because collect needs an Open match.

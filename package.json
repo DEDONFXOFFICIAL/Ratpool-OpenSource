@@ -11,8 +11,11 @@
     "typecheck": "tsc -b --noEmit",
     "check:level": "node --experimental-strip-types scripts/check-level.mjs",
     "check": "tsc -b --noEmit && tsc -p api --noEmit && npm run check:level",
+    "test:pools": "node scripts/test-dynamic-pools.mjs",
+    "test:streaks": "node scripts/test-streaks.mjs",
     "test:controls": "node scripts/test-arena-controls.mjs",
     "test:loadout": "node scripts/test-weapon-loadout.mjs",
+    "test:account-recovery": "node scripts/test-account-recovery.mjs",
     "test:privacy": "node scripts/test-account-privacy.mjs",
     "test:payment-safety": "node scripts/test-payment-safety.mjs",
     "test:sponsor-budget": "node scripts/test-sponsor-budget.mjs",
@@ -31,7 +34,9 @@
     "perf": "node scripts/perf.mjs",
     "menus": "node scripts/menus.mjs",
     "plates": "node scripts/plates.mjs",
-    "check:api": "tsc -p api --noEmit"
+    "check:api": "tsc -p api --noEmit",
+    "check:rooms": "tsc -p server/tsconfig.json",
+    "test:offline": "node scripts/test-pool-policy.mjs && node scripts/test-dynamic-pools.mjs && node scripts/test-refund-layout.mjs && node scripts/test-paid-readiness.mjs && node scripts/test-public-defaults.mjs"
   },
   "dependencies": {
     "@anchor-lang/core": "1.2.0",
@@ -91,5 +96,6 @@
       "undici@6": "6.29.1",
       "hono@4": "4.13.13"
     }
-  }
+  },
+  "license": "AGPL-3.0-only"
 }

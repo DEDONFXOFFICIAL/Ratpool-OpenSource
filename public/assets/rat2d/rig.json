@@ -1,0 +1,91 @@
+{
+ "pxPerLogical": 4,
+ "parts": {
+  "torso": {
+   "w": 77,
+   "h": 135,
+   "ox": 0.2574,
+   "oy": 0.7525,
+   "x": 0.0,
+   "y": 0.0,
+   "gear": [
+    "neckwear.bandana",
+    "neckwear.chain",
+    "neckwear.scarf",
+    "outfit.longcoat",
+    "outfit.olive",
+    "outfit.quilted",
+    "outfit.tank",
+    "outfit.utility",
+    "trousers.denim",
+    "trousers.knees",
+    "trousers.shorts",
+    "trousers.track",
+    "trousers.utility"
+   ]
+  },
+  "head": {
+   "w": 101,
+   "h": 96,
+   "ox": 0.4503,
+   "oy": 0.8768,
+   "x": 2.36,
+   "y": -18.5,
+   "gear": [
+    "glasses.round",
+    "glasses.shades",
+    "hairstyle.quiff",
+    "hairstyle.spikes",
+    "headwear.beanie",
+    "headwear.cap",
+    "headwear.helmet",
+    "moustache.handlebar",
+    "moustache.walrus"
+   ]
+  },
+  "leg": {
+   "w": 76,
+   "h": 123,
+   "ox": 0.1961,
+   "oy": 0.1082,
+   "x": 1.6,
+   "y": 1.33,
+   "gear": [
+    "footwear.boots",
+    "footwear.high",
+    "footwear.trainers",
+    "footwear.work",
+    "footwear.wraps",
+    "trousers.denim",
+    "trousers.knees",
+    "trousers.shorts",
+    "trousers.track",
+    "trousers.utility"
+   ]
+  },
+  "tail": {
+   "w": 115,
+   "h": 110,
+   "ox": 0.9169,
+   "oy": 0.7664,
+   "x": -2.49,
+   "y": 1.33,
+   "gear": []
+  },
+  "arm": {
+   "w": 120,
+   "h": 45,
+   "ox": 0.1486,
+   "oy": 0.3607,
+   "x": 0.0,
+   "y": -17.68,
+   "gear": [
+    "outfit.longcoat",
+    "outfit.olive"
+   ]
+  }
+ },
+ "source": "drawn parts sheet",
+ "pawDist": 20.11,
+ "backLegDx": -2.0
+}

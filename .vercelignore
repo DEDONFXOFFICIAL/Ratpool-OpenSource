@@ -1,0 +1,25 @@
+# Deploy only the inputs used by scripts/build-all.mjs and the serverless API.
+# Vercel does not use this repository's .gitignore as an upload boundary.
+/*
+!api
+!src
+!public
+!site
+!scripts
+!package.json
+!pnpm-lock.yaml
+!tsconfig.json
+!vite.config.ts
+!vercel.json
+!index.html
+!.vercelignore
+
+# Site build outputs, dependencies and local configuration are not inputs.
+**/node_modules
+**/dist
+**/dist-*
+**/.git
+**/.vercel
+**/*.log
+**/.env*
+!site/.env

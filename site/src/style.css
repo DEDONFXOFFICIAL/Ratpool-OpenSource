@@ -1,0 +1,1939 @@
+@font-face {
+  font-family: Anton;
+  src: url('/fonts/anton-400.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Palette and type follow the game (src/index.css): sewer grounds, gold as the
+   one accent, blood only as a small detail, body text in a readable system sans. */
+:root {
+  --bg-0: #0b0a09;
+  --bg-1: #14110e;
+  --bg-2: #1d1915;
+  --bone: #ece5d6;
+  --bone-dim: #d0c8b8;
+  --muted: #a99f8d;
+  --gold: #d8ad4e;
+  --gold-bright: #f0cd6e;
+  --blood: #c62a2a;
+  --win: #63c26a;
+  --line: #2c2721;
+  --edge: #17130f;
+  --font-display: Anton, Impact, system-ui, sans-serif;
+  --font-read: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg-0);
+  color: var(--bone);
+  font-family: var(--font-read);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+/* A faint film grain over the whole page so flat fills read as graded. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: url('/assets/grain.png') repeat;
+  background-size: 200px 200px;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+main {
+  overflow: clip;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 4px;
+}
+::selection {
+  background: var(--blood);
+  color: #fff;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  margin: 0;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+em {
+  font-style: normal;
+  color: var(--gold);
+}
+p {
+  margin: 0;
+}
+
+/* ---- Shared bits ------------------------------------------------------- */
+.section {
+  padding: clamp(64px, 9vw, 128px) clamp(20px, 7vw, 120px);
+  position: relative;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 18px;
+}
+.technical {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fine {
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  margin: 0;
+}
+.section-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  padding-bottom: 16px;
+  margin-bottom: 44px;
+  border-bottom: 1px solid var(--line);
+}
+.section-top .eyebrow {
+  margin: 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 30px;
+  background: var(--gold);
+  color: var(--edge);
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  transition:
+    background 0.18s,
+    transform 0.18s,
+    box-shadow 0.18s;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+.button:hover {
+  background: var(--gold-bright);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(216, 173, 78, 0.28);
+}
+.button:focus-visible {
+  clip-path: none;
+}
+.button.small {
+  padding: 10px 20px;
+  font-size: 14px;
+  box-shadow: none;
+}
+.button.get-app {
+  background: transparent;
+  color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.button.get-app:hover {
+  background: rgba(216, 173, 78, 0.12);
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 2px var(--gold-bright);
+}
+.underlink {
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bone);
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--line);
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.underlink:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.text-button {
+  background: none;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  padding: 8px 0;
+}
+.text-button:hover {
+  color: var(--gold);
+}
+.skip {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 30;
+  background: var(--gold);
+  color: var(--edge);
+  padding: 12px 16px;
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* ---- Nav --------------------------------------------------------------- */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 clamp(16px, 5vw, 60px);
+  background: linear-gradient(180deg, rgba(11, 10, 9, 0.7), rgba(11, 10, 9, 0));
+  border-bottom: 1px solid transparent;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+.nav.is-solid {
+  background: rgba(11, 10, 9, 0.9);
+  backdrop-filter: blur(10px);
+  border-bottom-color: var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 0.02em;
+}
+.brand img {
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.6));
+}
+.nav nav {
+  display: flex;
+  gap: 26px;
+}
+.nav nav a {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  transition: color 0.15s;
+}
+.nav nav a:hover {
+  color: var(--gold);
+}
+/* Demo, Play and Get the app sit together as one set of equal buttons on every
+   screen: in a row beside the brand on wide screens, and as a full-width row of
+   three equal columns under the brand on phones. */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 18px;
+  background: transparent;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 2px var(--gold);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+.nav-btn:hover {
+  background: rgba(216, 173, 78, 0.12);
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 2px var(--gold-bright);
+}
+.nav-btn--play {
+  background: var(--gold);
+  color: var(--edge);
+}
+.nav-btn--play:hover {
+  background: var(--gold-bright);
+  color: var(--edge);
+}
+.nav-btn:focus-visible {
+  clip-path: none;
+}
+
+/* ---- Hero -------------------------------------------------------------- */
+/* Full-bleed key art, Fortnite style: one scene at a time with a slow push-in,
+   the copy on the darkened left, and a pill of scene dots at the bottom. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(620px, 94svh, 920px);
+  background: var(--bg-0);
+}
+.hero-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.slide.is-active {
+  opacity: 1;
+}
+.slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+  transform: scale(1.04);
+}
+.slide.is-active img {
+  animation: push-in 9s ease-out forwards;
+}
+/* The art is softened only where the copy sits, and stays sharp on the right. */
+.hero-blur {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 32%, transparent 64%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 32%, transparent 64%);
+}
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(11, 10, 9, 0.92) 0%, rgba(11, 10, 9, 0.7) 32%, rgba(11, 10, 9, 0) 64%),
+    linear-gradient(0deg, var(--bg-0) 0%, rgba(11, 10, 9, 0) 30%),
+    linear-gradient(180deg, rgba(11, 10, 9, 0.55) 0%, rgba(11, 10, 9, 0) 20%);
+}
+.hero-inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 128px clamp(20px, 6vw, 96px) 120px;
+}
+.hero-copy {
+  max-width: 580px;
+}
+.lockup {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.2vw, 16px);
+  margin: 0 0 0 -6px;
+}
+.hero-crest {
+  width: clamp(76px, 8.4vw, 124px);
+  height: auto;
+  flex: none;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.7));
+}
+.logo {
+  display: block;
+  width: clamp(220px, 30vw, 430px);
+  min-width: 0;
+  height: auto;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.7));
+}
+.slide-copy {
+  min-height: 11.5em;
+  margin: 22px 0 0;
+}
+.slide-copy.is-swapping {
+  animation: copy-in 0.6s ease both;
+}
+.slide-title {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5vw, 72px);
+  line-height: 0.98;
+  text-transform: uppercase;
+  text-wrap: balance;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.6);
+}
+.lede {
+  margin-top: 16px;
+  font-size: clamp(16px, 1.3vw, 19px);
+  color: var(--bone-dim);
+  max-width: 460px;
+  line-height: 1.55;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 26px 0 16px;
+  flex-wrap: wrap;
+}
+.hero .button {
+  padding: 18px 40px;
+  font-size: 18px;
+}
+.hero .fine {
+  color: var(--bone-dim);
+  opacity: 0.8;
+}
+
+/* Scene dots: the active one stretches into a bar that fills with gold. */
+.hero-dots {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  background: rgba(11, 10, 9, 0.62);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(236, 229, 214, 0.12);
+  border-radius: 999px;
+}
+.dots {
+  display: flex;
+  align-items: center;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  transition: width 0.35s ease;
+}
+.dot span {
+  position: relative;
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(236, 229, 214, 0.45);
+  transition:
+    width 0.35s ease,
+    background 0.2s;
+}
+.dot:hover span {
+  background: var(--bone);
+}
+.dot[aria-current='true'] {
+  width: 64px;
+}
+.dot[aria-current='true'] span {
+  width: 50px;
+  background: rgba(236, 229, 214, 0.25);
+}
+.dot span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.dot[aria-current='true'] span::after {
+  animation: dot-fill 7s linear forwards;
+}
+.dot:focus-visible {
+  outline-offset: 0;
+}
+.dots-pause {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(236, 229, 214, 0.12);
+  transition: background 0.15s;
+}
+.dots-pause:hover {
+  background: rgba(216, 173, 78, 0.3);
+}
+/* Two bars while playing, a play triangle while paused. */
+.dots-pause::before,
+.dots-pause::after {
+  content: '';
+  position: absolute;
+  top: 11px;
+  width: 3px;
+  height: 10px;
+  background: var(--bone);
+}
+.dots-pause::before {
+  left: 12px;
+}
+.dots-pause::after {
+  left: 17px;
+}
+.dots-pause[aria-pressed='true']::after {
+  display: none;
+}
+.dots-pause[aria-pressed='true']::before {
+  left: 13px;
+  width: 0;
+  height: 0;
+  background: none;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent var(--bone);
+}
+#motion:disabled {
+  display: none;
+}
+.hero.is-paused .slide img,
+.hero.is-paused .dot span::after {
+  animation-play-state: paused;
+}
+
+/* ---- Pools ------------------------------------------------------------- */
+/* The four real pools from the game, each in its room's own colour. */
+.pools {
+  background: var(--bg-1);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.pool-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.pool {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 24px 30px;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* The room's own key art, clear at the top and darkened under the text. */
+  background:
+    linear-gradient(180deg, rgba(20, 17, 14, 0) 0%, rgba(20, 17, 14, 0.15) 30%, rgba(20, 17, 14, 0.82) 62%, rgba(20, 17, 14, 0.95) 100%),
+    var(--art, none) center / cover no-repeat,
+    var(--bg-2);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--tint);
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.pool:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--tint) 55%, var(--line));
+  border-top-color: var(--tint);
+}
+.pool-stake {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pool-stake span {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4vw, 56px);
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--tint);
+  margin-bottom: 4px;
+}
+.pool h3 {
+  font-size: 24px;
+  margin: 18px 0 8px;
+}
+.pool p:last-child {
+  font-size: 15px;
+  color: var(--muted);
+}
+.pools-note {
+  margin-top: 24px;
+}
+
+/* ---- Last call + footer ------------------------------------------------ */
+.last-call {
+  text-align: center;
+  padding-top: clamp(96px, 12vw, 180px);
+  padding-bottom: clamp(96px, 12vw, 180px);
+  background:
+    linear-gradient(180deg, var(--bg-0) 0%, rgba(11, 10, 9, 0.7) 28%, rgba(11, 10, 9, 0.7) 72%, var(--bg-0) 100%),
+    url('/assets/hero/jetpack.jpg') 60% 40% / cover no-repeat,
+    var(--bg-0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+.last-crest {
+  width: 104px;
+  height: auto;
+  transform: rotate(-5deg);
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.6));
+}
+.last-call h2 {
+  font-size: clamp(52px, 9vw, 120px);
+}
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 30px clamp(16px, 5vw, 60px);
+  border-top: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.footer-brand {
+  font-size: 20px;
+}
+footer p {
+  font-size: 13px;
+  color: var(--muted);
+}
+footer > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---- Dialog ------------------------------------------------------------ */
+dialog {
+  background: var(--bg-2);
+  color: var(--bone);
+  border: 1px solid var(--gold);
+  padding: 40px;
+  width: min(460px, calc(100% - 32px));
+}
+dialog::backdrop {
+  background: rgba(8, 7, 5, 0.82);
+  backdrop-filter: blur(4px);
+}
+dialog h2 {
+  font-size: 40px;
+  margin: 4px 0 14px;
+}
+dialog > p {
+  color: var(--muted);
+  font-size: 15px;
+  margin-bottom: 22px;
+}
+.dl-options {
+  display: grid;
+  justify-items: center;
+  width: min(320px, 100%);
+  margin: 0 auto 20px;
+  container-type: inline-size;
+}
+.dl-play {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  border-radius: 8px;
+}
+.dl-play img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dl-play:focus-visible,
+.dl-website:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+.dl-play[hidden],
+.dl-website[hidden] {
+  display: none;
+}
+dialog .dl-intro {
+  font-size: 16px;
+  margin-bottom: 18px;
+}
+dialog .dl-website {
+  /* Match the visible 564×168 art inside Google's unchanged 646×250 badge. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: calc(100% * 564 / 646);
+  aspect-ratio: 564 / 168;
+  min-height: 48px;
+  padding: 8px 12px;
+  background: #080808;
+  color: #fff;
+  border: 1px solid #a6a6a6;
+  border-radius: clamp(5px, 2cqi, 7px);
+  transition: border-color 0.18s, background 0.18s;
+}
+dialog .dl-website:hover {
+  background: #15120c;
+  border-color: var(--gold-bright);
+}
+dialog .dl-website svg {
+  width: clamp(20px, 8cqi, 28px);
+  height: auto;
+  flex: none;
+  color: var(--gold-bright);
+}
+.dl-copy {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.dl-copy small {
+  color: #d0cec9;
+  font-size: 14px;
+}
+.dl-copy strong {
+  font-size: clamp(18px, 7.5cqi, 24px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+dialog .dl-after {
+  font-size: 14px;
+  margin: 14px 0;
+}
+dialog .fine a {
+  color: var(--gold);
+  text-decoration: underline;
+}
+dialog .button {
+  width: 100%;
+}
+dialog .fine {
+  margin-top: 14px;
+  text-align: center;
+}
+.dl-note {
+  display: grid;
+  gap: 12px;
+  color: var(--bone-dim);
+  font-size: 15px;
+}
+.dl-note[hidden],
+dialog .button[hidden] {
+  display: none;
+}
+.dl-help {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--bone-dim);
+}
+.dl-help summary {
+  cursor: pointer;
+  color: var(--gold);
+  text-align: center;
+  padding: 6px 0;
+}
+.dl-help ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.dl-help b {
+  color: var(--bone);
+}
+#close-dialog {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  background: none;
+  width: 40px;
+  height: 40px;
+  font-size: 26px;
+  color: var(--bone-dim);
+}
+@media (max-height: 540px) {
+  dialog {
+    padding: 20px 28px;
+  }
+  dialog .eyebrow {
+    margin-bottom: 6px;
+  }
+  dialog h2 {
+    font-size: 32px;
+    margin: 0 0 4px;
+  }
+  dialog .dl-intro {
+    margin-bottom: 4px;
+    font-size: 15px;
+  }
+  dialog .dl-after {
+    margin: 6px 0;
+  }
+}
+@media (min-width: 640px) and (max-height: 540px) {
+  dialog {
+    width: min(760px, calc(100% - 32px));
+  }
+  .dl-options {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .dl-options:has(.dl-website[hidden]) {
+    width: min(320px, 100%);
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@keyframes push-in {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+@keyframes dot-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---- Glass ------------------------------------------------------------- */
+/* Frosted plates over the key art: the one material the whole page shares.
+   Tinted toward the sewer's own warm dark, never a cold grey. */
+:root {
+  --glass: rgba(26, 21, 16, 0.46);
+  --glass-strong: rgba(20, 16, 12, 0.72);
+  --glass-edge: rgba(236, 229, 214, 0.11);
+  --glass-hi: rgba(255, 244, 220, 0.07);
+  --blur: blur(18px) saturate(1.35);
+}
+.glass {
+  background: linear-gradient(160deg, var(--glass-hi), transparent 42%), var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 220, 0.06),
+    0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.chip {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bone);
+  background: rgba(236, 229, 214, 0.1);
+  border: 1px solid rgba(236, 229, 214, 0.16);
+  border-radius: 999px;
+}
+.chip--gold {
+  color: var(--edge);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+/* Section heads: eyebrow, a big two-line title, one line of lede. */
+.section-head {
+  margin-bottom: clamp(32px, 4vw, 52px);
+  max-width: 760px;
+}
+.section-head h2 {
+  font-size: clamp(40px, 5.4vw, 80px);
+}
+.section-head--split {
+  max-width: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+.section-lede {
+  margin-top: 16px;
+  font-size: clamp(16px, 1.25vw, 18px);
+  color: var(--bone-dim);
+  max-width: 46ch;
+}
+.section-head--split .section-lede {
+  margin-top: 0;
+}
+
+/* Scroll reveal: only once the script is running, so the page is never blank. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s ease var(--d, 0ms),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
+}
+.js .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Nav (glass) ------------------------------------------------------- */
+.nav.is-solid {
+  background: rgba(14, 12, 10, 0.55);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-bottom-color: var(--glass-edge);
+}
+
+/* ---- Inside the arena (bento) ------------------------------------------ */
+.arena {
+  background:
+    radial-gradient(60% 50% at 85% 10%, rgba(198, 42, 42, 0.12), transparent 70%),
+    radial-gradient(50% 40% at 10% 90%, rgba(216, 173, 78, 0.08), transparent 70%),
+    var(--bg-0);
+}
+/* Real screenshots from a match, each whole in its own frame: the frame
+   takes the screenshot's own shape (a phone held sideways, 20:9), so
+   nothing is cropped. The words sit along the picture's bottom edge on a
+   fade into it, never a box over the play (owner, 2026-10-15: on the
+   image, "make it fade at the bottom"); on a phone the line goes beneath. */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 26px;
+}
+.shot {
+  margin: 0;
+  position: relative;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.shot-frame {
+  position: relative;
+  padding: 7px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #2b251e, #110e0b 70%);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    0 22px 44px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 var(--glass-hi);
+  transition: box-shadow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.shot-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 20 / 9;
+  object-fit: cover;
+  border-radius: 15px;
+  background: var(--bg-2);
+}
+.shot:hover,
+.js .shot.in:hover {
+  transform: translateY(-4px);
+}
+.shot:hover .shot-frame {
+  box-shadow:
+    0 28px 54px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 var(--glass-hi);
+}
+.shot-cap {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 46px 18px 13px;
+  border-radius: 0 0 15px 15px;
+  background: linear-gradient(180deg, transparent, rgba(11, 10, 9, 0.62) 45%, rgba(11, 10, 9, 0.9));
+  pointer-events: none;
+}
+.shot-cap h3 {
+  font-size: clamp(18px, 1.6vw, 24px);
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.shot-cap p {
+  flex-basis: 100%;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--bone);
+  opacity: 0.85;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+.shot-note {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot {
+    transition: none;
+  }
+  .shot:hover,
+  .js .shot.in:hover {
+    transform: none;
+  }
+}
+
+/* ---- Pools (glass polish) ---------------------------------------------- */
+.pools {
+  background:
+    radial-gradient(70% 60% at 50% 0%, rgba(216, 173, 78, 0.07), transparent 70%),
+    var(--bg-1);
+}
+.pool {
+  border-radius: 18px;
+  border-top-width: 1px;
+  min-height: 360px;
+  box-shadow: inset 0 3px 0 var(--tint);
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+.pool:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    inset 0 3px 0 var(--tint),
+    0 24px 50px color-mix(in srgb, var(--tint) 22%, transparent);
+}
+.pool-stake {
+  align-self: flex-start;
+  padding: 10px 14px 8px;
+  border-radius: 12px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-edge);
+}
+
+.volume-band,
+.whitepaper-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 24px;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 18px;
+}
+.volume-main {
+  min-width: 0;
+}
+.volume-value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 72px);
+  line-height: 1.2;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.volume-value small {
+  display: inline-block;
+  font-size: 0.38em;
+  letter-spacing: 0.04em;
+}
+.volume-label {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.volume-matches {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--bone-dim);
+}
+/* ---- White paper ------------------------------------------------------- */
+.whitepaper-band > div {
+  min-width: 0;
+}
+.whitepaper-band .eyebrow {
+  margin-bottom: 8px;
+}
+.whitepaper-summary {
+  color: var(--muted);
+}
+.whitepaper-band .underlink {
+  flex-shrink: 0;
+}
+@media (max-width: 680px) {
+  .volume-band,
+  .whitepaper-band {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+/* ---- Arsenal ----------------------------------------------------------- */
+.arsenal {
+  background:
+    radial-gradient(50% 60% at 100% 50%, rgba(198, 42, 42, 0.1), transparent 70%),
+    var(--bg-0);
+}
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 1fr);
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 6px 2px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
+}
+.gun {
+  scroll-snap-align: start;
+  border-radius: 18px;
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.3s;
+}
+.gun:hover {
+  transform: translateY(-4px);
+  border-color: rgba(216, 173, 78, 0.45);
+}
+.gun-art {
+  height: 110px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: radial-gradient(60% 70% at 50% 60%, rgba(216, 173, 78, 0.16), transparent 70%);
+}
+.gun-art img {
+  max-width: 92%;
+  max-height: 88px;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6));
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.gun:hover .gun-art img {
+  transform: scale(1.07) rotate(-3deg);
+}
+.gun-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.gun-top h3 {
+  font-size: 20px;
+}
+.gun-price {
+  font-family: var(--font-display);
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+.gun-price small {
+  font-family: var(--font-read);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.meter {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.meter i {
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(236, 229, 214, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+.meter i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--v);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold-deep, #8a6a24), var(--gold-bright));
+}
+.gun-note {
+  font-size: 13px;
+  color: var(--bone-dim);
+}
+
+/* ---- Ladder ------------------------------------------------------------ */
+.ladder {
+  overflow: hidden;
+  isolation: isolate;
+}
+.ladder-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--bg-0) 10%, rgba(11, 10, 9, 0.7) 45%, rgba(11, 10, 9, 0.35) 100%),
+    linear-gradient(180deg, var(--bg-0) 0%, transparent 18%, transparent 82%, var(--bg-0) 100%),
+    url('/assets/hero/smoke.jpg') 70% 45% / cover no-repeat;
+}
+.ladder-inner {
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 480px);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+  max-width: 1300px;
+}
+.ladder h2 {
+  font-size: clamp(40px, 5.4vw, 80px);
+}
+.skull-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+.skull {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--bone-dim);
+}
+.skull b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--gold-bright);
+  margin-right: 6px;
+}
+.board {
+  border-radius: 20px;
+  padding: 20px 22px 22px;
+}
+.board-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.board-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.board-rows {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.board-rows li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto 60px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--glass-edge);
+  font-variant-numeric: tabular-nums;
+}
+.board-rows li.board-empty {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.rank {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--muted);
+}
+.rank--1 {
+  color: var(--gold-bright);
+}
+.rank--2 {
+  color: #d8d3c6;
+}
+.rank--3 {
+  color: #c98f52;
+}
+.who {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.games {
+  font-size: 12px;
+  color: var(--muted);
+}
+.skulls {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--gold-bright);
+  text-align: right;
+}
+
+/* ---- App --------------------------------------------------------------- */
+.app {
+  background:
+    radial-gradient(55% 60% at 20% 50%, rgba(216, 173, 78, 0.1), transparent 70%),
+    var(--bg-1);
+}
+/* The download, on its own since the demo moved up into "How a match
+   works" (owner, 2026-10-14). */
+.app-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+/* The demo video: its cover and a play button until pressed, then the player
+   in the same 16:9 frame. */
+.demo-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 0 0 1px rgba(216, 173, 78, 0.12),
+    0 30px 60px rgba(0, 0, 0, 0.55);
+}
+.demo-play,
+.demo-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.demo-play {
+  display: block;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.demo-play img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.3s;
+}
+/* YouTube's own play button and mark, so the cover reads as the video it
+   is, not a picture (owner, 2026-10-14). It plays right here, in place: the
+   label names the video's kind, never a way off the site. */
+.demo-play-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(68px, 8vw, 92px);
+  aspect-ratio: 68 / 48;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.55));
+  transition: transform 0.25s;
+}
+.demo-play-icon svg {
+  display: block;
+}
+.demo-yt {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px 7px 9px;
+  border-radius: 999px;
+  background: rgba(15, 15, 15, 0.84);
+  color: #fff;
+  font: 600 13px/1 Roboto, Arial, var(--font-read);
+  letter-spacing: 0.01em;
+}
+.demo-yt-mark {
+  display: block;
+  width: 22px;
+  aspect-ratio: 68 / 48;
+}
+@media (max-width: 680px) {
+  .demo-yt {
+    left: 9px;
+    bottom: 9px;
+    gap: 6px;
+    padding: 5px 9px 5px 6px;
+    font-size: 10.5px;
+  }
+  .demo-yt-mark {
+    width: 16px;
+  }
+  .demo-play-icon {
+    width: 58px;
+  }
+}
+.demo-play:hover img,
+.demo-play:focus-visible img {
+  transform: scale(1.03);
+  filter: brightness(1.08);
+}
+.demo-play:hover .demo-play-icon,
+.demo-play:focus-visible .demo-play-icon {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.demo-play:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-play img,
+  .demo-play-icon {
+    transition: none;
+  }
+}
+.app-copy h2 {
+  font-size: clamp(40px, 5vw, 72px);
+}
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 26px;
+  display: grid;
+  gap: 10px;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+.steps b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--edge);
+  background: var(--gold);
+  flex: none;
+}
+.app-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.invite-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 14px;
+  color: var(--bone-dim);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.invite-strip[hidden],
+.invite-dialog[hidden] {
+  display: none;
+}
+.invite-strip p {
+  flex: 1 1 240px;
+}
+.invite-strip b,
+.invite-dialog b {
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+.invite-strip .button {
+  flex: none;
+  min-width: 72px;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+dialog .invite-dialog {
+  margin: 14px 0 0;
+  color: var(--bone-dim);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.invite-copy-field {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  font-size: 16px;
+}
+/* ---- Roadmap: done steps on a gold track, the current one lit ---------- */
+.roadmap > .underlink {
+  display: inline-block;
+  margin-top: 24px;
+}
+/* The track is drawn a step at a time: each step's line runs from its dot to
+   the next one's, gold out of a finished step, plain after. One line across
+   the whole road, gold to a fixed point, ran on inside the current step's
+   card, and while that card faded in its stub showed through as an arrow
+   that came and went (owner, 2026-10-13). After the last step the road goes
+   on, an arrow fading out: there is more after that. */
+.road {
+  --track: 13px; /* the line's top, from a step's top */
+  --dot-x: 21px; /* a dot's centre, from a step's left */
+  --gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr)) 44px;
+  gap: var(--gap);
+  position: relative;
+}
+.road-step::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: var(--dot-x);
+  top: var(--track);
+  width: calc(100% + var(--gap));
+  height: 2px;
+  background: var(--line);
+}
+.road-step.is-done::after {
+  background: var(--gold);
+}
+/* Not through the current step's card: from its edge to the next dot. */
+.road-step.is-now::after {
+  left: 100%;
+  width: calc(var(--gap) + var(--dot-x));
+}
+.road-more {
+  position: relative;
+}
+.road-more::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 6px;
+  top: var(--track);
+  height: 2px;
+  background: linear-gradient(90deg, var(--line), var(--muted) 70%, transparent);
+}
+.road-more::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: calc(var(--track) - 5px);
+  border-style: solid;
+  border-width: 6px 0 6px 9px;
+  border-color: transparent transparent transparent var(--muted);
+  opacity: 0.75;
+}
+.road-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 40px 14px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: var(--muted);
+}
+.road-step::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--track) - 6px);
+  left: 14px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--bg-0);
+  z-index: 1;
+}
+.road-step.is-done::before {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+.road-step.is-now {
+  border-color: rgba(216, 173, 78, 0.45);
+  color: var(--bone);
+}
+.road-step.is-now::before {
+  border-color: var(--gold-bright);
+  background: var(--gold-bright);
+  box-shadow: 0 0 0 5px rgba(216, 173, 78, 0.2);
+}
+.road-tag {
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.road-step.is-done .road-tag,
+.road-step.is-now .road-tag {
+  color: var(--gold);
+}
+.road-step b {
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--bone-dim);
+  text-wrap: balance;
+}
+.road-step.is-now b {
+  color: var(--bone);
+}
+.road-step small {
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 1180px) {
+  /* A column, the track down the left, the same way: step to step. */
+  .road {
+    --gap: 6px;
+    --dot-y: 23px; /* a dot's centre, from a step's top */
+    grid-template-columns: 1fr;
+    max-width: 520px;
+  }
+  .road-step {
+    padding: 12px 14px 12px 46px;
+  }
+  .road-step::before {
+    top: 16px;
+    left: 14px;
+  }
+  .road-step::after {
+    left: calc(var(--dot-x) - 1px);
+    top: var(--dot-y);
+    width: 2px;
+    height: calc(100% + var(--gap));
+  }
+  .road-step.is-now::after {
+    left: calc(var(--dot-x) - 1px);
+    top: 100%;
+    width: 2px;
+    height: calc(var(--gap) + var(--dot-y));
+  }
+  .road-more {
+    height: 40px;
+  }
+  .road-more::before {
+    left: calc(var(--dot-x) - 1px);
+    right: auto;
+    top: 0;
+    bottom: 6px;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, var(--line), var(--muted) 70%, transparent);
+  }
+  .road-more::after {
+    left: calc(var(--dot-x) - 6px);
+    right: auto;
+    top: auto;
+    bottom: 0;
+    border-width: 9px 6px 0 6px;
+    border-color: var(--muted) transparent transparent transparent;
+  }
+}
+
+/* ---- FAQ (glass) ------------------------------------------------------- */
+.faq-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.faq-list details {
+  border-radius: 16px;
+  padding: 0 20px;
+  transition: border-color 0.2s;
+}
+.faq-list details[open] {
+  border-color: rgba(216, 173, 78, 0.4);
+}
+.faq-list summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.6vw, 20px);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+.faq-list summary::after {
+  content: '+';
+  color: var(--gold);
+  font-size: 24px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+.faq-list details[open] summary::after {
+  transform: rotate(45deg);
+}
+.faq-list details p {
+  padding: 0 0 20px;
+  color: var(--bone-dim);
+  font-size: 15.5px;
+}
+.faq-list details p + p {
+  margin-top: -8px;
+}
+
+
+/* ---- New sections, smaller screens ------------------------------------- */
+@media (max-width: 1024px) {
+  .ladder-inner,
+  .app-inner {
+    grid-template-columns: 1fr;
+  }
+  .demo-video {
+    max-width: 720px;
+    width: 100%;
+  }
+}
+@media (max-width: 680px) {
+  .shots {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .shot-cap {
+    gap: 4px 9px;
+    padding: 26px 11px 8px;
+  }
+  .shot-cap h3 {
+    font-size: 16px;
+  }
+  .shot-cap p {
+    display: none;
+  }
+  .shot-note {
+    display: block;
+    margin: 12px 6px 0;
+    font-size: 14px;
+    color: var(--bone-dim);
+  }
+  .faq-list {
+    grid-template-columns: 1fr;
+  }
+  .rail {
+    grid-auto-columns: 78%;
+  }
+  .board-rows li {
+    grid-template-columns: 28px 1fr 52px;
+  }
+  .games {
+    display: none;
+  }
+}
+
+/* ---- Responsive -------------------------------------------------------- */
+/* Below this the section links would crowd the three buttons; the page still
+   scrolls to every section, so the bar keeps only brand + actions. */
+@media (max-width: 1140px) {
+  .nav nav {
+    display: none;
+  }
+}
+@media (max-width: 1024px) {
+  .pool-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  html {
+    scroll-padding-top: 124px;
+  }
+  .nav {
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+  .nav-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .nav-btn {
+    width: 100%;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  /* Phones: the art is a band across the top that fades into the copy, so the
+     scene stays readable instead of being cropped to a sliver. */
+  .hero {
+    display: block;
+    min-height: 0;
+  }
+  .hero-slides,
+  .hero-shade,
+  .hero-blur {
+    bottom: auto;
+    height: 500px;
+  }
+  /* On phones the copy sits over the bottom of the band, so that is the part
+     that softens. */
+  .hero-blur {
+    -webkit-mask-image: linear-gradient(180deg, transparent 40%, #000 72%);
+    mask-image: linear-gradient(180deg, transparent 40%, #000 72%);
+  }
+  .hero-shade {
+    background:
+      linear-gradient(180deg, rgba(11, 10, 9, 0.7) 0%, rgba(11, 10, 9, 0) 34%),
+      linear-gradient(0deg, var(--bg-0) 4%, rgba(11, 10, 9, 0.55) 34%, rgba(11, 10, 9, 0) 58%);
+  }
+  .hero-inner {
+    padding-top: 318px;
+    padding-bottom: 96px;
+  }
+  .hero-crest {
+    width: 70px;
+  }
+  .logo {
+    width: min(100%, 290px);
+  }
+  .slide-copy {
+    min-height: 9.6em;
+    margin-top: 16px;
+  }
+  .slide-title {
+    font-size: clamp(34px, 10vw, 44px);
+  }
+  .lede {
+    max-width: 100%;
+  }
+  .hero-actions {
+    gap: 18px;
+  }
+  .hero .button {
+    padding: 16px 30px;
+    font-size: 17px;
+  }
+  .pool {
+    padding: 22px 18px 24px;
+  }
+  footer {
+    gap: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .pool-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 380px) {
+  .nav-btn {
+    font-size: 12px;
+    letter-spacing: 0.03em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .dot[aria-current='true'] span::after {
+    transform: none;
+  }
+}
+/* The document link inherits the footer's muted text. */
+footer .footer-paper:hover {
+  text-decoration: underline;
+}

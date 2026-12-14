@@ -1,0 +1,53 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "pnpm install",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/delete-account(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate, no-transform"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/r/:code",
+      "destination": "/"
+    },
+    {
+      "source": "/delete-account",
+      "destination": "/delete-account/index.html"
+    },
+    {
+      "source": "/delete-account/",
+      "destination": "/delete-account/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/download/RatPool.apk",
+      "has": [
+        {
+          "type": "query",
+          "key": "v",
+          "value": "[0-9]+"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "source",
+          "value": "website"
+        }
+      ],
+      "destination": "https://play.google.com/store/apps/details?id=xyz.ratpool.app",
+      "permanent": false
+    }
+  ]
+}

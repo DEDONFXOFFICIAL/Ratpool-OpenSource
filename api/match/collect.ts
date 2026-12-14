@@ -4,7 +4,7 @@ import { unpackAccount } from "@solana/spl-token";
 import { collectedPlayers, enumKey, matchPda, toBn, TOKEN_PROGRAM_ID, type PlayerStatus } from "../../src/chain/escrow.js";
 import { requireFeeFunds, preflight, authority, endpoint, HttpError, mint, parseId, parsePubkey, program } from "../_lib.js";
 import { dbUpdate, usdc } from "../_db.js";
-import { closeFinished, refundAll } from "../_refund.js";
+import { closeFinished, recordRefund, refundAll } from "../_refund.js";
 import { fundMatchRecovery } from "../_sponsorBudget.js";
 
 /** Player token accounts per collect transaction — well under the size limit. */
@@ -42,7 +42,10 @@ export const POST = endpoint(async (body) => {
   let m = first.data;
   if (!m) throw new HttpError(409, "match is not open");
   if (enumKey(m.state) !== "open") throw new HttpError(409, "match is not open");
-  // The room's minimum (six for a pool) when it names one, never below the
+  if (m.economyVersion === 7 && body.economyVersion !== 7) {
+    throw new HttpError(409, "Update the room before collecting this pool.");
+  }
+  // The room's minimum when it names one, never below the
   // one the match was created with (pinned on chain, escrow v2).
   const asked = typeof body.min === "number" && Number.isInteger(body.min) && body.min > 0 && body.min <= 50 ? body.min : 0;
   const minimum = Math.max(m.minPlayers, asked);
@@ -160,15 +163,14 @@ export const POST = endpoint(async (body) => {
     // count, say) is the sweep's to finish: the room is still told the match
     // was cancelled, not a failure it would ask about again (outside review,
     // 2026-10-14).
-    let refunded = true;
+    await dbUpdate("matches", { id: id.toString() }, { state: "cancelled", stakers: stakers.length });
     try {
       await refundAll(p, id, m, auth);
+      const after = await p.account.match.fetch(matchKey);
+      if (await recordRefund(id, after)) await closeFinished(p, id, after, auth);
     } catch (e) {
-      refunded = false;
-      console.error("[collect] refunds left to the sweep", { id: id.toString(), error: (e as Error).message });
+      console.error("[collect] recovery left to the sweep", { id: id.toString(), error: (e as Error).message });
     }
-    if (refunded) await closeFinished(p, id, await p.account.match.fetch(matchKey), auth).catch(() => {});
-    await dbUpdate("matches", { id: id.toString() }, { state: "cancelled", stakers: stakers.length });
     return {
       started: false,
       collected: stakers.length,
@@ -185,7 +187,8 @@ export const POST = endpoint(async (body) => {
   await dbUpdate(
     "matches",
     { id: id.toString() },
-    { state: "collected", stakers: stakers.length, pool: usdc(m.pool.toString()) },
+    { state: "collected", stakers: stakers.length, pool: usdc(m.pool.toString()),
+      winner_weights: m.winnerWeights.slice(0, m.winnerCount) },
   );
   return {
     started: true,
@@ -196,6 +199,8 @@ export const POST = endpoint(async (body) => {
     // goes straight to its countdown instead of asking again.
     players: m.players.map((pl) => ({ wallet: pl.key.toBase58(), status: enumKey<string>(pl.status) })),
     collectedAt: Number(m.collectedAt),
+    winnerCount: m.winnerCount,
+    economyVersion: m.economyVersion,
   };
 }, { signed: true });
 

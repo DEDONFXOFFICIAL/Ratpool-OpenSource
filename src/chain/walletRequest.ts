@@ -9,7 +9,7 @@
  * the server checks it before it prepares or counts anything.
  *
  *   RatPool request
- *   site: ratpool.xyz
+ *   site: ratpool.example
  *   network: devnet | mainnet-beta
  *   wallet: <base58>
  *   action: send | buy | faucet | leave
@@ -23,8 +23,9 @@
 export type WalletAction = "send" | "buy" | "faucet" | "leave" | "freeplay-start" | "freeplay-finish";
 
 export const freePlayStartDetail = (session: string, version = 1) => version === 1 ? session : `${session} v${version}`;
-export const freePlayDetail = (session: string, rank: number, elapsedMs: number, version = 1) =>
-  `${session} ${rank} ${elapsedMs}${version === 1 ? "" : ` v${version}`}`;
+export interface FreeAimSummary { total: number; peak: number }
+export const freePlayDetail = (session: string, rank: number, elapsedMs: number, version = 1, aim?: FreeAimSummary) =>
+  `${session} ${rank} ${elapsedMs}${version === 1 ? "" : ` v${version}`}${aim ? ` aim ${aim.total} ${aim.peak}` : ""}`;
 
 export interface WalletProof {
   message: string;
@@ -52,7 +53,7 @@ const HEAD = "RatPool request";
  * taken on devnet while they update, never on mainnet (api/_lib.ts
  * checkSignedFor).
  */
-export const SIGNED_SITE = "ratpool.xyz";
+export const SIGNED_SITE = "ratpool.example";
 export const signedForLines = (network: string): string[] => [`site: ${SIGNED_SITE}`, `network: ${network}`];
 
 export const sendDetail = (to: unknown, amount: unknown) => `${String(to)} ${String(amount)}`;

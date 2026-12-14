@@ -802,6 +802,11 @@ export class ChainEconomy implements EconomyService {
       this.pending = { id, tier };
       return;
     }
+    // A build reaching the previous server during a rollout must not approve
+    // an entry under terms different from those shown in the lobby.
+    if (match.economyVersion !== 7 || match.minPlayers !== 2 || match.feeBps !== 1000) {
+      throw new TxRefused("Dynamic pools are updating");
+    }
     if (status === "joined") {
       // A different pool may have replaced the SPL delegate while leaving
       // this seat on chain. Verify the approval before counting it again.

@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0a09" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="RatPool. Small rats. Big trouble." />
+    <meta
+      property="og:description"
+      content="A real-time multiplayer arena shooter. Build a rat, stake USDC, and fight to win a share of the pool. Play now on Solana devnet."
+    />
+    <meta property="og:image" content="https://www.ratpool.example/assets/hero/war.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="description"
+      content="RatPool is a real-time multiplayer arena shooter. Build your rat, stake USDC, and fight other players to win a share of the pool. Play free in your browser on Solana devnet."
+    />
+    <title>RatPool. Small rats. Big trouble.</title>
+    <link rel="canonical" href="https://www.ratpool.example/" />
+    <link rel="icon" type="image/png" href="/assets/badge.png" />
+    <link rel="preload" href="/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/logo.png" as="image" />
+    <link rel="preload" href="/assets/hero/war.jpg" as="image" fetchpriority="high" />
+  </head>
+  <body>
+    <div class="scroll-progress" aria-hidden="true"><i id="progress"></i></div>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <a class="brand" href="#top" aria-label="RatPool home"
+        ><img src="/assets/badge.png" width="40" height="44" alt="" /> RATPOOL</a
+      >
+      <nav aria-label="Main navigation">
+        <a href="#arena">Arena</a><a href="#pools">Pools</a><a href="#arsenal">Arsenal</a><a href="#ladder">Ladder</a><a href="#app">App</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="/blog/">Blog</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-btn nav-btn--ghost" href="/demo">Demo</a
+        ><a class="nav-btn nav-btn--play" href="/play">Play</a
+        ><button class="nav-btn nav-btn--ghost get-app" type="button">Download app</button>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero" id="top" aria-roledescription="carousel" aria-label="RatPool">
+        <div class="hero-slides" aria-hidden="true">
+          <figure class="slide is-active" style="--focus: 46% 40%">
+            <img src="/assets/hero/war.jpg" alt="" width="1280" height="640" fetchpriority="high" />
+          </figure>
+          <figure class="slide" style="--focus: 30% 45%">
+            <img src="/assets/hero/sniper.jpg" alt="" width="1280" height="512" decoding="async" />
+          </figure>
+          <figure class="slide" style="--focus: 64% 45%">
+            <img src="/assets/hero/jetpack.jpg" alt="" width="1280" height="640" decoding="async" />
+          </figure>
+          <figure class="slide" style="--focus: 24% 50%">
+            <img src="/assets/hero/smoke.jpg" alt="" width="1774" height="887" decoding="async" />
+          </figure>
+          <figure class="slide" style="--focus: 62% 45%">
+            <img src="/assets/hero/takedown.jpg" alt="" width="1280" height="640" decoding="async" />
+          </figure>
+        </div>
+        <div class="hero-blur" aria-hidden="true"></div>
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <h1 class="lockup">
+              <img class="hero-crest" src="/assets/badge.png" alt="" width="120" height="132" /><img
+                class="logo"
+                src="/assets/logo.png"
+                alt="RatPool"
+                width="1024"
+                height="341"
+              />
+            </h1>
+            <div class="slide-copy">
+              <p class="slide-title" id="slide-title">Small rats. <em>Big trouble.</em></p>
+              <p class="lede" id="slide-lede">
+                A real-time multiplayer arena shooter. Enter a test USDC pool with 2–40 players. Up to seven win a share.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <a class="button" href="/play" data-handheld-label="Download app">Play now</a
+              ><a class="underlink" href="/demo">Try the demo</a>
+            </div>
+            <p class="fine">Free to try. Test USDC on devnet.</p>
+          </div>
+        </div>
+        <div class="hero-dots" role="group" aria-label="Choose a scene">
+          <div id="dots" class="dots"></div>
+          <button id="motion" class="dots-pause" type="button" aria-pressed="false" aria-label="Pause motion"></button>
+        </div>
+      </section>
+
+      <section class="live" aria-label="Live from the arena">
+        <p class="live-now"><span class="live-dot" aria-hidden="true"></span><span id="live-rats">Pools are open.</span></p>
+        <div class="ticker" id="ticker-wrap" hidden>
+          <p class="ticker-label">Recent paid finishes</p>
+          <div class="ticker-window"><div class="ticker-track" id="ticker"></div></div>
+        </div>
+      </section>
+
+      <section id="how" class="how section" aria-labelledby="how-title">
+        <div class="section-head reveal">
+          <p class="eyebrow">How a match works</p>
+          <h2 id="how-title">Drop in. Fight.<br /><em>Get paid.</em></h2>
+        </div>
+        <!-- The demo, first thing in the story (owner, 2026-10-14): a
+             walkthrough of the game the moment the steps are named. Its cover
+             is ours (kept in /assets), so nothing of YouTube's loads until
+             someone presses play; then its privacy-enhanced player does
+             (src/interactive.ts). -->
+        <div class="how-video reveal">
+          <div class="demo-video">
+            <button class="demo-play" type="button" data-video="TXXcNRPqCqY" aria-label="Play the RatPool demo, a YouTube video">
+              <img src="/assets/demo-cover.jpg" alt="" width="1280" height="720" loading="lazy" />
+              <span class="demo-play-icon" aria-hidden="true"><svg viewBox="0 0 68 48" width="100%" height="100%" focusable="false"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg></span>
+              <span class="demo-yt" aria-hidden="true"><span class="demo-yt-mark"><svg viewBox="0 0 68 48" width="100%" height="100%" focusable="false"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg></span>YouTube</span>
+            </button>
+          </div>
+        </div>
+        <ol class="how-steps">
+          <li class="how-step reveal">
+            <span class="how-num" aria-hidden="true">01</span>
+            <h3>Drop in</h3>
+            <p>Pick a pool and approve one entry. The room needs 2 players to start and holds up to 40. Stakes are collected when the lobby locks.</p>
+          </li>
+          <li class="how-step reveal">
+            <span class="how-num" aria-hidden="true">02</span>
+            <h3>Fight for it</h3>
+            <p>Kills and the moving zone score points. Jetpacks, grenades, seven weapons. Rounds last 3–10 minutes, depending on player count and entry.</p>
+          </li>
+          <li class="how-step reveal">
+            <span class="how-num" aria-hidden="true">03</span>
+            <h3>Get paid</h3>
+            <p>One to seven winners share 90% of confirmed entries. Tied on score and kills? The earlier first kill wins. If nobody scores or gets a kill, everyone gets a full refund.</p>
+          </li>
+        </ol>
+        <p class="fine how-note">On devnet, every pool uses test USDC.</p>
+      </section>
+
+      <section id="arena" class="arena section" aria-labelledby="arena-title">
+        <div class="section-head reveal">
+          <p class="eyebrow">Inside the arena</p>
+          <h2 id="arena-title">Forty rats.<br /><em>One sewer.</em></h2>
+          <p class="section-lede">Real-time fights on a side-scrolling battlefield. Fly, flank, hold the zone and win a share of the pool.</p>
+        </div>
+        <div class="shots">
+          <figure class="shot reveal reveal--left">
+            <div class="shot-frame">
+              <img src="/assets/arena/jetpack.webp" width="1280" height="576" loading="lazy" decoding="async" alt="A rat flying on its jetpack mid-match, a trail of fire beneath it" />
+              <div class="shot-cap">
+                <span class="chip">Movement</span>
+                <h3>Jetpack combat</h3>
+                <p>Hold the stick to fly. Fuel refills on the ground, so every climb is a decision.</p>
+              </div>
+            </div>
+            <p class="shot-note">Hold the stick to fly. Fuel refills on the ground, so every climb is a decision.</p>
+          </figure>
+          <figure class="shot reveal reveal--right">
+            <div class="shot-frame">
+              <img src="/assets/arena/zone.webp" width="1280" height="576" loading="lazy" decoding="async" alt="Rats fighting inside the marked zone while a rocket bursts above them" />
+              <div class="shot-cap">
+                <span class="chip">Objective</span>
+                <h3>Hold the zone</h3>
+                <p>Five points a second while you stand in it. It moves. So does everyone.</p>
+              </div>
+            </div>
+            <p class="shot-note">Five points a second while you stand in it. It moves. So does everyone.</p>
+          </figure>
+          <figure class="shot reveal reveal--left">
+            <div class="shot-frame">
+              <img src="/assets/arena/aim.webp" width="800" height="360" loading="lazy" decoding="async" alt="A rat on a rooftop firing its rifle at a rival flying in from the side" />
+              <div class="shot-cap">
+                <span class="chip">Skill</span>
+                <h3>Aim decides it</h3>
+                <p>Aim inside the ring, fire at the rim. No auto-aim, no stat boosts for sale.</p>
+              </div>
+            </div>
+            <p class="shot-note">Aim inside the ring, fire at the rim. No auto-aim, no stat boosts for sale.</p>
+          </figure>
+          <figure class="shot reveal reveal--right">
+            <div class="shot-frame">
+              <img src="/assets/pools/drain.webp" width="960" height="412" loading="lazy" decoding="async" alt="Art for The Drain, the 1 test USDC pool" />
+              <div class="shot-cap">
+                <span class="chip chip--gold">Stakes</span>
+                <h3>Top scores get paid</h3>
+                <p>Two or three players play for one prize. More prizes unlock at 4, 7, 10, 14, 19 and 25 players.</p>
+              </div>
+            </div>
+            <p class="shot-note">Two or three players play for one prize. More prizes unlock at 4, 7, 10, 14, 19 and 25 players.</p>
+          </figure>
+        </div>
+      </section>
+
+      <section id="pools" class="pools section">
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="eyebrow">The pools</p>
+            <h2>Pick your<br /><em>stakes.</em></h2>
+          </div>
+          <p class="section-lede">Four rooms, four entries. Play 2 matches in a pool to unlock the next.</p>
+        </div>
+        <div class="pool-grid">
+          <article class="pool reveal reveal--pop" style="--tint: #8fa6d8; --art: url('/assets/pools/drain.webp')">
+            <p class="pool-stake"><span data-count>1</span> USDC</p>
+            <h3>The Drain</h3>
+            <p>Cold violet runoff. Where every rat starts.</p>
+          </article>
+          <article class="pool reveal reveal--pop" style="--tint: #e8b877; --art: url('/assets/pools/sewer-works.webp')">
+            <p class="pool-stake"><span data-count>10</span> USDC</p>
+            <h3>Sewer Works</h3>
+            <p>Weathered brick, moss and rust. The classic.</p>
+          </article>
+          <article class="pool reveal reveal--pop" style="--tint: #f0a860; --art: url('/assets/pools/furnace.webp')">
+            <p class="pool-stake"><span data-count>20</span> USDC</p>
+            <h3>The Furnace</h3>
+            <p>Rust, embers and amber light. It runs hot.</p>
+          </article>
+          <article class="pool reveal reveal--pop" style="--tint: #f0cd6e; --art: url('/assets/pools/vault.webp')">
+            <p class="pool-stake"><span data-count>50</span> USDC</p>
+            <h3>The Vault</h3>
+            <p>Black stone and gold. Cold, and expensive.</p>
+          </article>
+        </div>
+        <div class="calc glass reveal" id="calc">
+          <div class="calc-controls">
+            <p class="eyebrow">Payout calculator</p>
+            <h3 class="calc-title">What each winner receives</h3>
+            <fieldset class="calc-tiers">
+              <legend class="sr-only">Pool</legend>
+              <label class="calc-tier"><input type="radio" name="calc-tier" value="1" checked /><span>1<small>The Drain</small></span></label>
+              <label class="calc-tier"><input type="radio" name="calc-tier" value="10" /><span>10<small>Sewer Works</small></span></label>
+              <label class="calc-tier"><input type="radio" name="calc-tier" value="20" /><span>20<small>The Furnace</small></span></label>
+              <label class="calc-tier"><input type="radio" name="calc-tier" value="50" /><span>50<small>The Vault</small></span></label>
+            </fieldset>
+            <label class="calc-players" for="calc-range"
+              ><span>Rats in the pool</span><b id="calc-n">40</b></label
+            >
+            <input id="calc-range" class="calc-range" type="range" min="2" max="40" step="1" value="40" />
+          </div>
+          <div class="calc-out" aria-live="polite">
+            <p class="calc-pot"><span>Pool</span> <b id="calc-pot">40.00</b> <small>USDC</small></p>
+            <ol class="calc-podium">
+              <li class="calc-place calc-place--1"><span>1st</span><i style="--w: 100%"></i><b id="calc-1">8.00</b></li>
+              <li class="calc-place calc-place--2"><span>2nd</span><i style="--w: 90%"></i><b id="calc-2">7.20</b></li>
+              <li class="calc-place calc-place--3"><span>3rd</span><i style="--w: 80%"></i><b id="calc-3">6.40</b></li>
+              <li class="calc-place"><span>4th</span><i style="--w: 60%"></i><b id="calc-4">4.80</b></li>
+              <li class="calc-place"><span>5th</span><i style="--w: 50%"></i><b id="calc-5">4.00</b></li>
+              <li class="calc-place"><span>6th</span><i style="--w: 40%"></i><b id="calc-6">3.20</b></li>
+              <li class="calc-place"><span>7th</span><i style="--w: 30%"></i><b id="calc-7">2.40</b></li>
+            </ol>
+            <p class="calc-mult">First place takes home <b id="calc-mult">8x</b> the entry.</p>
+            <p class="fine">Direct inviters earn 20 referral leaderboard points when their invitee finishes in the top seven of a pool with at least 25 players, or 5 points for a top-seven Free Play finish. These points have no USDC payout. The platform keeps 10% of each settled pool.</p>
+          </div>
+        </div>
+        <div class="volume-band glass" role="group" aria-labelledby="volume-label">
+          <div class="volume-main">
+            <p class="volume-value"><span id="volume-total">&ndash;</span> <small>USDC</small></p>
+            <p class="volume-label" id="volume-label">Volume played through RatPool</p>
+          </div>
+          <p class="volume-matches" id="volume-matches">&ndash; matches</p>
+        </div>
+        <div class="whitepaper-band glass reveal">
+          <div>
+            <p class="eyebrow">White paper</p>
+            <p class="whitepaper-summary">How pools, payouts and invites work.</p>
+          </div>
+          <a class="underlink" href="/whitepaper/">Read the white paper</a>
+        </div>
+        <p class="fine pools-note">Devnet pools use test USDC. Free Play in the Yards is always open.</p>
+      </section>
+
+      <section id="arsenal" class="arsenal section" aria-labelledby="arsenal-title">
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="eyebrow">The arsenal</p>
+            <h2 id="arsenal-title">Seven ways<br /><em>to settle it.</em></h2>
+          </div>
+          <p class="section-lede">Every weapon has a range it lives and dies by. The pistol is free, forever. Nothing buys armour or speed.</p>
+        </div>
+        <div class="rail" id="arsenal-rail" tabindex="0" aria-label="Weapons">
+          <!-- Filled from WEAPONS in src/main.ts: the game's own numbers. -->
+        </div>
+      </section>
+
+      <section id="ladder" class="ladder section" aria-labelledby="ladder-title">
+        <div class="ladder-art" aria-hidden="true"></div>
+        <div class="ladder-inner">
+          <div class="reveal">
+            <p class="eyebrow">The ladder</p>
+            <h2 id="ladder-title">Climb it<br /><em>for good.</em></h2>
+            <p class="section-lede">Prize places earn 1×, 2×, 3× or 4× skulls by entry tier. Other places start at 10 skulls. Below 25 players, all awards scale by opponents faced out of 24, rounded down. Free Play and Referrals have their own leaderboards.</p>
+            <div class="skull-row">
+              <span class="glass skull reveal reveal--pop"><b data-count>+50</b> 1st</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+30</b> 2nd</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+20</b> 3rd</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+10</b> Everyone else</span>
+            </div>
+          </div>
+          <div class="glass board reveal" aria-live="polite">
+            <div class="board-head">
+              <span class="board-title">Top 10</span>
+              <span class="technical">Points</span>
+            </div>
+            <ol id="board" class="board-rows">
+              <li class="board-empty">Loading the ladder…</li>
+            </ol>
+            <a class="underlink" href="/play">Get on the board</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="app" class="app section" aria-labelledby="app-title-main">
+        <div class="app-inner">
+          <div class="app-copy reveal">
+            <p class="eyebrow">RatPool for Android</p>
+            <h2 id="app-title-main">The arena,<br /><em>in your pocket.</em></h2>
+            <p class="section-lede">A real app, full screen, built for thumbs. Choose Google Play or download the APK from ratpool.example.</p>
+            <ol class="steps">
+              <li class="glass"><b>1</b><span>Download the app</span></li>
+              <li class="glass"><b>2</b><span>Sign in with Google</span></li>
+              <li class="glass"><b>3</b><span>Build a rat and drop in</span></li>
+            </ol>
+            <div class="app-actions">
+              <button class="button get-app" type="button">Download for Android</button>
+              <a class="underlink footer-desktop" href="/play">Or play in your browser</a>
+            </div>
+            <div class="invite-strip glass" id="invite-strip" hidden>
+              <p>Invited by a friend. Your invite code: <b id="invite-code"></b></p>
+              <button class="button small" id="invite-copy" type="button" aria-live="polite">Copy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="roadmap" class="roadmap section" aria-labelledby="roadmap-title">
+        <div class="section-head reveal">
+          <p class="eyebrow">Roadmap</p>
+          <h2 id="roadmap-title">Where we <em>are.</em></h2>
+        </div>
+        <ol class="road reveal">
+          <li class="road-step is-done"><span class="road-tag">Done</span><b>Play in the browser</b></li>
+          <li class="road-step is-done"><span class="road-tag">Done</span><b>Android app</b></li>
+          <li class="road-step is-done"><span class="road-tag">Done</span><b>On-chain escrow, automatic payouts</b></li>
+          <li class="road-step is-done"><span class="road-tag">Done</span><b>Invite rewards</b></li>
+          <li class="road-step is-now glass" aria-current="step"><span class="road-tag">You are here</span><b>Public test on devnet</b><small>Test USDC</small></li>
+          <li class="road-step"><span class="road-tag">Next</span><b>External audit</b><small>Escrow and payments</small></li>
+          <li class="road-step"><span class="road-tag">Next</span><b>Mainnet</b><small>Real USDC</small></li>
+          <li class="road-step"><span class="road-tag">Next</span><b>Google Play Store</b></li>
+          <li class="road-more"><span class="sr-only">And more after that</span></li>
+        </ol>
+        <a class="underlink reveal" href="/whitepaper/">Read the white paper</a>
+      </section>
+
+      <section id="faq" class="faq section">
+        <div class="section-head reveal">
+          <p class="eyebrow">FAQ</p>
+          <h2>Good <em>questions.</em></h2>
+        </div>
+        <div class="faq-list">
+          <details class="glass reveal">
+            <summary>What is RatPool?</summary>
+            <p>A real-time multiplayer 2D arena shooter. Build a sewer rat, join a pool and fight up to thirty-nine other players. Up to seven players win a share of the pool.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>Is it free to play?</summary>
+            <p>Yes. Free Play costs nothing and the pistol is yours forever. Weapons you buy in the store work in Free Play too, and you can switch between the two you equip before a match. Free Play is you against bots, any time.</p>
+            <p>Staked pools are optional, for when you want your skill to earn.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>What is devnet and test USDC?</summary>
+            <p>RatPool runs on Solana devnet, a test network. Stakes and payouts use test USDC, not real money.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>Do I need crypto experience?</summary>
+            <p>No. Sign in with Google and play like any other game. Your wallet is created for you by Privy, a wallet provider, and nobody at RatPool holds your keys.</p>
+            <p>Want extra security? Back up your wallet's private key from your Profile and keep it somewhere safe.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>Is it pay-to-win?</summary>
+            <p>No. Everyone in a pool stakes the same, and the shop only sells weapons with real trade-offs. Skill decides the fight. The store never sells a bigger share of the pool.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>Does my progress carry over?</summary>
+            <p>Yes. Your rat, every weapon you buy, your settings and your record follow your Google account on every device.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="last-call section">
+        <img src="/assets/badge.png" class="last-crest" alt="" width="104" height="114" loading="lazy" />
+        <h2>Get in the <em>arena.</em></h2>
+        <a class="button" href="/play">Play RatPool</a>
+        <p class="fine">Live on devnet. Test USDC. Real competition.</p>
+        <!-- One link per network, here and in the footer: X, then TikTok (owner, 2026-10-18), then YouTube (2026-10-20), then Instagram (2026-10-25), then the Telegram group (2026-11-03). -->
+        <div class="socials socials--call" role="group" aria-label="Follow RatPool">
+          <a class="social social--wide" href="https://x.com/Ratpoolxyz" target="_blank" rel="noopener" data-social
+            ><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>Follow on X</span></a
+          >
+          <a class="social social--wide" href="https://www.tiktok.com/@ratpoolxyz" target="_blank" rel="noopener" data-social
+            ><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>Follow on TikTok</span></a
+          >
+          <a class="social social--wide" href="https://www.youtube.com/@ratpoolxyz" target="_blank" rel="noopener" data-social
+            ><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><span>Watch on YouTube</span></a
+          >
+          <a class="social social--wide" href="https://www.instagram.com/ratpoolxyz" target="_blank" rel="noopener" data-social
+            ><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span>Follow on Instagram</span></a
+          >
+          <a class="social social--wide" href="https://t.me/ratpoolxyz" target="_blank" rel="noopener" data-social
+            ><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><span>Join on Telegram</span></a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-top">
+        <div class="footer-id">
+          <a class="brand footer-brand" href="#top"
+            ><img src="/assets/badge.png" width="28" height="31" alt="" /> RATPOOL</a
+          >
+          <p>Gutter born. Arena raised.</p>
+          <div class="socials" role="group" aria-label="RatPool on social media">
+            <a class="social" href="https://x.com/Ratpoolxyz" target="_blank" rel="noopener" aria-label="RatPool on X" data-social
+              ><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a
+            >
+            <a class="social" href="https://www.tiktok.com/@ratpoolxyz" target="_blank" rel="noopener" aria-label="RatPool on TikTok" data-social
+              ><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a
+            >
+            <a class="social" href="https://www.youtube.com/@ratpoolxyz" target="_blank" rel="noopener" aria-label="RatPool on YouTube" data-social
+              ><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a
+            >
+            <a class="social" href="https://www.instagram.com/ratpoolxyz" target="_blank" rel="noopener" aria-label="RatPool on Instagram" data-social
+              ><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a
+            >
+            <a class="social" href="https://t.me/ratpoolxyz" target="_blank" rel="noopener" aria-label="RatPool on Telegram" data-social
+              ><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a
+            >
+          </div>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <div class="footer-col">
+            <p class="footer-head">Play</p>
+            <a class="footer-desktop" href="/play">Play in the browser</a>
+            <button class="get-app footer-link" type="button">Download app</button>
+            <a href="/demo">Demo</a>
+          </div>
+          <div class="footer-col">
+            <p class="footer-head">Learn</p>
+            <a href="/whitepaper/">White paper</a>
+            <a href="/blog/">Blog</a>
+            <a href="#roadmap">Roadmap</a>
+            <a href="#faq">FAQ</a>
+          </div>
+          <div class="footer-col">
+            <p class="footer-head">Help</p>
+            <a href="/delete-account">Account &amp; data deletion</a>
+            <a href="mailto:support@ratpool.example">Support</a>
+          </div>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+
+        <span class="footer-legal">© <span id="year"></span> RatPool · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
+        <span>Live on Solana devnet. Test USDC.</span>
+      </div>
+    </footer>
+    <dialog id="app-dialog" aria-labelledby="app-title">
+      <button id="close-dialog" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">Android · devnet</p>
+      <h2 id="app-title">Get RatPool.</h2>
+      <p class="dl-intro">Where would you like to download RatPool?</p>
+      <div class="dl-options">
+        <a class="dl-play" id="dl-play" href="https://play.google.com/store/apps/details?id=xyz.ratpool.app" target="_blank" rel="noopener" aria-label="Download from Google Play"><img src="/assets/brand/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a>
+        <a class="dl-website" id="dl-apk" hidden href="/download/RatPool.apk?v=0&amp;source=website" download aria-label="Download RatPool APK from website">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>
+          <span class="dl-copy"><small>Download from</small><strong>Website APK</strong></span>
+        </a>
+      </div>
+      <p class="dl-after">Install, sign in with Google and drop in.</p>
+      <p class="invite-dialog" id="invite-dialog" hidden>Your invite code: <b id="invite-dialog-code"></b></p>
+      <p class="dl-note" id="dl-inapp" hidden>
+        For the website APK, open this page in Chrome. You can also choose Google Play above.
+        <a class="button" id="dl-chrome" href="https://www.ratpool.example/?get=app">Open in Chrome</a>
+      </p>
+      <p class="dl-note" id="dl-old" hidden>RatPool needs Android 7 or newer.</p>
+      <details class="dl-help" hidden>
+        <summary>Installing the website APK?</summary>
+        <ul>
+          <li><b>Nothing happens:</b> open ratpool.example in Chrome, not inside X, Instagram or Facebook.</li>
+          <li><b>Blocked by Play Protect:</b> More details → Install anyway.</li>
+          <li><b>Not allowed to install unknown apps:</b> Settings → allow from this source → back → Install.</li>
+          <li><b>Samsung, blocked by Auto Blocker:</b> Settings → Security and privacy → Auto Blocker off, install, then turn it back on.</li>
+          <li><b>Xiaomi, Redmi, POCO:</b> let the security scan finish, then Continue.</li>
+          <li><b>App not installed:</b> remove any older RatPool, free up 100 MB, try again.</li>
+          <li><b>Problem parsing the package:</b> the download stopped early. Delete it and download again on Wi-Fi.</li>
+          <li><b>Can't find it:</b> Files → Downloads → RatPool.apk.</li>
+        </ul>
+      </details>
+      <p class="fine">Test USDC only. iPhone app coming; meanwhile, <a href="/demo">try the demo</a>.</p>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

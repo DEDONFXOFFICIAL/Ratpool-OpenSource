@@ -1,0 +1,1807 @@
+/* Self-hosted display type: the approved screens rely on these faces, so they
+   ship with the build rather than being fetched from a third party at runtime
+   (which fails offline, on locked-down networks, and in app-store wrappers). */
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/anton-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url('/assets/fonts/oswald.woff2') format('woff2');
+}
+
+/* ============================================================
+   RatPool — design system
+   Gritty sewer arena: dark muted palette, blood-red + gold accents,
+   stone/metal beveled panels, distressed display type.
+   ============================================================ */
+
+:root {
+  /* Grounds */
+  --bg-0: #0b0a09;
+  --bg-1: #14110e;
+  --bg-2: #1d1915;
+
+  /* Stone / metal panel */
+  --stone-hi: #9c928172;
+  --stone-1: #6f665a;
+  --stone-2: #524a40;
+  --stone-3: #3a342c;
+  --stone-edge: #201c17;
+  /* The tone the bevelled rim is cast from — light enough to catch the room at
+     its top edge, dark enough to go to black at its foot. */
+  --stone-rim: #5b5348;
+
+  /* Accents */
+  --blood: #8f1d1d;
+  --blood-bright: #c62a2a;
+  --blood-deep: #5a1414;
+  --gold: #d8ad4e;
+  --gold-bright: #f0cd6e;
+  --gold-deep: #8a6a24;
+
+  /* Text */
+  --bone: #ece5d6;
+  /* Was #b4ab99, which measured 3.50:1 against a stone panel face and so
+     failed AA (4.5:1) everywhere it was used — which is every caption,
+     every description and every explanatory line in the game. Worse where
+     a screen stacked opacity on top of it: the age gate's second
+     paragraph ran at 0.85 and landed on 3.04:1. #d0c8b8 measures 4.79:1
+     and is still plainly dimmer than --bone, so the hierarchy survives
+     and the text can actually be read. A tester reported exactly this. */
+  --bone-dim: #d0c8b8;
+  --ink: #0a0806;
+
+  /* ---- Type ----
+     Two jobs, two faces, and they are not interchangeable.
+
+     --font-display is Anton: a heavy condensed face for signs. It is what
+     the mockups cut their titles from and it is the game's voice — plates,
+     headers, buttons, big numbers.
+
+     --font-read is for sentences. Everything used to be set in Oswald,
+     including consent copy and every caption, and Oswald is a condensed
+     display face too: at 12px its counters close up and the letters jam,
+     which is precisely why a tester could not read the menus. A condensed
+     face is for a headline you glance at, not a line you read. The system
+     stack is the readable default on every device this ships to, costs no
+     download, and leaves the character where the character actually lives
+     — the plates, the art and the display type, none of which change. */
+  --font-display: "Anton", "Oswald", Impact, system-ui, sans-serif;
+  --font-read: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Status */
+  --win: #63c26a;
+  --loss: #cf4b4b;
+
+  --panel-radius: 14px;
+  --safe: env(safe-area-inset-top, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* ---- Metrics ----
+     Every screen is laid out from these three numbers and nothing else.
+     Before this existed each screen picked its own: the page gutter was
+     26px on the profile, 28px on the store and settings, 40px on the lobby
+     and results, and 56px on the hub, and the crest was 84, 78, 52 and 46
+     depending on which file drew it. Nothing was wrong on any one screen,
+     and moving between them felt like moving between four products. A
+     header plate, a back button, a balance chip and the crest are now the
+     same height because they are told the same number, not because someone
+     tuned four paddings until they looked close. */
+  --gutter: 26px; /* the page margin, identical on all four sides */
+  --bar-h: 44px; /* everything standing in a header bar */
+  --gap: 12px; /* the one distance between siblings */
+
+  /* Shared UI vocabulary. Keep art geometry separate from interface metrics:
+     a gun's barrel is not spacing, and should not change with menu density. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --text-caption: 13px;
+  --text-body: 15px;
+  --text-label: 18px;
+  --text-title: 25px;
+  --text-heading: 32px;
+  --text-hero: 52px;
+  --control-size: 44px;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+  --motion-fast: 120ms;
+  --motion-enter: 180ms;
+  --surface-inset: #241f1a;
+  --silver: #d8d3c6;
+  --bronze: #c98f52;
+  --status-danger: #ffaaa1;
+  --status-good: #91df98;
+  --header-caption: #e6cdc0;
+  --face-panel: linear-gradient(180deg, #6d6558 0%, #575044 38%, #403a31 72%, #2e2b25 100%);
+  --face-button: linear-gradient(180deg, #7d7566 0%, #655d50 38%, #4a443a 74%, #35312a 100%);
+  --face-primary: linear-gradient(180deg, #a03227 0%, #7e2a20 45%, #571b15 100%);
+  --face-gold: linear-gradient(180deg, #c2a04b 0%, #9c7c33 50%, #6b541d 100%);
+  --on-gold: #2a2008;
+  --meter-health: linear-gradient(90deg, var(--status-danger), var(--blood-bright));
+  --meter-fuel: linear-gradient(90deg, var(--gold-bright), var(--gold-deep));
+  --meter-track: linear-gradient(180deg, var(--bg-2), var(--bg-0));
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-read);
+  color: var(--bone);
+  /* Sentences want a little more leading than a headline does, and the
+     old 1.2-ish default was doing the condensed face no favours. */
+  line-height: 1.5;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* An escape hatch for things that are buttons only because they are
+   clickable. The age gate's two consent rows are the case this exists for:
+   .btn casts every button in Anton and forces it uppercase, which is right
+   for the word ATTACK and badly wrong for a two-line sentence about what
+   you are agreeing to. Caps alone cost roughly a sixth of reading speed by
+   removing word shape; caps in a heavy condensed face at 13px is not
+   something a person should be asked to read before staking money. */
+.reads,
+/* .btn also sets font-family, and both are single-class selectors, so source
+   order alone decided it and .btn is declared further down the file. Named
+   twice so the rule wins wherever either is written, rather than relying on
+   nobody ever moving a block. */
+.btn.reads {
+  font-family: var(--font-read);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
+/* ---------------- Stage (responsive landscape) ---------------- */
+#stage-root {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 8%, rgba(238, 226, 180, 0.09), transparent 60%),
+    linear-gradient(180deg, var(--bg-1), var(--bg-0));
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.8) inset;
+}
+
+/* Rotate whole stage when the device is held in portrait so the game
+   is always landscape without needing the OS rotate button. */
+.stage.rotated {
+  transform-origin: center center;
+  transform: rotate(90deg);
+}
+
+.rotate-hint {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--bg-0);
+  color: var(--bone-dim);
+  text-align: center;
+  padding: 24px;
+  z-index: 9999;
+}
+.rotate-hint .phone {
+  width: 54px;
+  height: 90px;
+  border: 3px solid var(--bone-dim);
+  border-radius: 10px;
+  animation: tilt 1.8s ease-in-out infinite;
+}
+@keyframes tilt {
+  0%, 40% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
+}
+
+/* ---------------- Plates: panels and buttons ----------------
+   The house style, from the owner's mockups: cast metal, chipped at the
+   corners, a heavy near-black outline, rust pooled in the low places and blood
+   worked into the surface. Not a soft card — and, the part CSS could not
+   reach, not a gradient either.
+
+   Every earlier pass at this was a clip-path octagon with a gradient face and
+   a gradient rim. It got the *shape* right and the *material* wrong, and the
+   material is the whole point. Cast metal has grain, cloudy mottle, scratches
+   and a broken edge; a linear-gradient has none of those at any number of
+   stops, which is why the plates kept reading as flat however the stops were
+   tuned.
+
+   So the surface is painted properly, once, into textures — scripts/plates.mjs
+   paints them in a canvas and bakes PNGs — and worn here as a nine-slice
+   `border-image`. Nine-slice is what lets one 128px texture dress a 44px bar
+   and a 580px dialog without distorting: the four corners are drawn at their
+   true size and only the four edge strips stretch.
+
+   Three things follow from that, and all three are load-bearing:
+
+   1. NO `fill` in the border-image shorthand. The middle of the texture is
+      deliberately thrown away so every element goes on painting its own
+      --face. That is what keeps the tier cards' room colours, the podium
+      metals and every inline --face override working exactly as before.
+
+   2. `background-clip: padding-box`. Without it the face paints under the
+      transparent border as well, so it shows through the frame as a second
+      rectangle and fills the chipped corners with solid colour — the chip
+      stops being a chip and becomes a grey notch.
+
+   3. The chip is in the texture, so there is no clip-path any more and no
+      ::before ring. Both are deleted. That retires the even-odd polygon and
+      its bridge-segment problem with them.
+
+   Variants swap --plate, and usually --face with it; the geometry is
+   inherited and nothing else needs to know. */
+.panel,
+.btn,
+.field {
+  /* How thick the cast rim reads, and the only knob most variants touch.
+     The texture's corner slice is 26px, so any --bw under that scales the
+     whole frame down rather than cropping it — a 42px rank tile sets
+     --bw: 8px and gets the same plate, lighter. */
+  --bw: 13px;
+  --plate: url("/assets/ui/plate-stone.png");
+  /* A colour bar down the left of the face: which pool, which room. An inset
+     shadow rather than a border-left, because the border is spoken for by the
+     plate texture — and because a border draws a rectangle straight across
+     both cut corners. Inset shadows are clipped to the padding box, so it
+     lands just inside the rim on its own. Every rule that sets its own
+     box-shadow has to list this first or the key vanishes on that variant. */
+  --key-bar: inset 6px 0 0 var(--key, transparent);
+  position: relative;
+  border: var(--bw) solid transparent;
+  border-radius: 0;
+  border-image: var(--plate) 26 / var(--bw) / 0 stretch;
+  /* Frost. The fine grain ships once as a seamless 128px tile and is repeated
+     over the face rather than baked into all nine plate textures, which is
+     what kept the texture set at 273KB instead of a megabyte. `overlay`
+     applies it as light and shade on whatever --face is underneath, so one
+     tile frosts stone, gold and blood alike. */
+  background-image: url("/assets/ui/grain.png"), var(--face);
+  background-blend-mode: overlay, normal;
+  background-repeat: repeat, no-repeat;
+  background-size: 128px 128px, 100% 100%;
+  background-clip: padding-box;
+  background-origin: padding-box;
+}
+.panel {
+  /* Darker than it was. The face used to open at #867c6d, which was lighter
+     than the rim it sat inside, so the plate read as a pale card with a dark
+     line round it. It now meets the cast frame at roughly the frame's own
+     inner tone, and the seam between the two disappears. */
+  --face: var(--face-panel);
+  /* Recessed into the frame rather than proud of it. drop-shadow, not
+     box-shadow, for the shadow the plate casts: an outer box-shadow would
+     draw a rectangle round a shape whose corners are chipped, while
+     drop-shadow traces the texture's own alpha. */
+  box-shadow:
+    var(--key-bar),
+    inset 0 3px 7px rgba(0, 0, 0, 0.5),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+  filter: drop-shadow(0 7px 12px rgba(0, 0, 0, 0.55));
+}
+
+/* Grime is the default, not an accent. In the mockups every surface is
+   stained; applying it only to a chosen few is what made the build read as a
+   clean UI wearing a sewer palette. .blood-splat now means "more", not "any".
+
+   Inset by the rim: stains pool on the flat of a plate, not on the edge that
+   was cast. Run across the whole box, the very first splat sits at 11% 9% and
+   multiplied dark red straight over the top-left bevel, which put a red notch
+   at the tip of the corner on every button on every screen. */
+.panel::after,
+.btn::after {
+  content: "";
+  position: absolute;
+  /* An absolutely positioned child resolves against the padding box, so
+     inset:0 is now exactly the face — the stains pool on the flat of the
+     plate and never touch the cast rim, which is where they used to put a
+     red notch at the tip of every corner. */
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  background:
+    radial-gradient(ellipse 20% 12% at 11% 9%, rgba(96, 14, 14, 0.55), transparent 70%),
+    radial-gradient(ellipse 13% 8% at 79% 7%, rgba(96, 14, 14, 0.42), transparent 70%),
+    radial-gradient(ellipse 9% 18% at 97% 55%, rgba(84, 12, 12, 0.35), transparent 72%),
+    linear-gradient(180deg, transparent 52%, rgba(92, 48, 16, 0.32) 100%);
+}
+.blood-splat::after {
+  opacity: 0.95;
+  background:
+    radial-gradient(ellipse 26% 15% at 14% 86%, rgba(105, 12, 12, 0.78), transparent 70%),
+    radial-gradient(ellipse 19% 11% at 84% 13%, rgba(105, 12, 12, 0.66), transparent 70%),
+    radial-gradient(ellipse 11% 23% at 96% 60%, rgba(90, 10, 10, 0.55), transparent 70%),
+    radial-gradient(ellipse 15% 9% at 38% 12%, rgba(112, 16, 16, 0.5), transparent 72%),
+    linear-gradient(180deg, transparent 48%, rgba(92, 48, 16, 0.34) 100%);
+}
+
+/* Colour carries meaning: red for headers and for leaving, gold for
+   continuing and for winning, silver for second, stone for neutral. */
+.panel--header,
+.panel--danger {
+  --plate: url("/assets/ui/plate-red.png");
+  --face: linear-gradient(180deg, #8a2626 0%, #6d1d1d 45%, #4c1414 100%);
+}
+.panel--gold {
+  --plate: url("/assets/ui/plate-gold.png");
+  --face: linear-gradient(180deg, #b3913f 0%, #8f7130 45%, #634d1a 100%);
+  color: #2a2008;
+}
+.panel--silver {
+  --plate: url("/assets/ui/plate-place2.png");
+  --face: linear-gradient(180deg, #a4a099 0%, #85817a 45%, #5b584f 100%);
+  color: #23201a;
+}
+
+/* A text field, wearing the plate shape and sunk into it rather than raised.
+   It inherits the octagon from the rule above; only the surface differs, and
+   there is no bevel ring because an input cannot carry a ::before. Left as a
+   rounded rectangle with a flat border it was the loudest note out of key on
+   the creator — one soft box in a screen of cut stone. */
+.field {
+  --bw: 10px;
+  --plate: url("/assets/ui/plate-slot.png");
+  --face: linear-gradient(180deg, #26221d 0%, #302b25 65%, #3a352d 100%);
+  /* The slot plate's bevel runs the other way — dark at the top, catching
+     light along the bottom lip — so the field reads as cut into the panel
+     instead of standing on it. */
+  box-shadow: inset 0 4px 7px rgba(0, 0, 0, 0.65);
+  color: var(--bone);
+  outline: none;
+}
+.field::placeholder {
+  color: var(--bone-dim);
+  opacity: 0.55;
+}
+.field:focus {
+  box-shadow:
+    inset 0 4px 7px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 2px rgba(216, 173, 78, 0.55);
+}
+
+/* ---------------- Screen frame ----------------
+   The two boxes every menu screen is made of: the page, and the bar across
+   the top of it. Both live here rather than in each screen's inline styles,
+   because "synchronised" has to be something the markup cannot get wrong. */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--gutter);
+}
+
+/* The header bar. Its children are stretched rather than centred, so the
+   plate, the buttons, the chips and the crest all end up exactly --bar-h
+   tall and share a top and a bottom edge. A row of controls that agree on
+   their height to the pixel is most of what reads as "professional"; four
+   things of similar height sitting on a common centreline is what reads as
+   assembled by hand. */
+.bar {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  height: var(--bar-h);
+}
+.bar > .panel,
+.bar > .btn {
+  display: flex;
+  align-items: center;
+  /* A lighter rim in the bar. At the full 13px a bar-height plate is almost
+     all frame — 26px of rim in a 44px box leaves 18px for the words. 10px
+     keeps the same casting at a scale the row can carry, and the padding
+     drops to match because the rim is already most of the inset. */
+  --bw: 10px;
+  padding: 0 6px;
+}
+/* The title plate carries the most weight in the row, so it gets the widest
+   shoulders — the one deliberate exception to the bar's uniform padding. */
+.bar > .panel--header {
+  padding: 0 12px;
+}
+/* The crest is square, so height alone sizes it. */
+.bar img {
+  height: 100%;
+  width: auto;
+}
+.bar__spacer {
+  flex: 1;
+}
+
+/* A read-only value on a plate — a balance, a stake, a count. Wherever the
+   same number appears it appears like this, so the wallet balance is not a
+   plated chip on the hub and loose text on the store. */
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+/* ---------------- Buttons ---------------- */
+.btn {
+  /* A button's metal is a shade brighter than a panel's and its rim harder,
+     so an interactive plate sits proud of a static one without needing a
+     colour to say so. */
+  --plate: url("/assets/ui/plate-btn.png");
+  --face: var(--face-button);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--bone);
+  box-shadow:
+    var(--key-bar),
+    inset 0 3px 6px rgba(0, 0, 0, 0.45),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+  cursor: pointer;
+  /* filter carries the drop shadow, so hover/active brightness has to compose
+     with it rather than replace it — dropping the shadow on press made the
+     button flicker rather than depress. */
+  filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.5));
+  transition: transform 0.06s ease, filter 0.12s ease;
+  /* The 13px cast rim now supplies the inset that padding used to. Left at
+     0.7em/1.1em on top of the border, every button in the game grew by 26px
+     in each direction and the bar-height controls stopped fitting their bar. */
+  padding: 0.15em 0.45em;
+}
+.btn:hover:not(:disabled) {
+  filter: drop-shadow(0 6px 11px rgba(0, 0, 0, 0.55)) brightness(1.07);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5)) brightness(1.1);
+}
+.btn:disabled {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.4)) grayscale(0.5) brightness(0.75);
+  cursor: not-allowed;
+}
+.btn--primary {
+  --plate: url("/assets/ui/plate-red.png");
+  --face: var(--face-primary);
+}
+.btn--gold {
+  --plate: url("/assets/ui/plate-gold.png");
+  --face: var(--face-gold);
+  color: var(--on-gold);
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+/* Screen titles: cream, heavy black outline, red bleeding off the letters. */
+.title-distressed {
+  color: #efe7d7;
+  -webkit-text-stroke: 1.5px var(--stone-edge);
+  paint-order: stroke fill;
+  text-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.55),
+    0 4px 10px rgba(0, 0, 0, 0.8),
+    0 0 16px rgba(150, 26, 26, 0.5),
+    0 0 30px rgba(120, 20, 20, 0.32);
+}
+
+/* Gold frame used on selected / highlighted rows. The rim is --edge now that
+   the outline is a clipped ring rather than a CSS border, and the glow moves to
+   the drop-shadow filter so it follows the cut corners instead of haloing a
+   rectangle that is no longer there. */
+.gold-frame {
+  --plate: url("/assets/ui/plate-gold.png");
+  box-shadow:
+    var(--key-bar),
+    inset 0 3px 7px rgba(0, 0, 0, 0.5),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+  filter: drop-shadow(0 0 7px rgba(216, 173, 78, 0.5)) drop-shadow(0 7px 12px rgba(0, 0, 0, 0.6));
+}
+
+/* Coin chip */
+.coin {
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold-deep));
+  border: 2px solid #4a3812;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #3a2c08;
+  font-weight: 700;
+  flex: none;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 5, 4, 0.72);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.fade-in {
+  animation: fadeIn 0.35s ease both;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.spin-slow {
+  animation: spin 14s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.blink {
+  animation: blink 0.7s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0.25; }
+}
+
+/* ============================================================
+   Landing / loading screen
+   Sewer key art + a rat that runs ahead while the loading line
+   fills in behind it.
+   ============================================================ */
+.landing {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #0a0c0d;
+  background-image: url("/assets/landing.jpg");
+  background-size: cover;
+  background-position: center;
+}
+.landing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 95% at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.4) 100%);
+  pointer-events: none;
+}
+
+.load-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 66px;
+  transform: translateX(-50%);
+  width: 760px;
+  z-index: 3;
+  text-align: center;
+}
+
+/* groove the line runs in */
+.load-track {
+  position: relative;
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #14100e, #241d18);
+  border: 2px solid #0b0908;
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.06), 0 -2px 6px rgba(0, 0, 0, 0.7) inset;
+  overflow: visible;
+}
+/* the line trailing the runner */
+.load-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--blood-deep), var(--blood-bright) 55%, var(--gold-bright));
+  box-shadow: 0 0 14px rgba(216, 173, 78, 0.55);
+  transition: width 0.18s linear;
+}
+.load-runner {
+  position: absolute;
+  bottom: 7px;
+  transform: translateX(-50%);
+  transition: left 0.18s linear;
+  filter: drop-shadow(0 0 10px rgba(240, 205, 110, 0.65));
+  pointer-events: none;
+}
+.load-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 12px;
+  color: var(--bone-dim);
+  font-size: 14px;
+  letter-spacing: 0.28em;
+}
+.load-pct {
+  color: var(--gold-bright);
+  font-size: 16px;
+  letter-spacing: 0.1em;
+}
+
+/* running gait */
+.rr-legA { animation: rrLegA 0.26s linear infinite; transform-origin: 0 0; }
+.rr-legB { animation: rrLegB 0.26s linear infinite; transform-origin: 0 0; }
+.rr-tail { animation: rrTail 0.5s ease-in-out infinite; transform-origin: 100% 50%; }
+.rr-body { animation: rrBob 0.26s ease-in-out infinite; }
+@keyframes rrLegA { 0%,100% { transform: rotate(26deg); } 50% { transform: rotate(-26deg); } }
+@keyframes rrLegB { 0%,100% { transform: rotate(-26deg); } 50% { transform: rotate(26deg); } }
+@keyframes rrTail { 0%,100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+@keyframes rrBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+
+/* The door, once the bar has gone. This was 14px grey-gold text sharing a row
+   with a percentage — the single most important instruction on the screen,
+   set smaller than the word "ENTERING" above it. It is now the only thing in
+   the strip, at more than twice the size, and it breathes rather than blinks:
+   a scale and a glow, so it reads as lit from behind instead of faulty. */
+.enter-cue {
+  display: flex;
+  justify-content: center;
+  min-height: 56px;
+  align-items: center;
+}
+.tap-prompt {
+  display: inline-block;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  color: #ffe7a4;
+  animation: tapPulse 1.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes tapPulse {
+  0%, 100% {
+    opacity: 0.78;
+    transform: scale(1);
+    text-shadow: 0 0 14px rgba(240, 205, 110, 0.4), 0 3px 0 rgba(0, 0, 0, 0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.045);
+    text-shadow:
+      0 0 26px rgba(240, 205, 110, 0.95),
+      0 0 62px rgba(214, 118, 58, 0.45),
+      0 3px 0 rgba(0, 0, 0, 0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* CSS cannot stop Canvas animation; RatPortrait observes the same preference. */
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .rr-legA, .rr-legB, .rr-tail, .rr-body { animation: none; }
+  .tap-prompt { animation: none; opacity: 1; }
+}
+
+/* Focus is shared by plates, tabs, links, sliders and icon controls. An inset
+   ring stays visible inside scrolling panels where an outer ring can clip. */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--focus-width) solid var(--gold-bright);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+.screen-title { font-size: var(--text-title); line-height: 1.05; }
+.screen-title--sub { font-size: var(--text-label); line-height: 1; }
+.screen-subtitle { font-size: var(--text-caption); color: var(--header-caption); }
+.bar__back { font-size: var(--text-body); }
+.balance__amount { font-size: var(--text-body); font-weight: 700; font-variant-numeric: tabular-nums; }
+.balance__unit { font-size: var(--text-caption); color: var(--bone-dim); }
+.ui-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  color: var(--bone-dim);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ui-state--error { color: var(--status-danger); }
+.ui-state__indicator {
+  width: var(--space-3);
+  height: var(--space-3);
+  flex: none;
+  border: var(--focus-width) solid var(--stone-3);
+  border-top-color: var(--gold-bright);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+.trait-arrow {
+  --bw: var(--space-2);
+  width: var(--control-size);
+  height: var(--control-size);
+  padding: 0;
+  flex: none;
+  font-size: var(--text-label);
+}
+.creator-controls { padding: var(--space-1); }
+.creator-controls > *, .hub-actions > * { flex-shrink: 0; }
+.hub-layout { max-height: 100%; }
+.hub-actions { max-height: 100%; min-height: 0; }
+.results-content > :not(.results-board), .results-board > * { flex-shrink: 0; }
+
+/* Stage pixels shrink on phones. Compensate the interface, not the arena's
+   world or input coordinates, so a 44px target is actually 44px on glass. */
+@media (pointer: coarse) {
+  .stage {
+    --text-caption: max(13px, calc(12px / var(--stage-scale)));
+    --text-body: max(15px, calc(14px / var(--stage-scale)));
+    --text-label: max(18px, calc(16px / var(--stage-scale)));
+    --text-title: max(25px, calc(20px / var(--stage-scale)));
+    --text-heading: max(32px, calc(24px / var(--stage-scale)));
+    --control-size: max(44px, calc(44px / var(--stage-scale)));
+    --bar-h: var(--control-size);
+  }
+  .stage button:not(.hud-readouts button) {
+    min-width: var(--control-size);
+    min-height: var(--control-size);
+  }
+  /* One complete trait per row keeps its name readable between thumb targets. */
+  .trait-grid { grid-template-columns: 1fr !important; }
+  .hub-layout { height: 100%; }
+  .hub-actions { padding: var(--space-1); }
+}
+.field { font-family: var(--font-read); }
+.field::placeholder { opacity: 1; }
+.landing-enter {
+  border: 0;
+  padding: var(--space-4);
+  background: transparent;
+  color: var(--bone);
+  cursor: pointer;
+  width: 100%;
+}
+.store-item__art { transition: transform var(--motion-fast) ease; }
+@media (hover: hover) {
+  .store-item:hover .store-item__art { transform: scale(1.08); }
+}
+.store-item:focus-within { outline: var(--focus-width) solid var(--gold); }
+.hud-readouts { font-variant-numeric: tabular-nums; }
+.hud-meter { position: relative; }
+.hud-meter__value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bone);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px var(--ink), 1px 0 var(--ink), 0 -1px var(--ink), -1px 0 var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-state__indicator { animation: none; }
+}
+
+/* A list that scrolls, and says so.
+
+   The fade at each edge is as deep as the content left past it, up to 26px:
+   ScrollArea writes --fade-top / --fade-bot as you scroll, so the last row
+   comes clear with your finger instead of snapping in when the list stops
+   (owner, 2026-10-06: Export private key looked as if it was loading). A
+   list that fits has no fade. Both distances default to 0, which collapses
+   the gradient to a pair of coincident stops and leaves the mask fully
+   opaque; there is no cost to wearing it. */
+.scroll-y {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--stone-1) transparent;
+  --fade-top: 0px;
+  --fade-bot: 0px;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bot)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bot)),
+    transparent 100%
+  );
+  /* Keyboard and anchor scrolling stops clear of the fade rather than under
+     it, so a focused control is never handed to you half dissolved. */
+  scroll-padding-block: 28px 28px;
+}
+
+/* Readings on a record card, divided by a rule rather than by five separate
+   cast frames. The first cell in each wrapped row drops its rule, so the
+   line never runs down the plate's own rim — which is what it would do at
+   any width where the grid wraps. */
+.stat-cell {
+  border-left: 1px solid var(--stone-edge);
+}
+.stat-cell:first-child {
+  border-left: none;
+}
+.scroll-y::-webkit-scrollbar { width: 8px; }
+.scroll-y::-webkit-scrollbar-thumb { background: var(--stone-1); border-radius: 8px; }
+
+/* ---------------- Results placings ----------------
+   The mockup gives the podium metal: gold for first, silver for second, and
+   the same blood red as every other "you are leaving with nothing" surface
+   for third and below. Muted fills, not bright ones — the lettering stays
+   cream on all three, so the rim is what tells you the placing, not the text. */
+.panel--place1 {
+  --plate: url("/assets/ui/plate-place1.png");
+  --face: linear-gradient(180deg, #9c7d36 0%, #7a5f21 55%, #4f3d12 100%);
+}
+.panel--place2 {
+  --plate: url("/assets/ui/plate-place2.png");
+  --face: linear-gradient(180deg, #8d8a83 0%, #6f6c66 55%, #4a4842 100%);
+}
+.panel--place3 {
+  --plate: url("/assets/ui/plate-place3.png");
+  --face: linear-gradient(180deg, #7a3f22 0%, #5c2e17 55%, #3a1c0d 100%);
+}
+/* The roster grows inside its own scroll region; preview and confirmation stay
+   visible on the rotated phone stage instead of falling below a long list. */
+.creator-workbench { flex:1; min-height:0; display:grid; grid-template-columns: 360px minmax(0,1fr); gap:24px; }
+.creator-preview { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:0; }
+.creator-preview > * { flex-shrink:0; }
+.creator-preview > .btn { font-size:var(--text-body); padding:10px 18px; }
+.creator-preview .creator-segments { width:100%; }
+.creator-preview .creator-segments .btn { padding:8px 5px; font-size:var(--text-caption); }
+/* Five crews do not fit one row of the preview column: three and two. */
+.creator-preview .creator-crews { flex-wrap:wrap; }
+.creator-preview .creator-crews .btn { flex:1 1 30%; min-width:0; }
+.creator-plinth { padding:8px 20px; background:radial-gradient(ellipse at 50% 65%,var(--stone-3),var(--bg-2)); }
+.creator-picker { display:flex; flex-direction:column; gap:10px; min-height:0; }
+.creator-segments { display:flex; gap:6px; justify-content:center; }
+.creator-segments .btn { flex:1; padding:10px 16px; font-size:var(--text-body); white-space:nowrap; }
+/* Leaderboard boards: the one you are on is filled, the other dimmed (owner, 2026-10-06: both looked the same). */
+.board-tabs .btn[aria-pressed="true"] { background:linear-gradient(180deg,var(--gold-bright),var(--gold)); border-color:var(--gold-bright); color:#1a1310; text-shadow:none; box-shadow:0 0 10px rgba(240,205,110,0.35); background-clip:padding-box; }
+.board-tabs .btn[aria-pressed="false"] { opacity:0.6; }
+.creator-categories { display:flex; gap:6px; }
+.creator-categories .btn { flex:1; padding:10px 6px; font-size:var(--text-caption); }
+.creator-workbench button[aria-pressed="true"] { border-color:var(--gold-bright); color:var(--gold-bright); box-shadow:inset 0 -3px var(--gold-bright); }
+.creator-trait-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:var(--text-label); }
+.creator-trait-heading .btn { padding:8px 12px; font-size:var(--text-caption); }
+.creator-options { flex:1; min-height:0; }
+.creator-option-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:3px; }
+.creator-option { display:flex; align-items:center; justify-content:flex-start; gap:6px; padding:6px; min-height:84px; color:var(--bone); background:var(--bg-2); border:1px solid var(--stone-edge); border-radius:5px; cursor:pointer; text-align:left; font:inherit; }
+.creator-option:hover { background:var(--stone-3); }
+.creator-option span:last-child { font-size:var(--text-caption); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.creator-swatch { display:block; flex:none; width:40px; height:40px; border-radius:50%; border:2px solid var(--stone-edge); box-shadow:inset 0 -6px 0 #0003; }
+.creator-lock-row { display:flex; gap:10px; flex-shrink:0; }
+.creator-lock-row input { min-width:0; flex:1; font-size:var(--text-label); text-align:center; }
+.creator-lock-row .btn { font-size:var(--text-body); padding:14px; }
+@media (pointer:coarse) {
+  .creator-workbench { grid-template-columns:340px minmax(0,1fr); gap:14px; }
+  .creator-preview { gap:6px; }
+  .creator-plinth > canvas { width:210px !important; height:auto !important; }
+  .creator-option-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .creator-option { min-height:max(84px,calc(44px / var(--stage-scale,1))); }
+}
+.hud-readouts > .panel, .hud-readouts > div:where(:not(.hud-status-row)) > .panel {
+  border-width:1px; border-image:none; border-color:#c2a06455;
+  background:linear-gradient(150deg,#20251eef,#0e1212ed); box-shadow:0 3px 10px #0006; border-radius:5px;
+}
+.hud-readouts > .panel:empty { display:none; }
+.hud-ammo { display:flex; align-items:center; gap:12px; padding:10px 14px 15px; min-width:190px; }
+.hud-ammo__readout { margin-left:auto; text-align:right; }
+.hud-ammo__numbers { display:flex; align-items:baseline; gap:8px; font-family:var(--font-display); }
+.hud-ammo__numbers strong { font-size:36px; line-height:1; color:var(--bone); }
+.hud-ammo__numbers span { font-size:18px; color:var(--bone-dim); }
+.hud-ammo__state { font-size:var(--text-caption); color:var(--gold-bright); letter-spacing:1px; }
+.hud-ammo--empty .hud-ammo__state { color:var(--status-danger); }
+.hud-ammo--low { border-color:var(--gold-bright) !important; }
+.hud-magazine { position:absolute; left:12px; right:12px; bottom:5px; height:4px; background:var(--stone-3); overflow:hidden; }
+.hud-magazine span { display:block; height:100%; background:var(--gold-bright); transition:width .08s linear; }
+.hud-magazine--reload span { width:100% !important; background:repeating-linear-gradient(110deg,var(--gold-bright) 0 8px,var(--stone-3) 8px 16px); animation:magazine-feed .65s linear infinite; }
+@keyframes magazine-feed { to { background-position:32px 0; } }
+.hud-scores-toggle { position:absolute; left:14px; top:124px; pointer-events:auto; padding:8px 16px; font-size:var(--text-body); }
+.hud-scoreboard { position:absolute; top:160px; left:50%; transform:translateX(-50%); width:480px; padding:16px; pointer-events:auto; }
+.hud-scoreboard__heading { display:flex; justify-content:space-between; align-items:center; font-size:var(--text-label); margin-bottom:12px; }
+.hud-scoreboard__heading .btn { font-size:var(--text-caption); padding:8px 12px; }
+.hud-scoreboard__rows { max-height:340px; overflow:auto; }
+.hud-scoreboard table { border-collapse:collapse; width:100%; table-layout:fixed; font-size:var(--text-body); text-align:right; }
+.hud-scoreboard th { color:var(--bone-dim); font-size:var(--text-caption); }
+.hud-scoreboard td, .hud-scoreboard th { padding:7px; border-bottom:1px solid var(--stone-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hud-scoreboard td:first-child, .hud-scoreboard th:first-child { text-align:left; color:var(--bone-dim); }
+.hud-scoreboard td:nth-child(2), .hud-scoreboard th:nth-child(2) { text-align:left; }
+.hud-scoreboard__place { width:44px; }
+.hud-scoreboard__num { width:84px; }
+.hud-scoreboard__you { margin-top:8px; border-top:2px solid var(--gold); }
+.hud-scoreboard__you td { border-bottom:0; }
+.hud-scoreboard .is-self { color:var(--gold-bright); background:#c2a06412; }
+.hud-scoreboard .is-self td:first-child { color:inherit; }
+.hud-feed { font-size:var(--text-caption) !important; }
+.hud-action-slot { right:244px !important; }
+@media (pointer:coarse) {
+  .hud-readouts .btn { min-width:var(--control-size); min-height:var(--control-size); font-size:var(--text-caption) !important; }
+  .hud-action-slot { right:244px !important; }
+  .hud-action-slot--reload { bottom:60px !important; }
+  .hud-action-slot--grenade { bottom:150px !important; }
+}
+@media (prefers-reduced-motion:reduce) { .hud-magazine--reload span { animation:none; } .hud-magazine span { transition:none; } }
+.hud-hidden-label { position:absolute; font-size:16px; color:var(--bone); background:var(--ink); padding:4px 8px; border-radius:4px; }
+.hud-editor-stage [role="button"]:focus-visible { outline:4px solid var(--gold-bright); }
+@media (pointer:coarse) {
+  .hud-editor-stage [data-hud-control="reload"] { bottom:60px !important; width:var(--control-size) !important; height:var(--control-size) !important; }
+  .hud-editor-stage [data-hud-control="grenade"] { bottom:150px !important; width:var(--control-size) !important; height:var(--control-size) !important; }
+}
+.hud-hit-frame { position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 35px 9px #a7353277; border:3px solid #c45b4966; animation:damage-edge .18s ease-out both; }
+.hud-status-row {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: calc(50% + 120px); /* half the 220px timer plus a 10px gutter */
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.hud-streak-slot {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 224px;
+  justify-self: center;
+}
+.hud-self-ko {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  color: #fff2d7;
+  font-size: 42px;
+  letter-spacing: .045em;
+  line-height: 1;
+  padding: .12em .42em .18em;
+  background: linear-gradient(105deg, #5e0c0c, #cd321b 55%, #670f0b);
+  border-block: .055em solid #ffaf66;
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+  text-shadow: 0 .06em #571407;
+  animation: self-ko-pop .72s ease-out both;
+}
+@keyframes self-ko-pop {
+  0% { scale: 1.38; opacity: 0; }
+  12% { scale: .94; opacity: 1; }
+  24%, 72% { scale: 1; opacity: 1; }
+  100% { scale: 1; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-self-ko { animation: none; }
+}
+.hud-streak {
+  --streak-color: var(--gold-bright);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 14px 12px 8px;
+  pointer-events: none;
+  color: #fff6dd;
+  background: linear-gradient(105deg, #111e19fa, #101712e8);
+  border-left: 4px solid var(--streak-color);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  animation: kill-arrive .14s ease-out both;
+}
+.hud-streak[data-tier="hot"] { --streak-color: #ffac57; }
+.hud-streak[data-tier="max"] { --streak-color: #ff8573; background: linear-gradient(105deg, #551a12fa, #210e0ce8); }
+.hud-streak__count { font-size: clamp(28px, 19cqw, 42px); line-height: 1; color: var(--streak-color); }
+.hud-streak__title { font-size: clamp(15px, 9.5cqw, 21px); line-height: 1.25; }
+.hud-streak__details { display: flex; justify-content: space-between; gap: 5px; font-size: clamp(13px, 8cqw, 18px); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--streak-color); }
+@container (max-width: 166px) {
+  .hud-streak { gap: 5px; padding-inline: 5px 11px; }
+  .hud-streak__title { font-size: 15px; }
+  .hud-streak__details { flex-wrap: wrap; line-height: 1.1; }
+}
+.hud-streak__time { position: absolute; inset: auto 0 0; height: 4px; background: var(--streak-color); transform-origin: left; transition: transform .1s linear; }
+@media (prefers-reduced-motion: reduce) { .hud-streak { animation: none; } .hud-streak__time { transition: none; } }
+.hud-kill-notice { position:absolute; left:50%; top:196px; transform:translateX(-50%); padding:6px 16px; color:var(--gold-bright); background:#171711de; border-bottom:2px solid var(--gold); font-size:var(--text-label); pointer-events:none; animation:kill-arrive .16s ease-out both; }
+@keyframes damage-edge { from { opacity:1; } to { opacity:0; } }
+@keyframes kill-arrive { from { opacity:0; margin-top:6px; } to { opacity:1; margin-top:0; } }
+@media (prefers-reduced-motion:reduce) { .hud-hit-frame, .hud-kill-notice { animation:none; } .hud-hit-frame { box-shadow:none; border-color:#c45b4944; } }
+
+/* In a match the plates sit over a game drawing 60 frames a second, and the
+   phone composites them onto every one. Measured on a budget Android
+   (2026-09-26): the drop-shadow filter, the overlay-blended grain and the
+   multiply stains on the HUD's plates cost a third of the frame rate, and
+   the same plates without them are the same stone. Menus keep the full
+   finish; the HUD keeps the plate and drops what the GPU pays for. */
+.hud-readouts .panel,
+.hud-readouts .btn {
+  filter: none;
+  background-image: var(--face);
+  background-blend-mode: normal;
+}
+.hud-readouts .panel::after,
+.hud-readouts .btn::after { display: none; }
+/* The readouts that change while you play each get a layer of their own, so a
+   ticking timer or a draining fuel bar repaints itself and nothing around it. */
+.hud-live { will-change: transform; }
+
+/* Settings and layout-editor text stays within the plate content boxes. */
+.settings-screen .btn { flex-shrink: 0; white-space: normal; overflow-wrap: anywhere; }
+.settings-screen .scroll-y { min-width: 0; }
+.settings-screen .scroll-y > * { min-width: 0; overflow-wrap: anywhere; }
+/* The layout editor draws the real HUD; every control in it is a thing to
+   pick up, and nothing inside a control answers on its own. */
+.hud-editor {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: radial-gradient(ellipse at center, #293129, #111610 80%);
+}
+.hud-editing { z-index: 1; }
+.hud-editing [data-hud-control] { pointer-events: auto !important; cursor: grab; }
+.hud-editing [data-hud-control] * { pointer-events: none !important; }
+/* The one panel, in the middle of the screen where the arena would be. */
+.hud-editor-tools {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 2;
+}
+.hud-editor-tools__row { display: flex; align-items: center; gap: 8px; }
+.hud-editor-tools__row > :first-child { margin-right: auto; }
+.hud-editor-tools__name { font-size: var(--text-label); color: var(--gold-bright); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layout-editor-slider { display: grid; grid-template-columns: auto minmax(40px, 1fr) max-content; align-items: center; gap: 8px; min-width: 0; }
+
+.hud-stick-base {
+  border-radius: 50%;
+  background: radial-gradient(circle, #1b261ed9 60%, #334136e8 61%);
+  outline: 2px solid #839074;
+  box-shadow: 0 5px 0 #101610c2, inset 0 0 0 3px #131c15, inset 0 0 0 6px #a4aa7542;
+}
+.hud-stick-base[data-hud-control="aim"] { outline-color: #aa9167; }
+/* The stick moves the knob directly on its own layer. */
+.hud-stick-knob {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 36%, #56674f, #303d31 74%);
+  border: 2px solid #9ba884;
+  box-shadow: 0 4px 0 #131c15, inset 0 0 0 3px #27372d;
+  pointer-events: none;
+  will-change: transform;
+}
+.hud-stick-knob[data-held="1"] {
+  background: #647651;
+  border-color: #e6c88d;
+}
+.hud-match-controls {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.hud-weapon-swap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  font-size: var(--text-caption);
+  padding: 4px 14px;
+}
+
+/* ---- The collection (screens/Collection.tsx) ------------------------------
+   A dark room, one spotlight, the piece turning slowly above a lit pedestal,
+   and the whole set on a shelf of display cases below. Owned pieces are lit;
+   the rest are silhouettes behind glass. */
+.arsenal-slot {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 9px 12px;
+  text-align: left;
+  color: var(--bone);
+  cursor: pointer;
+}
+.arsenal-slot:hover, .arsenal-slot:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--gold-bright);
+}
+.arsenal-slot__label, .arsenal-slot__art {
+  font-size: var(--text-caption);
+  color: var(--bone-dim);
+}
+.arsenal-slot__art {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+}
+.arsenal-slot__name { font-size: var(--text-label); }
+
+.pool-progress__total {
+  color: var(--gold-bright);
+  font-size: var(--text-hero);
+  line-height: 1.1;
+}
+.pool-progress__total small { font-size: var(--text-label); }
+.pool-progress__status { color: var(--bone-dim); font-size: var(--text-body); }
+.pool-progress__coins {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 22px));
+  justify-content: center;
+  gap: 4px 7px;
+  margin: 12px auto 6px;
+}
+.pool-progress__coins > span { display: flex; justify-content: center; opacity: 0.2; }
+.pool-progress__coins > .is-confirmed { opacity: 1; animation: pool-coin-confirmed 280ms ease-out both; }
+.pool-progress__spinner {
+  display: inline-block;
+  vertical-align: -0.12em;
+  width: 0.9em;
+  height: 0.9em;
+  border: 2px solid var(--stone-edge);
+  border-top-color: var(--gold-bright);
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+@keyframes pool-coin-confirmed {
+  from { opacity: 0.2; transform: translateY(-7px) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pool-progress__spinner, .pool-progress__coins > .is-confirmed { animation: none; }
+}
+
+.collection {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 28px 20px;
+  overflow: hidden;
+  background: radial-gradient(90% 80% at 58% 55%, #252a1f 0%, #121711 65%, #080b08 100%);
+}
+.collection__light {
+  position: absolute;
+  left: 58%;
+  top: -10%;
+  width: 760px;
+  height: 120%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 158deg, rgba(255, 226, 160, 0.2) 180deg, transparent 202deg);
+  filter: blur(6px);
+}
+.collection__dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1.5px 1.5px at 52% 30%, rgba(255, 230, 180, 0.7), transparent),
+    radial-gradient(1px 1px at 61% 48%, rgba(255, 230, 180, 0.6), transparent),
+    radial-gradient(1.2px 1.2px at 56% 64%, rgba(255, 230, 180, 0.5), transparent),
+    radial-gradient(1px 1px at 64% 22%, rgba(255, 230, 180, 0.6), transparent),
+    radial-gradient(1.4px 1.4px at 49% 55%, rgba(255, 230, 180, 0.5), transparent);
+  animation: collection-dust 14s linear infinite;
+}
+.collection__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.collection__title {
+  font-size: var(--text-heading);
+  color: var(--gold-bright);
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.collection__count {
+  font-size: var(--text-caption);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  margin-top: 4px;
+}
+.collection__count b {
+  color: var(--gold-bright);
+  font-size: var(--text-body);
+}
+.collection__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) 1.4fr;
+  align-items: center;
+  gap: 24px;
+}
+.collection__info {
+  animation: collection-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.collection__tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  border: 1px solid rgba(236, 229, 214, 0.2);
+}
+.collection__tag.is-owned {
+  color: #f1e6cc;
+  background: #4a563b;
+  border-color: #909573;
+}
+.collection__name {
+  font-size: 46px;
+  line-height: 1;
+  margin: 10px 0 8px;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.8);
+}
+.collection__blurb {
+  font-size: var(--text-body);
+  color: var(--bone-dim);
+  line-height: 1.5;
+  margin: 0 0 14px;
+  max-width: 34ch;
+}
+.collection__meter {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 7px 0;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+.collection__meter i {
+  position: relative;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(236, 229, 214, 0.1);
+  overflow: hidden;
+}
+.collection__meter i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--v);
+  border-radius: inherit;
+  background: #b99b67;
+  animation: collection-fill 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: left;
+}
+.collection__actions {
+  margin-top: 16px;
+  min-height: 46px;
+}
+.collection__plinth {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.collection__piece {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  animation:
+    collection-swap 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    collection-float 5s ease-in-out 0.55s infinite;
+  filter: drop-shadow(0 30px 26px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 40px rgba(240, 205, 110, 0.18));
+}
+.collection__piece.is-locked {
+  filter: brightness(0) drop-shadow(0 0 1px rgba(236, 229, 214, 0.5));
+  opacity: 0.8;
+}
+.collection__pedestal {
+  position: absolute;
+  left: 50%;
+  top: 70%;
+  width: 380px;
+  height: 64px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #7c82534f, #636b3a18 68%, transparent);
+  pointer-events: none;
+}
+.collection__arrow {
+  position: relative;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--bone);
+  background: #2b3528;
+  border: 2px solid #777e64;
+  box-shadow: 0 3px 0 #0a0f0a, inset 0 0 0 2px #151c15;
+  cursor: pointer;
+}
+.collection__arrow:hover {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+.collection__shelf {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.collection__case {
+  position: relative;
+  width: 118px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  cursor: pointer;
+  background: linear-gradient(155deg, #3c4837, #232d24 78%);
+  border: 2px solid #737a62;
+  box-shadow: 0 4px 0 #080d09, inset 0 0 0 2px #171e16, inset 0 0 0 4px #a8a1762e;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.collection__case:hover {
+  transform: translateY(-3px);
+}
+.collection__case.is-on {
+  border-color: #d0ac69;
+  background: linear-gradient(155deg, #54513a, #302f26 78%);
+}
+.collection__case.is-locked img {
+  filter: brightness(0) !important;
+  opacity: 0.55;
+}
+.collection__lock {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  color: var(--bone-dim);
+}
+@keyframes collection-float {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-2deg); }
+  50% { transform: translate(-50%, calc(-50% - 12px)) rotate(1.5deg); }
+}
+@keyframes collection-swap {
+  from { opacity: 0; transform: translate(calc(-50% + var(--dir, 1) * 80px), -50%) scale(0.9); }
+}
+@keyframes collection-in {
+  from { opacity: 0; transform: translateX(calc(var(--dir, 1) * -24px)); }
+}
+@keyframes collection-fill {
+  from { transform: scaleX(0); }
+}
+@keyframes collection-dust {
+  from { transform: translateY(0); }
+  to { transform: translateY(-40px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection__piece, .collection__dust, .collection__info, .collection__meter i::after { animation: none; }
+}
+
+/* The cutlass's button (HUD.tsx SlashPad): round, blood-red, a cut drawn on
+   it — nothing like the stone fire controls, so it is never read as a gun. */
+.hud-slash {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 3px solid rgba(255, 190, 150, 0.35);
+  background: radial-gradient(circle at 45% 38%, #c33a2c 0%, #8e1d17 55%, #4d0e0b 100%);
+  box-shadow:
+    inset 0 -8px 18px rgba(0, 0, 0, 0.45),
+    inset 0 6px 12px rgba(255, 200, 170, 0.18),
+    0 0 22px rgba(198, 42, 42, 0.35);
+  transition: transform 0.08s;
+}
+.hud-slash:active {
+  transform: scale(0.94);
+  box-shadow:
+    inset 0 -4px 10px rgba(0, 0, 0, 0.5),
+    0 0 30px rgba(255, 120, 80, 0.55);
+}
+
+.creator-plinth .rat-3d canvas { width:100% !important; height:100% !important; touch-action:none; cursor:grab; }
+
+/* ==================== LOBBY � silk glass / warehouse ==================== */
+.lobby { position:absolute; inset:0; overflow:hidden; isolation:isolate; background:#111713; }
+.lobby-scene { position:absolute; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 62%,#1c2520,#111713 60%,#0b0f0d); }
+.lobby-scene canvas { touch-action:none; cursor:grab; opacity:0; transition:opacity .6s ease; }
+.lobby-scene.is-lit canvas { opacity:1; }
+.lobby-scene canvas:active { cursor:grabbing; }
+.lobby::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(90deg,transparent 28%,#090e1266 65%,#090e12aa),radial-gradient(ellipse at 27% 45%,transparent 20%,#080b1044 90%); }
+.lobby .lobby-overlay { z-index:2; pointer-events:none; inset:var(--safe-t,0px) var(--safe-r,0px) var(--safe-b,0px) var(--safe-l,0px); }
+.lobby-overlay > .bar, .lobby-overlay > div:has(> .active-match-card), .lobby-overlay button, .lobby-overlay a { pointer-events:auto; }
+.lobby-overlay > div:nth-child(2) { pointer-events:auto; }
+.lobby-body { flex:1; min-height:0; display:grid; grid-template-columns:42% minmax(0,1fr); gap:3%; align-items:center; }
+.lobby-rat-label { align-self:end; margin-bottom:3%; text-align:center; min-width:0; }
+/* The rat's name, stamped on a brass tag under it like a locker plate. */
+.lobby-name { display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:3px 18px 2px; font-family:var(--font-display); font-size:var(--text-label); letter-spacing:.1em; text-transform:uppercase; color:#2a2008; border:6px solid transparent; border-image:url("/assets/ui/plate-gold.png") 26 / 6px / 0 stretch; background:url("/assets/ui/grain.png") 0 0 / 128px 128px, linear-gradient(180deg,#e2c46a,#b8963e 55%,#8a6a24); background-blend-mode:overlay,normal; background-clip:padding-box; text-shadow:0 1px 0 rgba(255,255,255,.35),0 -1px 0 rgba(0,0,0,.3); filter:drop-shadow(0 5px 8px rgba(0,0,0,.6)); }
+.lobby-empty { display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:60px; color:var(--bone-dim); }
+.lobby-actions { min-width:0; display:flex; flex-direction:column; gap:10px; }
+
+/* Painted menu signs beneath the lobby's lamp. */
+.board { display:flex; flex-direction:column; gap:14px; }
+.board-plate { display:flex; align-items:center; gap:14px; width:100%; padding:0 18px 0 0; text-align:left; text-transform:none; letter-spacing:normal; }
+.board-plate > * { position:relative; }
+.board-plate:focus-visible { outline:3px solid var(--gold-bright); outline-offset:3px; }
+.board-plate:hover:not(:disabled) { transform:translateY(-2px); }
+.board-copy { flex:1; min-width:0; }
+.board-start .board-copy, .board-plate--free .board-copy {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  pointer-events:none;
+}
+.board-label { display:block; font-family:var(--font-display); line-height:1; text-transform:uppercase; letter-spacing:.025em; white-space:nowrap; text-shadow:0 1px 0 rgba(255,255,255,.16),0 -1px 0 rgba(0,0,0,.75),0 3px 7px rgba(0,0,0,.55); }
+/* Four bolts, one in each corner of the face. */
+.rivets { position:absolute !important; inset:4px; pointer-events:none; --rivet:radial-gradient(circle at 50% 50%,#efe3c8 0 1px,#8d8272 1.6px 2.6px,#2b261f 3.2px,transparent 3.9px); background:var(--rivet) 0 0 / 9px 9px no-repeat,var(--rivet) 100% 0 / 9px 9px no-repeat,var(--rivet) 0 100% / 9px 9px no-repeat,var(--rivet) 100% 100% / 9px 9px no-repeat; }
+.board-art { position:absolute !important; pointer-events:none; user-select:none; filter:drop-shadow(0 7px 6px rgba(0,0,0,.65)); transition:transform .25s ease; }
+
+.board-start { position:relative; }
+.board-start::before { content:""; position:absolute; inset:-16px -8px; pointer-events:none; background:radial-gradient(ellipse 60% 70% at 38% 55%,rgba(222,64,40,.6),rgba(143,29,29,.2) 55%,transparent 75%); filter:blur(12px); opacity:.5; animation:board-ember 3.6s ease-in-out infinite; will-change:opacity; }
+.board-plate--start { justify-content:flex-end; min-height:132px; color:#fff1e2; }
+.board-plate--start .board-label { font-size:50px; color:#fff1e2; text-shadow:0 1px 0 rgba(255,210,190,.22),0 -1px 0 rgba(0,0,0,.8),0 4px 10px rgba(40,0,0,.7); }
+.board-art--rifle { width:32%; max-width:220px; left:-20px; top:-32px; transform:rotate(-11deg); }
+.board-plate--start:hover .board-art--rifle { transform:rotate(-14deg) translate(-3px,-2px); }
+/* The way in: a recessed stud with the play mark in it. */
+.board-go { flex-shrink:0; display:grid; place-items:center; width:46px; height:46px; border-radius:50%; color:var(--gold-bright); background:radial-gradient(circle at 50% 38%,#4a1510,#1c0806 75%); box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,200,170,.25); }
+.board-go svg { margin-left:3px; }
+
+.board-plate--free { min-height:90px; color:var(--on-gold); }
+.board-plate--free .board-label { font-size:42px; color:#241b06; text-shadow:0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.25); }
+.board-hazard { position:absolute !important; left:0; top:0; bottom:0; width:22px; background:repeating-linear-gradient(-45deg,#201c12 0 7px,#f0cf4c 7px 14px); box-shadow:inset -3px 0 3px rgba(0,0,0,.35); }
+.board-art--pistol { width:19%; max-width:106px; left:36px; top:50%; transform:translateY(-50%) rotate(-7deg); }
+.board-plate--free:hover .board-art--pistol { transform:translateY(-52%) rotate(-10deg); }
+
+/* The rest: four stone plates in a row, the mark over the word. */
+.board-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.board-plate--small { flex-direction:column; justify-content:center; gap:7px; min-height:92px; padding:8px 4px; text-align:center; color:var(--bone); }
+.board-plate--small .board-label { font-size:var(--text-label); }
+/* The mark over the word, in a box of its own so a face, a skull and a gun
+   all sit on the same line. */
+.board-mark { --mark:max(38px,calc(30px / var(--stage-scale,1))); display:grid; place-items:center; height:var(--mark); overflow:hidden; color:var(--bone); filter:drop-shadow(0 3px 3px rgba(0,0,0,.65)); }
+/* The marks grow with the box, so on a phone they keep pace with the larger words. */
+.board-mark > svg { display:block; width:calc(var(--mark) * .84); height:calc(var(--mark) * .84); }
+.board-mark canvas { display:block; width:auto !important; height:var(--mark) !important; }
+.board-thumb { display:block; width:calc(var(--mark) * 1.5); height:auto; transform:rotate(-8deg); }
+.board-note { display:block; margin-top:-2px; font-family:"Oswald",var(--font-read); font-weight:500; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold-bright); text-shadow:0 1px 2px #000; }
+
+/* A new player's only way forward: one large red plate where the menu will be. */
+.board-create { flex-direction:column; justify-content:center; align-items:center; gap:12px; min-height:max(170px,calc(120px / var(--stage-scale,1))); padding:22px; text-align:center; color:var(--gold-bright); }
+.board-create .board-copy, .board-create .board-label { width:100%; text-align:center; }
+.board-create .board-label { font-size:var(--text-hero); color:#fff1e2; }
+
+.lobby-portrait { position:absolute; left:6%; width:36%; top:18%; bottom:12%; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at 50% 90%,#000a,transparent 65%); }
+.lobby-portrait > * { max-height:100%; max-width:100%; object-fit:contain; }
+@keyframes board-ember { 0%,100% { opacity:.38; } 50% { opacity:.85; } }
+@media (max-height:450px) { .lobby .lobby-overlay { padding:12px 18px; gap:8px; } .board { gap:9px; } .board-plate--start { min-height:112px; } .board-plate--free { min-height:78px; } .board-plate--small { min-height:80px; } .lobby-actions { gap:4px; } }
+@media (prefers-reduced-motion:reduce) { .lobby *, .lobby *::before { animation:none !important; transition:none !important; } }
+/* ==================== END LOBBY ==================== */
+
+/* The scrolling column must not squeeze the play button below its label. */
+.profile-start-game {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-size: var(--text-title);
+  padding: 13px 20px;
+}
+
+/* Key export stays apart from everyday settings and address sharing. */
+.private-key-zone {
+  flex-shrink: 0;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-image: none;
+  border: 2px solid var(--blood);
+}
+.private-key-title { color: var(--blood-bright); font-size: var(--text-label); margin-right: auto; }
+.private-key-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.private-key-warning { width: 620px; max-width: 92%; max-height: 92%; overflow-y: auto; padding: 16px 20px; }
+.private-key-warning p { margin: 0 0 14px; font-size: var(--text-body); }
+.private-key-consent { display: flex; align-items: center; gap: 10px; font-size: var(--text-body); }
+.private-key-consent input { width: 24px; height: 24px; accent-color: var(--blood); }
+.private-key-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.private-key-actions .btn { padding: 10px 16px; font-size: var(--text-body); white-space: nowrap; }
+
+/* The controls walkthrough (arena/Coach.tsx): the ring round a lit control,
+   the arrow at it, the push drawn on a stick. */
+.coach-ring { animation: coach-ring 1.2s ease-in-out infinite; }
+.hud-controls-toggle {
+  position: absolute;
+  left: 14px;
+  width: max(44px, calc(44px / var(--stage-scale, 1)));
+  height: max(44px, calc(44px / var(--stage-scale, 1)));
+  padding: 0;
+  font-size: 26px;
+  pointer-events: auto;
+}
+.controls-guide {
+  position: fixed;
+  inset: 0;
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 18px;
+  overflow: auto;
+  background: #171a17;
+  color: var(--bone);
+  font-size: 15px;
+  line-height: 1.5;
+  pointer-events: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.controls-guide::backdrop { background: rgba(0, 0, 0, .8); }
+.controls-guide__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.controls-guide__heading h2 { margin: 0; font-size: 28px; color: var(--gold-bright); }
+.controls-guide__close { flex-shrink: 0; min-width: 44px; min-height: 44px; border: 1px solid var(--bone-dim); border-radius: 4px; background: #252921; color: var(--bone); font-size: 26px; cursor: pointer; }
+.controls-guide__close:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.controls-guide__intro { margin: 12px 0; }
+.controls-guide__table { overflow-x: auto; }
+.controls-guide table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.controls-guide th, .controls-guide td { padding: 9px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid #45483c; }
+.controls-guide thead th { color: var(--gold-bright); }
+.controls-guide tbody th { min-width: 90px; }
+.controls-guide p { font-size: 14px; }
+.controls-guide__note { color: var(--bone-dim); margin-bottom: 0; }
+[data-controller-focus]:focus { outline: 4px solid var(--gold-bright) !important; outline-offset: -4px; box-shadow: 0 0 18px rgba(240,205,110,.5); }
+.controller-menu-tools { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 95; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 6px 12px; background: #111b; border-radius: 4px; font-size: 14px; }
+.controller-menu-tools .btn { padding: 8px 12px; white-space: nowrap; }
+.controller-dialog { position: fixed; inset: 0; width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; overflow: auto; padding: 20px; color: var(--bone); background: #25271f; font-size: 15px; pointer-events: auto; touch-action: pan-y; overscroll-behavior: contain; }
+.controller-dialog::backdrop { background: #000c; }
+.controller-dialog__heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.controller-dialog h2 { margin: 0; color: var(--gold-bright); font-size: 28px; }
+.controller-dialog .btn { padding: 8px 12px; min-height: 44px; font-size: 15px; }
+.controller-dialog__heading h2 { min-width: 0; overflow-wrap: anywhere; }
+.controller-dialog p { font-size: 15px; }
+.controller-dialog .btn + .btn { margin-left: 8px; }
+.controller-raw { padding: 12px; background: #111a; font-family: monospace; overflow-wrap: anywhere; font-size: 13px; }
+.controller-settings { margin-bottom: 14px; }
+.controller-settings p { margin: 6px 0; font-size: var(--text-caption); overflow-wrap: anywhere; }
+.controller-capture { border: 1px solid var(--gold); margin-top: 16px; padding: 12px; }
+.controller-keyboard__value { display: block; background: #111b; padding: 12px; margin: 16px 0; min-height: 48px; overflow-wrap: anywhere; }
+.controller-keyboard__keys { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+
+/* Painted menu signs and matte field equipment. Keep the painted weapon art. */
+.field-surface :is(.btn, .panel, .field),
+.field-surface .lobby-name {
+  --field-face: #232a24;
+  --field-wash: #354237;
+  --field-edge: #79806a;
+  --field-trim: #cbb98936;
+  background: linear-gradient(155deg, var(--field-wash), var(--field-face) 76%);
+  border: 2px solid var(--field-edge);
+  border-image: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #0a0b09bc, inset 0 0 0 2px #0d120da6, inset 0 0 0 4px var(--field-trim);
+  filter: none;
+}
+.field-surface :is(.panel--header, .btn--primary, .board-plate--start) {
+  --field-face: #652b25;
+  --field-wash: #963e32;
+  --field-edge: #cc826b;
+  --field-trim: #ec9d703d;
+}
+.field-surface :is(.btn--gold, .board-plate--free, .lobby-name) {
+  --field-face: #d2ac65;
+  --field-wash: #ebc983;
+  --field-edge: #eac07b;
+  --field-trim: #fff0ac75;
+}
+.field-surface :is(.board-plate--start, .board-plate--free) { border-width: 3px; }
+.field-surface .lobby-name { text-shadow: none; }
+.field-surface :is(.panel, .btn)::after,
+.field-surface .rivets { display: none; }
+.field-surface .board-plate--small { border-bottom: 3px solid #987449; }
+.field-surface .board-plate--small:nth-child(2) { border-bottom-color: #bd7956; }
+.field-surface .board-plate--small:nth-child(4) { border-bottom-color: #96a588; }
+.field-surface .stake-pool-card { --field-edge: color-mix(in srgb, var(--key) 52%, #4c574e); }
+.field-surface .stake-pool-card::after {
+  display: block;
+  opacity: 1;
+  mix-blend-mode: normal;
+  background: none;
+  box-shadow: inset 0 0 0 2px #10170fcb, inset 0 0 0 4px #d5c9a32b;
+}
+.field-surface .chip { --field-face: #20302d; --field-wash: #304640; --field-edge: #78988d; }
+.field-surface :is(.store-item, .arsenal-slot) { --field-face: #252d22; --field-wash: #3b4935; }
+.field-surface :is(.store-item--equipped, .arsenal-slot:hover, .arsenal-slot:focus-visible) { --field-edge: #c6a879; }
+.field-surface :is(.btn, .field):focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+.field-surface :is(.btn:hover, .btn:focus-visible):not(:disabled) { border-color: #f3d6a3; }
+.field-surface .board-go {
+  background: #48211c;
+  box-shadow: inset 0 0 0 1px #cf806a;
+}
+.field-icon { display: inline-block; flex: none; object-fit: contain; vertical-align: middle; }
+.board-mark { max-width: 100%; min-width: 0; }
+.board-mark > .field-icon { display: block; width: var(--mark); height: var(--mark); max-width: 100%; object-fit: contain; }
+.hud-readouts.field-surface :is(.panel, .btn) { --field-face: #19231eed; --field-edge: #7b8567; }
+.hud-readouts.field-surface .btn--primary { --field-face: #792e28; --field-edge: #d07b6c; }
+.hud-readouts .hud-gas { display: inline-flex; align-items: center; gap: 5px; color: var(--bone-dim); font-size: var(--text-caption); }
+.hud-readouts .hud-slash { background: #763129; border: 1px solid #c57561; box-shadow: 0 2px 6px #0009; }
+.quit-copy { color: var(--bone-dim); font-size: var(--text-body); margin: 0 0 14px; }
+.quit-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.quit-actions .btn { padding: 9px 18px; }
+.age-gate, .sheet-body, .invite-list { overscroll-behavior: contain; touch-action: pan-y; }
+.sheet-body { min-height: 0; overflow-y: auto; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 10px; }
+.wallet-transfer-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.wallet-transfer-methods .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 8px;
+  min-height: var(--control-size);
+  font-size: var(--text-label);
+}
+.wallet-transfer-details {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #69705c;
+  border-radius: 8px;
+  background: #161d19;
+  box-shadow: inset 0 0 0 3px #262e24;
+}
+.wallet-transfer-details h3 { margin: 0; font-size: var(--text-label); color: var(--bone); }
+.wallet-transfer-details p { margin: 0; line-height: 1.4; font-size: var(--text-body); color: var(--bone-dim); }
+.deposit-destination {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #202922;
+  border-radius: 5px;
+  font-size: var(--text-caption);
+}
+.wallet-transfer-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  list-style-position: inside;
+  margin: 0;
+  padding: 0;
+  color: var(--bone);
+  font-size: var(--text-caption);
+}
+.wallet-transfer-steps li::marker { color: var(--gold-bright); font-weight: 700; }
+.wallet-transfer-details .wallet-transfer-status { color: var(--gold-bright); font-size: var(--text-caption); }
+.deposit-address {
+  padding: 10px 12px;
+  border: 1px solid #69705c;
+  border-radius: 6px;
+  background: #101611;
+  font: var(--text-body) / 1.45 ui-monospace, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.wallet-transfer-details > .btn { font-size: var(--text-body); min-height: var(--control-size); padding: 8px 12px; }
+.withdraw-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.invite-link {
+  padding: 9px 12px;
+  border: 1px solid #69705c;
+  border-radius: 6px;
+  background: #161d19;
+  font-size: var(--text-body);
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.invite-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.invite-actions .btn { padding: 7px 12px; }
+.invite-summary { margin: 0; color: var(--bone-dim); font-size: var(--text-caption); text-align: center; }
+.invite-summary strong { color: var(--gold-bright); letter-spacing: .1em; user-select: all; }
+.invite-list { overflow-y: auto; max-height: 164px; min-height: 48px; padding: 0; margin: 0; list-style: none; }
+.invite-list li { display: flex; gap: 12px; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #69705c66; font-size: var(--text-caption); }
+.invite-list li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.invite-list li span:last-child { flex: none; color: var(--bone-dim); }
+.invite-list li .invite-joined { color: var(--status-good); }
+.controller-keyboard__keys .btn + .btn { margin: 0; }
+.controller-keyboard__keys .btn { --bw: 4px; min-width: 0; padding: 4px; font-size: 18px; }
+.controller-keyboard__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.controller-keyboard__actions .btn + .btn { margin-left: 0; }
+@media (max-width: 600px) { .controller-keyboard__keys { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (pointer: fine) { [data-arena-world] canvas { cursor: crosshair; } }
+@keyframes coach-ring { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+.coach-bob { animation: coach-bob .9s ease-in-out infinite; }
+@keyframes coach-bob { 0%, 100% { transform: translateX(-14px); } 50% { transform: translateX(0); } }
+.coach-nudge { animation: coach-nudge .9s ease-in-out infinite; }
+@keyframes coach-nudge { 0% { transform: translateX(-6px); opacity: .3; } 60% { transform: translateX(8px); opacity: 1; } 100% { transform: translateX(8px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .coach-ring, .coach-bob, .coach-nudge { animation: none; } }
+
+.pool-preview {
+  color: var(--bone-dim);
+  font-size: max(var(--text-caption), calc(11px / var(--stage-scale, 1)));
+  text-align: center;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.pool-preview__prizes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 4px auto;
+  font-size: max(var(--text-body), calc(13px / var(--stage-scale, 1)));
+}
+.pool-preview__prizes b { color: var(--gold-bright); }

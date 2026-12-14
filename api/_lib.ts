@@ -200,13 +200,16 @@ const SPKI_ED25519 = Buffer.from("302a300506032b6570032100", "hex");
  * as the room (review 2026-10-07, T02). The secret the two used to share is
  * retired: a leak of the site's settings can no longer forge a ranking.
  */
-const ROOM_PUBLIC_KEY = "8fd28d71134e9a0bb806ff438b9fb63ae0d65ccf4f9a18f73c19e23a471be0e6";
+const configuredRoom = process.env.ROOM_PUBLIC_KEY_HEX ?? "";
+export const ROOM_CONFIGURED = /^[a-f\d]{64}$/i.test(configuredRoom) && !/^0+$/.test(configuredRoom);
+const ROOM_PUBLIC_KEY = ROOM_CONFIGURED ? configuredRoom : "00".repeat(32);
 /** The room server's public key, as the escrow's guard holds it (settle_signed). */
 export const ROOM_KEY = new PublicKey(Buffer.from(ROOM_PUBLIC_KEY, "hex"));
 let roomKey: ReturnType<typeof createPublicKey> | null = null;
 
 /** Did the room server sign exactly these bytes with its own key? */
 export function signedBytesByRoom(bytes: Buffer, signature: Buffer): boolean {
+  if (!ROOM_CONFIGURED) return false;
   roomKey ??= createPublicKey({ key: Buffer.concat([SPKI_ED25519, Buffer.from(ROOM_PUBLIC_KEY, "hex")]), format: "der", type: "spki" });
   return signature.length === 64 && verify(null, bytes, roomKey, signature);
 }
@@ -308,9 +311,9 @@ export function json(data: unknown, status = 200): Response {
 /**
  * Cross-origin callers allowed to use these functions: the Android app.
  *
- * The app bundles the game and serves it from `https://app.ratpool.xyz` inside
+ * The app bundles the game and serves it from `https://app.ratpool.example` inside
  * its own web view (capacitor.config.ts), so its calls to
- * https://www.ratpool.xyz/api are cross-origin and the browser engine asks
+ * https://www.ratpool.example/api are cross-origin and the browser engine asks
  * first. The website itself is same-origin and never needs this. Nothing else
  * is let in: these functions pay fees, and an open `*` would let any site
  * spend the platform's SOL on a visitor's behalf. (`https://localhost` was the
@@ -319,7 +322,7 @@ export function json(data: unknown, status = 200): Response {
 // The Android app's page (capacitor.config.ts, every build since 20; the
 // minimum is far past it). https://localhost was an older app's and is gone
 // (outside report, 2026-10-18).
-const APP_ORIGINS = new Set(["https://app.ratpool.xyz"]);
+const APP_ORIGINS = new Set(["https://app.ratpool.example"]);
 
 
 export { clientIp };

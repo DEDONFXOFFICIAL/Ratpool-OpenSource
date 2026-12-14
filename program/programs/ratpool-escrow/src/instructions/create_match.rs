@@ -44,7 +44,19 @@ pub struct CreateMatch<'info> {
 pub fn handle_create_match(ctx: Context<CreateMatch>, id: u64, entry: u64) -> Result<()> {
     require!(entry > 0, EscrowError::BadEntry);
     let m = &mut ctx.accounts.match_account;
-    m.economy_version = ECONOMY_VERSION;
+    // The admin activates this policy by configuring the two-seat, 10% room.
+    // Old accounts keep version 6 even if the global minimum changes.
+    let config = &ctx.accounts.config;
+    m.economy_version = if config.min_players == 2 && config.fee_bps == 1_000 {
+        require!(
+            config.winner_count as usize == PODIUM_SHARES.len()
+                && config.winner_weights == default_payout_weights(),
+            EscrowError::BadPayoutPolicy
+        );
+        DYNAMIC_VERSION
+    } else {
+        ECONOMY_VERSION
+    };
     m.winner_count = ctx.accounts.config.winner_count;
     m.winner_weights = ctx.accounts.config.winner_weights;
     m.id = id;

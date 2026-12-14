@@ -7,13 +7,13 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-ratpool_escrow = "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+ratpool_escrow = "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
 
 [programs.devnet]
-ratpool_escrow = "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+ratpool_escrow = "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
 
 [provider]
-cluster = "devnet"
+cluster = "localnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]

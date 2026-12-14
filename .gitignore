@@ -1,0 +1,99 @@
+node_modules/
+dist/
+dist-ssr/
+dist-app/
+dist-test/
+*.local
+.DS_Store
+.vite/
+*.log
+tsconfig.tsbuildinfo
+__pycache__/
+
+# Browser test artefacts
+.smoke/
+.devnet-browser/
+.smoke-log.txt
+.perf-*.txt
+.vite-dev.log
+.menus/
+
+# Raw audio downloads staged for scripts/sfx-bake.mjs (30 MB of source for
+# 260 KB of shipped clips; see public/assets/audio/weapons/CREDITS.md)
+.sfx-src/
+
+# Secrets. An RPC key, a treasury keypair, anything with a cluster behind it.
+# Ignored before any of it exists, because the mistake is one commit wide and a
+# leaked key is not un-leaked by deleting it afterwards. .env.example documents
+# the names with empty values.
+.env
+.env.*
+*.keypair.json
+id.json
+!.env.example
+
+
+# Vercel CLI link
+.vercel/
+
+# Wrangler dev state
+server/.wrangler/
+
+# Android: build output and signing keys never go in the repo
+android/.gradle/
+android/**/build/
+android/local.properties
+*.jks
+*.keystore
+
+# Art working folder: originals and drafts. The art the game uses is imported
+# from it by scripts/import-art.sh.
+art-drop/
+
+# Character pipeline: Blender working files are rebuilt by the scripts in art/blender
+art/blender/*.blend
+art/blender/*.blend1
+art/review/
+
+# Editor settings are per machine
+.vscode/
+
+# Build stamp written by scripts/build-android.sh
+android/app/src/main/res/.crest.sha
+
+# Local probes (kept apart from .smoke, which the smoke test empties)
+.probes/
+
+# Local release handoff files (signed AAB/APK); never source or signing keys.
+/Releases/
+
+# Local configuration, deployments and signing material
+keys/
+.env*
+!.env.example
+.dev.vars*
+*.key
+*.pem
+*.p12
+*.pfx
+*.der
+*.crt
+*.cer
+*.mobileprovision
+*.properties.local
+signing.properties
+*-keypair.json
+*.aab
+*.apk
+*.so
+*.dump
+*.sqlite*
+*.backup
+*.tsbuildinfo
+supabase/.temp/
+supabase/.branches/
+.wrangler/
+.npmrc
+.netrc
+*.har
+*.tfstate*

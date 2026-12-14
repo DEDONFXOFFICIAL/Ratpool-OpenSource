@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0a09" />
+    <meta name="description" content="The terms for playing RatPool: who can play, how pools, payouts and refunds work, the store, fair play, and the limits of our responsibility." />
+    <title>RatPool Terms of Use</title>
+    <link rel="canonical" href="https://www.ratpool.example/terms/" />
+    <link rel="icon" type="image/png" href="/assets/badge.png" />
+    <link rel="preload" href="/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: Anton;
+        src: url('/fonts/anton-400.woff2') format('woff2');
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #0b0a09;
+        --panel: #14110e;
+        --bone: #ece5d6;
+        --text: #d0c8b8;
+        --muted: #a99f8d;
+        --gold: #d8ad4e;
+        --line: #2c2721;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse 80% 460px at 80% 0, rgba(198, 42, 42, 0.09), transparent), var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        font-size: 17px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; text-underline-offset: 4px; }
+      a:hover { color: var(--gold); }
+      a:focus-visible { outline: 3px solid #f0cd6e; outline-offset: 5px; }
+      ::selection { background: #c62a2a; color: #fff; }
+      .wrap { width: min(68ch, calc(100% - 40px)); margin-inline: auto; }
+      .site-header { padding-block: 22px; border-bottom: 1px solid var(--line); }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--bone); font-family: Anton, Impact, system-ui, sans-serif; font-size: 24px; letter-spacing: 0.02em; text-decoration: none; }
+      .brand img { display: block; }
+      main { padding-block: clamp(48px, 8vw, 88px); }
+      .document-head { padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+      h1, h2 { color: var(--bone); font-family: Anton, Impact, system-ui, sans-serif; font-weight: 400; letter-spacing: 0.01em; line-height: 1.15; text-transform: uppercase; text-wrap: balance; }
+      h1 { margin: 0; font-size: clamp(40px, 8vw, 64px); }
+      h2 { margin: 0 0 18px; font-size: clamp(25px, 4.4vw, 31px); }
+      .version { margin: 18px 0 0; color: var(--muted); font-size: 13px; letter-spacing: 0.02em; }
+      p, ul { margin: 0 0 18px; }
+      ul { padding-left: 22px; }
+      li { margin-bottom: 8px; }
+      .opening { margin-top: 28px; }
+      .status { border-left: 2px solid var(--gold); padding-left: 18px; color: var(--bone); }
+      section { margin-top: 44px; }
+      .site-footer { border-top: 1px solid var(--line); background: var(--panel); padding-block: 28px; color: var(--muted); font-size: 13px; }
+      .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 28px; }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="RatPool home"><img src="/assets/badge.png" width="32" height="35" alt="" /> RATPOOL</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <article aria-labelledby="terms-title">
+        <header class="document-head">
+          <h1 id="terms-title">Terms of Use</h1>
+          <p class="version">Last updated 30 November 2026</p>
+        </header>
+        <div class="opening">
+          <p>These terms are an agreement between you and RatPool ("RatPool", "we", "us") for the RatPool game: the Android app, the game at ratpool.example/play, and this website. By signing in or playing, you agree to them. If you do not agree, do not use RatPool.</p>
+          <p class="status">RatPool currently runs on Solana devnet. Pools and the store use test USDC, which has no cash value. The pool rules below describe the current devnet settings. We will tell you before real-money pools become available.</p>
+        </div>
+
+        <section aria-labelledby="who">
+          <h2 id="who">1. Who can play</h2>
+          <ul>
+            <li>You must be <strong>18 or older</strong>.</li>
+            <li>Paid pools must be legal where you live. Online games of skill played for money are restricted or banned in some countries and states. It is your responsibility to check, and you must not play paid pools where they are not allowed, or through a VPN or other means to hide where you are.</li>
+            <li>You may not play if you are subject to sanctions, or live in a country or region under comprehensive sanctions.</li>
+            <li>One person, one account. You may not play pools with more than one Google account, play on someone else's account, or let someone else play on yours.</li>
+          </ul>
+          <p>We may ask you to confirm your age or where you live, and may close access to paid pools where we believe these rules are not met.</p>
+        </section>
+
+        <section aria-labelledby="account">
+          <h2 id="account">2. Your account and wallet</h2>
+          <p>You sign in with Google. Our sign-in provider, Privy, then creates a Solana wallet for you. That wallet is yours: RatPool never holds its keys and cannot move your funds. You can export it from Settings in the game. Keep your Google account secure, because whoever controls it controls your RatPool wallet.</p>
+          <p>Transactions on Solana are final. We cannot reverse a transfer, recover funds sent to a wrong address, or restore a wallet whose keys are lost.</p>
+        </section>
+
+        <section aria-labelledby="pools">
+          <h2 id="pools">3. Pools</h2>
+          <p>A pool is a match that players enter by staking the same amount of USDC. There are four pools: 1, 10, 20 and 50 USDC per entry. Matches in the 1 and 10 pools last five minutes; in the 20 and 50 pools, ten. You start with the 1 USDC pool; completing two matches in a pool opens the next one.</p>
+          <ul>
+            <li><strong>Joining.</strong> Joining approves your entry. Nothing leaves your wallet while you wait. The room needs at least 25 players with approved entries and holds up to 40. The one-minute timer repeats while fewer than 25 are ready. You can leave while the room is waiting.</li>
+            <li><strong>The start.</strong> When the lobby locks, the Solana escrow collects the approved entries before the match begins. From then on your entry is at risk and is not refundable, except as described under refunds.</li>
+            <li><strong>Sponsored transactions.</strong> You authorize RatPool to submit the collection of the exact entry you approve and to process payouts or refunds when due. RatPool covers network fees for those transactions. Transfers and purchases still require your separate approval.</li>
+            <li><strong>Scoring.</strong> Points come from eliminations and from holding the moving zone. The game's room server records the match and decides the final order. Its order is final, except where we find cheating or a fault (section 7).</li>
+            <li><strong>Payouts.</strong> The seven highest-scoring players share 90% of the pot. Their shares of the full pot, from first through seventh, are 20%, 18%, 16%, 12%, 10%, 8% and 6%. RatPool keeps 10%. Eighth place and below receive zero of the pot. Payouts are sent by the escrow straight to the winners' wallets.</li>
+            <li><strong>Invite rewards.</strong> Direct inviters earn 20 referral leaderboard points when their invitee finishes in the top seven of a staked match, or 5 points for a top-seven Free Play finish. These points have no USDC payout.</li>
+            <li><strong>Refunds.</strong> If a pool is not paid out within 30 minutes of collection, the escrow refuses any payout and every entry is returned in full, with no fee taken.</li>
+            <li><strong>No house players.</strong> Pools contain only players who staked. RatPool does not enter its own players or bots into a pool.</li>
+          </ul>
+          <p>The fee and payout split are fixed in each pool when it is created and shown before you join. We may change them for future pools, never for one already open.</p>
+        </section>
+
+        <section aria-labelledby="free">
+          <h2 id="free">4. Free Play</h2>
+          <p>Free Play costs nothing and is always open. You compete against computer-controlled rats. Eligible finishes earn points on the Free Play leaderboard. These points have no USDC payout, and bots do not appear on the leaderboard.</p>
+        </section>
+
+        <section aria-labelledby="store">
+          <h2 id="store">5. The store</h2>
+          <p>Weapons are bought with USDC from your wallet. A purchase gives you the right to use that weapon in RatPool for as long as RatPool runs; it is not a token, cannot be resold or transferred, and has no value outside the game. Purchases are final and not refundable, except where the law says otherwise or where we charged you in error. The free pistol is always yours.</p>
+          <p>We may rebalance weapons (their damage, rate of fire and other numbers) to keep the game fair. Rebalancing is not grounds for a refund.</p>
+        </section>
+
+        <section aria-labelledby="fees">
+          <h2 id="fees">6. Network fees</h2>
+          <p>RatPool currently pays the Solana network fees for joining pools, payouts, refunds and store purchases. We may stop doing so in the future, and will tell you before we do.</p>
+        </section>
+
+        <section aria-labelledby="fair">
+          <h2 id="fair">7. Fair play</h2>
+          <p>You agree not to:</p>
+          <ul>
+            <li>use cheats, scripts, bots, aim assistance, modified versions of the app, or anything that automates or alters play;</li>
+            <li>work with other players to fix a result, share winnings by arrangement, or deliberately lose;</li>
+            <li>play pools with more than one account, or farm eliminations of the same player;</li>
+            <li>exploit bugs, interfere with the servers, or attack other players' devices or accounts;</li>
+            <li>use offensive, impersonating or misleading rat names.</li>
+          </ul>
+          <p>The game checks every match for play that no honest player can produce. Where we find cheating, collusion or a fault that changed a result, we may void the match, withhold or reverse its rewards where that is still possible, and suspend or close the accounts involved. Being skilled is never cheating, and we will not act on skill alone.</p>
+        </section>
+
+        <section aria-labelledby="service">
+          <h2 id="service">8. The service</h2>
+          <p>RatPool is provided "as is". Online games depend on networks, devices, servers and a blockchain we do not control. Matches can be disrupted, a connection can drop mid-match, and transactions can be delayed. We do our best to keep RatPool running and fair, but we do not promise that it will always be available, error-free or that any result will be in your favour.</p>
+          <p>We may change, pause or end any part of RatPool, including pools, prices and weapons. If we ever close RatPool, open pools will be settled or refunded through the escrow before we do.</p>
+          <p>The app is updated regularly, and some updates are required to keep playing.</p>
+        </section>
+
+        <section aria-labelledby="risk">
+          <h2 id="risk">9. Your risk</h2>
+          <p>Staking in a pool means you can lose your entry. A top-seven finish is never guaranteed. Only play with money you can afford to lose. Our <a href="/responsible-play/">responsible play</a> page explains how to keep it a game.</p>
+          <p>USDC and Solana carry their own risks, including changes in value, network outages and changes in law. RatPool is a game, not an investment, and nothing we say is financial advice.</p>
+        </section>
+
+        <section aria-labelledby="liability">
+          <h2 id="liability">10. Limits of our responsibility</h2>
+          <p>As far as the law allows, RatPool is not responsible for indirect or consequential losses, lost profits, or losses caused by things outside our control, including your device, your network, Google, Privy, Solana or other third parties. Our total responsibility to you for any claim is limited to the amount you paid RatPool in fees and store purchases in the twelve months before the claim. Nothing in these terms limits responsibility that the law does not allow us to limit.</p>
+        </section>
+
+        <section aria-labelledby="ip">
+          <h2 id="ip">11. Our content</h2>
+          <p>The game, its art, characters, sounds, code and the RatPool name belong to RatPool or its licensors. You may play and share videos and screenshots of your games. You may not copy, sell or reverse-engineer the game.</p>
+        </section>
+
+        <section aria-labelledby="ending">
+          <h2 id="ending">12. Ending</h2>
+          <p>You can stop playing at any time; your wallet remains yours. We may suspend or close access for a breach of these terms, or where the law requires. Your funds in your own wallet are never affected by closing an account.</p>
+        </section>
+
+        <section aria-labelledby="changes">
+          <h2 id="changes">13. Changes and disputes</h2>
+          <p>We may update these terms. We will post the new version here with its date, and for significant changes we will tell you in the game before they apply. Playing after that means you accept them.</p>
+          <p>These terms are governed by the laws of the Federal Republic of Nigeria. If you have a complaint, write to us first and we will try to resolve it within 30 days. Laws that protect you as a consumer where you live still apply.</p>
+        </section>
+
+        <section aria-labelledby="contact">
+          <h2 id="contact">14. Contact</h2>
+          <p>Questions, complaints or reports of cheating: <a href="mailto:support@ratpool.example">support@ratpool.example</a>.</p>
+          <p>See also our <a href="/privacy/">privacy policy</a>.</p>
+        </section>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap"><a href="/">RatPool home</a><a href="/play">Play RatPool</a><a href="/privacy/">Privacy</a><a href="/responsible-play/">Responsible play</a><a href="mailto:support@ratpool.example">Support</a></div>
+    </footer>
+  </body>
+</html>

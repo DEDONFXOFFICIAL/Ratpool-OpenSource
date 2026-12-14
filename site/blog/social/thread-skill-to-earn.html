@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>X thread: play-to-earn against skill-to-earn</title>
+    <!-- One picture per tweet of the 15-tweet thread (owner, 2026-11-04).
+         Every section.card is rendered on its own by scripts/thread-graphics.mjs,
+         1600x900 for X; the first tweet also gets a 1080x1350 version. -->
+    <style>
+      @font-face { font-family: Anton; src: url('../../public/fonts/anton-400.woff2') format('woff2'); }
+      @font-face { font-family: Barlow; font-weight: 400; src: url('../../public/fonts/barlow-400.woff2') format('woff2'); }
+      @font-face { font-family: Barlow; font-weight: 500; src: url('../../public/fonts/barlow-500.woff2') format('woff2'); }
+      @font-face { font-family: Barlow; font-weight: 600; src: url('../../public/fonts/barlow-600.woff2') format('woff2'); }
+      @font-face { font-family: Barlow; font-weight: 700; src: url('../../public/fonts/barlow-700.woff2') format('woff2'); }
+      :root {
+        --bg: #0b0a09;
+        --panel: #15120f;
+        --line: #2f2923;
+        --bone: #ece5d6;
+        --muted: #b5ab98;
+        --gold: #d8ad4e;
+        --gold-hi: #f0cd6e;
+        --red: #ff5446;
+        --blood: #c62a2a;
+        --ink: #1b1510;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { background: #333; color: var(--bone); font-family: Barlow, 'Segoe UI', sans-serif; }
+      em { font-style: normal; color: var(--gold-hi); }
+      .r { color: var(--red); }
+
+      /* ---- The card every tweet shares ---------------------------------- */
+      .card { position: relative; width: 1600px; height: 900px; overflow: hidden; background: var(--bg); margin: 0 0 40px; }
+      .bgart { position: absolute; inset: 0 0 0 38%; background-size: cover; background-position: center; opacity: 0.5; }
+      .veil { position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 40%, rgba(11, 10, 9, 0.6) 62%, rgba(11, 10, 9, 0.5) 80%, rgba(11, 10, 9, 0.7)); }
+      .frame { position: absolute; top: 70px; left: 76px; right: 76px; bottom: 110px; display: grid; grid-template-columns: 640px 1fr; gap: 60px; }
+      .left { display: flex; flex-direction: column; justify-content: center; }
+      .num { display: flex; align-items: center; gap: 16px; color: var(--gold); font-family: Anton; font-size: 32px; letter-spacing: 0.06em; }
+      .num::after { content: ''; width: 70px; height: 3px; background: var(--gold); }
+      h2 { margin-top: 22px; font-family: Anton; font-size: 96px; font-weight: 400; line-height: 0.96; text-transform: uppercase; text-wrap: balance; }
+      .sub { margin-top: 28px; max-width: 610px; color: var(--muted); font-size: 32px; font-weight: 500; line-height: 1.32; }
+      .right { display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+      .foot { position: absolute; left: 76px; right: 76px; bottom: 38px; display: flex; align-items: center; justify-content: space-between; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 22px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+      .brand { display: flex; align-items: center; gap: 12px; color: var(--bone); font-family: Anton; font-size: 26px; font-weight: 400; letter-spacing: 0.05em; }
+      .brand img { width: 30px; }
+      .src { color: #8f8574; font-size: 20px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; }
+
+      /* Boxes the visuals are built from. */
+      .box { padding: 22px 26px; border: 1px solid var(--line); border-radius: 8px; background: rgba(21, 18, 15, 0.92); }
+      .box.gold { border-color: rgba(216, 173, 78, 0.55); }
+      .box.red { border-color: rgba(255, 84, 70, 0.5); }
+      .label { color: var(--muted); font-size: 22px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+      .big { font-family: Anton; font-size: 64px; font-weight: 400; line-height: 1; }
+
+      /* Steps, one under another. */
+      .step { display: grid; grid-template-columns: 64px 1fr; gap: 22px; align-items: center; }
+      .step b { display: grid; place-items: center; width: 64px; height: 64px; border: 3px solid var(--gold); border-radius: 50%; color: var(--gold); font-family: Anton; font-size: 30px; font-weight: 400; }
+      .step.red b { border-color: var(--red); color: var(--red); }
+      .step h3 { font-family: Anton; font-size: 40px; font-weight: 400; line-height: 1.05; text-transform: uppercase; }
+      .step p { margin-top: 6px; color: var(--muted); font-size: 26px; line-height: 1.3; }
+
+      /* A loop of four, around a centre. */
+      .ring { position: relative; width: 700px; height: 640px; margin: 0 auto; }
+      .ring svg { position: absolute; inset: 0; }
+      .ring .node { position: absolute; width: 236px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 27px; font-weight: 600; line-height: 1.25; text-align: center; }
+      .ring .node small { display: block; margin-top: 4px; color: var(--muted); font-size: 21px; font-weight: 500; }
+      .ring .n1 { left: 232px; top: 0; }
+      .ring .n2 { right: 0; top: 262px; }
+      .ring .n3 { left: 232px; bottom: 0; }
+      .ring .n4 { left: 0; top: 262px; }
+      .ring .core { position: absolute; left: 50%; top: 50%; width: 190px; transform: translate(-50%, -50%); font-family: Anton; font-size: 36px; line-height: 1.02; text-align: center; text-transform: uppercase; }
+
+      /* Stat tiles. */
+      .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .tile { padding: 24px 26px 22px; border: 1px solid var(--line); border-left: 5px solid var(--red); border-radius: 6px; background: rgba(21, 18, 15, 0.92); }
+      .tile .big { color: var(--red); font-size: 70px; }
+      .tile .big.bone { color: var(--bone); font-size: 54px; padding: 8px 0; }
+      .tile p { margin-top: 10px; font-size: 25px; font-weight: 600; line-height: 1.25; }
+      .tile small { display: block; margin-top: 6px; color: var(--muted); font-size: 21px; font-weight: 500; }
+
+      /* Bars on one scale. */
+      .bar { display: grid; grid-template-columns: 1fr auto; gap: 8px 18px; align-items: end; }
+      .bar span { color: var(--muted); font-size: 25px; font-weight: 600; }
+      .bar b { font-family: Anton; font-size: 56px; font-weight: 400; line-height: 1; }
+      .bar i { grid-column: 1 / -1; display: block; height: 26px; width: calc(var(--w) * 1%); border-radius: 4px; background: var(--c, var(--gold)); }
+
+      /* Two sides. */
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .side h3 { font-family: Anton; font-size: 38px; font-weight: 400; line-height: 1.05; text-transform: uppercase; }
+      .side ul { margin-top: 16px; list-style: none; }
+      .side li { position: relative; padding: 8px 0 8px 26px; border-top: 1px solid var(--line); font-size: 26px; font-weight: 500; line-height: 1.3; }
+      .side li::before { content: ''; position: absolute; left: 0; top: 19px; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+      .verdict { margin-top: 18px; font-family: Anton; font-size: 56px; line-height: 1; }
+
+      /* A flow in a row. */
+      .row { display: flex; align-items: stretch; gap: 0; }
+      .row .box { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 128px; padding: 16px; font-size: 27px; font-weight: 700; line-height: 1.22; text-align: center; }
+      .row .arrow { display: grid; place-items: center; width: 52px; color: var(--gold); font-family: Anton; font-size: 40px; }
+      .row.red .arrow { color: var(--red); }
+      .strip-head { margin-bottom: 12px; font-family: Anton; font-size: 34px; letter-spacing: 0.03em; text-transform: uppercase; }
+
+      /* Checks: the old mistake, the answer. */
+      .check { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: center; padding: 15px 0; border-top: 1px solid var(--line); }
+      .check:first-child { border-top: 0; }
+      .check s { color: #a99f8d; font-size: 28px; font-weight: 600; text-decoration-color: var(--red); text-decoration-thickness: 3px; }
+      .check p { position: relative; padding-left: 44px; font-size: 27px; font-weight: 600; line-height: 1.25; }
+      .check p::before { content: '✓'; position: absolute; left: 0; top: -4px; color: var(--gold); font-size: 34px; font-weight: 700; }
+
+      /* Forty rats, seven receive payouts. */
+      .room { display: grid; grid-template-columns: repeat(10, 1fr); gap: 14px 12px; }
+      .room img { width: 100%; filter: grayscale(1) brightness(0.32); }
+      .room img.paid { filter: drop-shadow(0 0 14px rgba(240, 205, 110, 0.65)); }
+      .key { display: flex; gap: 34px; font-size: 25px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .key span::before { content: ''; display: inline-block; width: 16px; height: 16px; margin-right: 10px; border-radius: 50%; background: var(--c); vertical-align: -1px; }
+
+      /* Three stages. */
+      .stages { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
+      .stage { position: relative; padding: 0 16px 0 0; }
+      .stage .dot { width: 30px; height: 30px; border: 4px solid var(--gold); border-radius: 50%; background: var(--bg); }
+      .stage.now .dot { background: var(--gold); box-shadow: 0 0 22px rgba(240, 205, 110, 0.6); }
+      .stage::before { content: ''; position: absolute; top: 13px; left: 30px; right: 0; height: 4px; background: var(--line); }
+      .stage:last-child::before { display: none; }
+      .stage .label { margin-top: 18px; color: var(--gold); }
+      .stage p { margin-top: 8px; font-size: 27px; font-weight: 600; line-height: 1.25; }
+      .trust { display: grid; gap: 0; }
+      .trust div { display: grid; grid-template-columns: 210px 1fr; gap: 18px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 26px; line-height: 1.28; }
+      .trust div b { color: var(--gold); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 22px; padding-top: 3px; }
+
+      /* ---- Tweet 1: the price tag --------------------------------------- */
+      .hero .art { position: absolute; inset: 0; background: url('../../../public/assets/lobbies/furnace.webp') 60% 50% / cover; filter: brightness(0.55) saturate(1.1); }
+      .hero .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 10, 9, 0.96) 30%, rgba(11, 10, 9, 0.6) 56%, rgba(11, 10, 9, 0.15) 80%), radial-gradient(120% 90% at 78% 40%, transparent 40%, rgba(11, 10, 9, 0.7)); }
+      .hero .copy { position: absolute; left: 80px; top: 92px; width: 840px; }
+      .hero .kick { color: var(--gold); font-size: 25px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+      .hero h1 { margin-top: 26px; font-family: Anton; font-size: 128px; font-weight: 400; line-height: 0.93; text-transform: uppercase; text-shadow: 0 10px 50px rgba(0, 0, 0, 0.8); }
+      .hero .lede { margin-top: 34px; max-width: 720px; font-size: 34px; font-weight: 500; line-height: 1.32; color: var(--bone); }
+      .hero .lede b { color: var(--gold-hi); font-weight: 700; }
+      .hero .more { position: absolute; left: 80px; bottom: 64px; display: flex; align-items: center; gap: 16px; color: var(--gold); font-family: Anton; font-size: 30px; letter-spacing: 0.06em; }
+      .hero .more::before { content: ''; width: 70px; height: 3px; background: var(--gold); }
+      .hero .handle { position: absolute; left: 420px; bottom: 64px; display: flex; align-items: center; gap: 12px; font-family: Anton; font-size: 28px; letter-spacing: 0.05em; }
+      .hero .handle img { width: 34px; }
+      /* The tag, hanging from a string off the top of the picture. */
+      .hang { position: absolute; left: 1035px; top: -60px; width: 470px; height: 860px; transform-origin: 235px 0; transform: rotate(-6deg); }
+      .hang svg { position: absolute; left: 0; top: 0; }
+      .tag { position: absolute; left: 25px; top: 170px; width: 420px; padding: 110px 40px 40px; background: linear-gradient(165deg, #f4eddd, #d9ccb1); color: var(--ink); clip-path: polygon(22% 0, 78% 0, 100% 11%, 100% 100%, 0 100%, 0 11%); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
+      .tag::before { content: ''; position: absolute; left: 50%; top: 44px; width: 38px; height: 38px; margin-left: -19px; border: 7px solid #b9a988; border-radius: 50%; background: #2a221a; }
+      .tag .what { font-size: 25px; font-weight: 700; letter-spacing: 0.16em; text-align: center; text-transform: uppercase; }
+      .tag .when { margin-top: 26px; color: #6d604c; font-size: 22px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+      .tag .was { position: relative; display: inline-block; font-family: Anton; font-size: 120px; line-height: 1; color: #6d604c; }
+      .tag .was::after { content: ''; position: absolute; left: -6%; right: -6%; top: 50%; height: 12px; background: var(--blood); transform: rotate(-9deg); }
+      .tag .now { font-family: Anton; font-size: 196px; line-height: 0.9; letter-spacing: -0.01em; }
+      .tag .from { max-width: 225px; margin-top: 18px; padding-top: 16px; border-top: 2px dashed #b9a988; color: #6d604c; font-size: 20px; font-weight: 600; }
+      .stamp { position: absolute; left: 288px; top: 728px; display: grid; place-items: center; width: 150px; height: 150px; border: 6px solid var(--blood); border-radius: 50%; color: var(--blood); font-family: Anton; font-size: 50px; transform: rotate(14deg); background: rgba(244, 237, 221, 0.9); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); }
+      .stamp::after { content: ''; position: absolute; inset: 9px; border: 2px solid var(--blood); border-radius: 50%; }
+
+      /* Tweet 1, tall: the tag above, the words below. */
+      .hero.tall { width: 1080px; height: 1350px; }
+      .hero.tall .art { background-position: 64% 50%; }
+      .hero.tall .shade { background: linear-gradient(0deg, rgba(11, 10, 9, 0.97) 42%, rgba(11, 10, 9, 0.55) 62%, rgba(11, 10, 9, 0.25)); }
+      .hero.tall .hang { left: 300px; top: -70px; transform: rotate(-5deg) scale(0.72); }
+      .hero.tall .copy { left: 70px; top: auto; bottom: 140px; width: 940px; }
+      .hero.tall h1 { font-size: 118px; }
+      .hero.tall .lede { font-size: 32px; }
+      .hero.tall .more { left: 70px; bottom: 70px; }
+      .hero.tall .handle { left: auto; right: 70px; bottom: 70px; }
+      /* ---- Tweet 1: who pays you? ---------------------------------------- */
+      .face .art { position: absolute; inset: 0; background: url('../../../public/assets/lobbies/vault.webp') 50% 60% / cover; filter: brightness(0.5) saturate(1.1); }
+      .face .shade { position: absolute; inset: 0; background: radial-gradient(90% 80% at 50% 55%, rgba(11, 10, 9, 0.2), rgba(11, 10, 9, 0.85)), linear-gradient(180deg, rgba(11, 10, 9, 0.75), transparent 30%); }
+      .face .kick { position: absolute; left: 80px; top: 34px; display: flex; align-items: center; gap: 16px; color: var(--gold); font-family: Anton; font-size: 28px; letter-spacing: 0.06em; }
+      .face .kick::after { content: ''; width: 70px; height: 3px; background: var(--gold); }
+      .face h1 { position: absolute; left: 0; right: 0; top: 78px; font-family: Anton; font-size: 146px; font-weight: 400; line-height: 1; text-align: center; text-transform: uppercase; text-shadow: 0 10px 50px rgba(0, 0, 0, 0.85); }
+      .face .ptoe, .face .stoe { position: absolute; top: 250px; }
+      .face .ptoe { left: 90px; width: 560px; height: 560px; }
+      .face .stoe { right: 70px; width: 680px; }
+      .side-label { font-family: Anton; font-size: 52px; line-height: 1; text-transform: uppercase; text-align: center; }
+      .side-note { margin-top: 8px; color: var(--bone); font-size: 28px; font-weight: 600; text-align: center; }
+      .face .tag.small { position: absolute; left: 115px; top: 112px; width: 320px; padding: 66px 32px 28px; transform: rotate(-5deg); }
+      .face .tag.small::before { top: 24px; width: 30px; height: 30px; margin-left: -15px; border-width: 6px; }
+      .face .tag.small .what { font-size: 20px; }
+      .face .tag.small .when { margin-top: 12px; font-size: 18px; }
+      .face .tag.small .was { font-size: 82px; }
+      .face .tag.small .now { font-size: 150px; }
+      .face .stamp { left: 392px; top: 330px; width: 132px; height: 132px; font-size: 44px; }
+      .face .vs { position: absolute; left: 728px; top: 500px; display: grid; place-items: center; width: 104px; height: 104px; border: 3px solid var(--gold); border-radius: 50%; background: rgba(11, 10, 9, 0.85); color: var(--gold-hi); font-family: Anton; font-size: 44px; }
+      .podium { position: relative; height: 250px; margin-top: 8px; }
+      .podium .rat { position: absolute; bottom: 0; filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.6)); }
+      .podium .r1 { height: 250px; left: 262px; }
+      .podium .r2 { height: 208px; left: 105px; }
+      .podium .r3 { height: 208px; left: 420px; }
+      .board { display: grid; gap: 6px; margin-top: -4px; }
+      .place { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 28px; border: 15px solid transparent; border-image: url('../../../public/assets/ui/plate-place1.png') 26 fill stretch; color: var(--ink); font-family: Anton; text-transform: uppercase; }
+      .place b { font-size: 32px; font-weight: 400; }
+      .place span { font-size: 38px; }
+      .place.p2 { border-image-source: url('../../../public/assets/ui/plate-place2.png'); }
+      .place.p3 { border-image-source: url('../../../public/assets/ui/plate-place3.png'); color: #f6e7d8; }
+      .face .handle { position: absolute; left: 80px; bottom: 40px; display: flex; align-items: center; gap: 12px; font-family: Anton; font-size: 28px; letter-spacing: 0.05em; }
+      .face .handle img { width: 34px; }
+      .face .fine { position: absolute; right: 80px; bottom: 46px; color: #8f8574; font-size: 20px; font-weight: 500; }
+
+      /* Tweet 1, tall: two bands, the tag beside play-to-earn, the podium beside skill-to-earn. */
+      .face.tall { width: 1080px; height: 1350px; }
+      .face.tall .kick { left: 70px; top: 50px; }
+      .face.tall h1 { top: 100px; font-size: 140px; }
+      .face.tall .ptoe { left: 60px; top: 290px; width: 960px; height: 470px; }
+      .face.tall .stoe { left: 60px; right: auto; top: 780px; width: 960px; height: 490px; }
+      .face.tall .side-label { position: absolute; left: 480px; top: 150px; width: 480px; font-size: 64px; text-align: left; }
+      .face.tall .side-note { position: absolute; left: 480px; top: 240px; width: 480px; font-size: 34px; text-align: left; }
+      .face.tall .stoe .side-label { left: 0; top: 130px; width: 370px; font-size: 60px; }
+      .face.tall .stoe .side-note { left: 0; top: 210px; width: 370px; }
+      .face.tall .tag.small { left: 60px; top: 0; width: 330px; }
+      .face.tall .stamp { left: 330px; top: 220px; }
+      .face.tall .vs { left: 488px; top: 690px; }
+      .face.tall .podium { position: absolute; left: 380px; top: 0; width: 580px; height: 262px; margin: 0; }
+      .face.tall .podium .r1 { height: 262px; left: 196px; }
+      .face.tall .podium .r2 { height: 218px; left: 40px; }
+      .face.tall .podium .r3 { height: 218px; left: 352px; }
+      .face.tall .board { position: absolute; left: 380px; top: 266px; width: 580px; margin: 0; }
+      .face.tall .handle { left: 70px; bottom: 52px; }
+      .face.tall .fine { right: 70px; bottom: 58px; }
+    </style>
+  </head>
+  <body>
+    <!-- 1: who pays you? Play-to-earn's price tag against a pool's podium. -->
+    <section class="card face" data-name="01">
+      <div class="art"></div>
+      <div class="shade"></div>
+      <p class="kick">A thread · 1/15</p>
+      <h1>Who pays <em>you?</em></h1>
+      <div class="ptoe">
+        <p class="side-label r">Play-to-earn</p>
+        <p class="side-note">The next player's money</p>
+        <div class="tag small">
+          <p class="what">The average Axie</p>
+          <p class="when">2021</p>
+          <p class="was">$494</p>
+          <p class="when">2022</p>
+          <p class="now">$37</p>
+        </div>
+        <div class="stamp">−92%</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="stoe">
+        <p class="side-label" style="color: var(--gold-hi)">Skill-to-earn</p>
+        <p class="side-note">The player you beat</p>
+        <div class="podium">
+          <img class="rat r2" src="rats/second.png" alt="" />
+          <img class="rat r3" src="rats/third.png" alt="" />
+          <img class="rat r1" src="rats/first.png" alt="" />
+        </div>
+        <div class="board">
+          <p class="place p1"><b>1st</b><span>8.00 test USDC</span></p>
+          <p class="place p2"><b>2nd</b><span>7.20 test USDC</span></p>
+          <p class="place p3"><b>3rd</b><span>6.40 test USDC</span></p>
+        </div>
+      </div>
+      <p class="handle"><img src="../../public/assets/badge.png" alt="" /> @Ratpoolxyz</p>
+      <p class="fine">Example at 1 test USDC × 40 players · 7 places paid</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="card" data-name="02">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/drain.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">02/15</p>
+          <h2>How play-to-earn <em>paid you</em></h2>
+          <p class="sub">Most of these games ran on the same engine under the graphics.</p>
+        </div>
+        <div class="right">
+          <div class="box step"><b>1</b><div><h3>Pay to get in</h3><p>Three NFT creatures in Axie Infinity. An NFT sneaker in STEPN.</p></div></div>
+          <div class="box step"><b>2</b><div><h3>Play</h3><p>Win battles, finish daily tasks, go for a walk.</p></div></div>
+          <div class="box red step red"><b>3</b><div><h3>Get paid in a token <span class="r">the game printed</span></h3><p>SLP and GST: deposited by nobody, created whenever you played.</p></div></div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span>Play-to-earn vs skill-to-earn</span></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="card" data-name="03">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/sewer-works.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">03/15</p>
+          <h2>Who was <em>buying</em> your token?</h2>
+          <p class="sub">Follow the money far enough and it leads to the players who joined after you.</p>
+        </div>
+        <div class="right">
+          <div class="ring">
+            <svg viewBox="0 0 700 640" width="700" height="640">
+              <defs><marker id="ga" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d8ad4e" /></marker></defs>
+              <path d="M490 70 A 260 250 0 0 1 610 250" stroke="#d8ad4e" stroke-width="5" fill="none" marker-end="url(#ga)" />
+              <path d="M610 390 A 260 250 0 0 1 490 570" stroke="#d8ad4e" stroke-width="5" fill="none" marker-end="url(#ga)" />
+              <path d="M210 570 A 260 250 0 0 1 90 390" stroke="#d8ad4e" stroke-width="5" fill="none" marker-end="url(#ga)" />
+              <path d="M90 250 A 260 250 0 0 1 210 70" stroke="#ff5446" stroke-width="5" fill="none" marker-end="url(#ra)" />
+              <defs><marker id="ra" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ff5446" /></marker></defs>
+            </svg>
+            <div class="node n1">You sell your SLP<small>the reward you earned</small></div>
+            <div class="node n2">A breeder buys it<small>to breed new Axies</small></div>
+            <div class="node n3">New Axies are sold<small>to new players who need a team</small></div>
+            <div class="node n4" style="border-color: rgba(255, 84, 70, 0.6)">Their money<br />pays you<small>so it needs the next one</small></div>
+            <div class="core">The next <span class="r">player</span> pays</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span>STEPN ran the same loop with GST and sneakers</span></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="card" data-name="04">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/vault.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">04/15</p>
+          <h2>Axie, when new players <span class="r">slowed</span></h2>
+          <p class="sub">The same people, playing the same game. Fewer people were buying in.</p>
+        </div>
+        <div class="right">
+          <div class="tiles">
+            <div class="tile"><p class="big bone">2.5M → 1.2M</p><p>Daily players</p><small>Nov 2021 → Apr 2022</small></div>
+            <div class="tile"><p class="big">−98%</p><p>Monthly NFT sales</p><small>from $848M in Aug 2021</small></div>
+            <div class="tile"><p class="big bone">$494 → $37</p><p>The average Axie</p><small>Jul 2021 → Apr 2022</small></div>
+            <div class="tile"><p class="big">−99%</p><p>SLP, the scholars' pay</p><small>from its Feb 2022 peak</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span class="src">Sources: The Block; Thomson Reuters Foundation's Context</span></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="card" data-name="05">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/furnace.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">05/15</p>
+          <h2>STEPN did it <span class="r">faster</span></h2>
+          <p class="sub">Nobody sensible buys a 144-day payback on a token that falls every week.</p>
+        </div>
+        <div class="right">
+          <p class="label">Days for a new user to earn back a sneaker</p>
+          <div class="bar" style="--w: 11"><span>April 2022</span><b>16</b><i></i></div>
+          <div class="bar" style="--w: 100; --c: #c62a2a"><span>June 2022</span><b class="r">144</b><i></i></div>
+          <div class="two" style="margin-top: 10px">
+            <div class="box red"><p class="big r">−98%</p><p style="margin-top: 8px; font-size: 25px; font-weight: 600">GST, from $9.36, in about two months</p></div>
+            <div class="box"><p class="big" style="font-size: 50px; padding: 7px 0">$37 → $0.72</p><p style="margin-top: 8px; font-size: 25px; font-weight: 600">A basic sneaker's day, while the cheapest cost $104</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span class="src">Source: CryptoSlate</span></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="card" data-name="06">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/drain.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">06/15</p>
+          <h2>The fix that <span class="r">made it worse</span></h2>
+          <p class="sub">To protect a printed token, you print less of it, which means paying every player less for the same hours.</p>
+        </div>
+        <div class="right">
+          <div class="row red">
+            <div class="box">Print less SLP</div><div class="arrow">→</div>
+            <div class="box">Pay every player less</div><div class="arrow">→</div>
+            <div class="box">Players leave</div><div class="arrow">→</div>
+            <div class="box red">Fewer buyers</div>
+          </div>
+          <p class="label r" style="color: var(--red); text-align: right">↺ and the token leaks again</p>
+          <div class="two">
+            <div class="box"><p class="label">Marketplace fee</p><p class="big" style="margin-top: 10px; font-size: 42px; padding: 4px 0">4.25% → 5.25%</p></div>
+            <div class="box red"><p class="label">Daily SLP target</p><p class="big r" style="margin-top: 10px; font-size: 42px; padding: 4px 0">150 → ~50</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span class="src">Sources: Vulcan Post; a scholarship manager to Context</span></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="card" data-name="07">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/sewer-works.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">07/15</p>
+          <h2><span class="r">Timing</span> beat skill</h2>
+          <p class="sub">The players who lost the most weren't the worst. They arrived when fewer people were left behind them in the line.</p>
+        </div>
+        <div class="right">
+          <div class="two">
+            <div class="box gold side" style="--c: var(--gold)"><p class="label">Joined early 2021</p><ul><li>Bought cheap Axies</li><li>Earned SLP while it climbed</li><li>Cashed out at good prices</li></ul><p class="verdict" style="color: var(--gold-hi)">Ahead</p></div>
+            <div class="box red side" style="--c: var(--red)"><p class="label">Joined early 2022</p><ul><li>Played just as hard, maybe better</li><li>Paid more to get in</li><li>Earned a token sliding to zero</li></ul><p class="verdict r">Behind</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span>Same game. Different place in the line.</span></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="card" data-name="08">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/vault.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">08/15</p>
+          <h2>Built <span class="r">upside down</span></h2>
+          <p class="sub">Every competition that has paid people for a long time collects the money first. Play-to-earn flipped the order.</p>
+        </div>
+        <div class="right">
+          <div>
+            <p class="strip-head" style="color: var(--gold-hi)">Every competition that lasts</p>
+            <div class="row">
+              <div class="box gold">The money goes in</div><div class="arrow">→</div>
+              <div class="box gold">The game is played</div><div class="arrow">→</div>
+              <div class="box gold">The result decides who takes it</div>
+            </div>
+            <p class="label" style="margin-top: 12px; text-transform: none; letter-spacing: 0.02em; font-weight: 600">Boxing purses · chess tournaments · esports prize pools · draughts and snooker for small stakes</p>
+          </div>
+          <div style="margin-top: 26px">
+            <p class="strip-head r">Play-to-earn</p>
+            <div class="row red">
+              <div class="box red">Everyone is paid first, in a printed token</div><div class="arrow">→</div>
+              <div class="box red">The game is played</div><div class="arrow">→</div>
+              <div class="box red">Hope the money shows up later</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span>When the money stopped showing up, nothing was underneath</span></div>
+    </section>
+
+    <!-- 9 -->
+    <section class="card" data-name="09">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/drain.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">09/15</p>
+          <h2>Skill-to-earn, <em>the right way up</em></h2>
+          <p class="sub">Nothing is printed. The pot is there before anyone starts playing.</p>
+        </div>
+        <div class="right">
+          <div class="step box"><b>1</b><div><h3>Stakes go in</h3><p>Each player who wants to compete puts up an entry, in a stablecoin like USDC.</p></div></div>
+          <div class="step box"><b>2</b><div><h3>One prize pool</h3><p>All the stakes, together, before the match starts.</p></div></div>
+          <div class="step box gold"><b>3</b><div><h3><em>The best take it</em></h3><p>Under fixed rules, with a platform fee taken out.</p></div></div>
+          <div class="two" style="margin-top: 6px">
+            <div class="box red"><p class="label" style="color: var(--red)">Play-to-earn needed</p><p class="big" style="margin-top: 8px">Growth</p></div>
+            <div class="box gold"><p class="label" style="color: var(--gold)">Skill-to-earn needs</p><p class="big" style="margin-top: 8px">Players</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span>Play-to-earn vs skill-to-earn</span></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="card" data-name="10">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/sewer-works.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">10/15</p>
+          <h2>Meet <em>RatPool</em></h2>
+          <p class="sub">A real-time multiplayer 2D arena shooter on Solana. Whatever you win, you won by outplaying the room.</p>
+        </div>
+        <div class="right">
+          <img src="../../public/assets/arena/zone.webp" alt="" style="width: 100%; border: 3px solid var(--gold); border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6)" />
+          <div class="two">
+            <div class="box"><p class="label">In a room</p><p style="margin-top: 6px; font-size: 30px; font-weight: 700">25–40 rats</p></div>
+            <div class="box"><p class="label">Points</p><p style="margin-top: 6px; font-size: 30px; font-weight: 700">Kills + holding the zone</p></div>
+            <div class="box"><p class="label">Kit</p><p style="margin-top: 6px; font-size: 30px; font-weight: 700">Jetpacks, guns, grenades, a cutlass</p></div>
+            <div class="box"><p class="label">Aim</p><p style="margin-top: 6px; font-size: 30px; font-weight: 700">Manual. No auto-aim.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span>@Ratpoolxyz on @solana</span></div>
+    </section>
+
+    <!-- 11 -->
+    <section class="card" data-name="11">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/vault.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">11/15</p>
+          <h2>Where the <em>money</em> goes</h2>
+          <p class="sub">In a full room at 1 test USDC, the escrow collects 40 test USDC before the first shot.</p>
+        </div>
+        <div class="right">
+          <div class="bar" style="--w: 55.56"><span>1st place · 20% of the pot</span><b>8.00</b><i></i></div>
+          <div class="bar" style="--w: 50; --c: #b08a3c"><span>2nd place · 18%</span><b>7.20</b><i></i></div>
+          <div class="bar" style="--w: 44.44; --c: #86682f"><span>3rd place · 16%</span><b>6.40</b><i></i></div>
+          <div class="bar" style="--w: 100; --c: #907438"><span>4th–7th · 36% combined</span><b>14.40</b><i></i></div>
+          <div class="bar" style="--w: 27.78; --c: #4a423a"><span>The platform, 10% of the pool</span><b style="color: var(--muted)">4.00</b><i></i></div>
+          <div class="two" style="margin-top: 6px">
+            <div class="box"><p class="label">To start</p><p style="margin-top: 6px; font-size: 28px; font-weight: 700">25–40 approved players</p></div>
+            <div class="box gold"><p class="label">Not settled in 30 min?</p><p style="margin-top: 6px; font-size: 28px; font-weight: 700">Every stake back, no fee</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span class="src">From the RatPool white paper. Devnet pool prices are test settings.</span></div>
+    </section>
+
+    <!-- 12 -->
+    <section class="card" data-name="12">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/furnace.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">12/15</p>
+          <h2>The first wave's mistakes, <em>answered</em></h2>
+          <p class="sub">Spending money can change how you play. It can't make you win.</p>
+        </div>
+        <div class="right">
+          <div class="box" style="padding: 10px 28px">
+            <div class="check"><s>A printed token</s><p>No token. "RatPool has no token."</p></div>
+            <div class="check"><s>An NFT to start</s><p>The pistol is free forever. Free Play is always open.</p></div>
+            <div class="check"><s>Pay to win</s><p>The store can't sell health, armour or a bigger share.</p></div>
+            <div class="check"><s>Seed phrases, gas</s><p>Google sign-in. The platform pays the network fees.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span>Play-to-earn vs skill-to-earn</span></div>
+    </section>
+
+    <!-- 13 -->
+    <section class="card" data-name="13">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/drain.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">13/15</p>
+          <h2>The <em>honest</em> part</h2>
+          <p class="sub">It's a way for good players to earn, not a way for everyone to. Free Play is where you get good first.</p>
+        </div>
+        <div class="right">
+          <p class="label">A full room of 40</p>
+          <div class="room" id="room"></div>
+          <div class="key"><span style="--c: var(--gold)">7 receive payouts</span><span style="--c: #4a423a">33 lose their entry for that match</span></div>
+          <p style="font-size: 27px; font-weight: 600; line-height: 1.3">With a 10% fee, an average player loses a little over time. Only players better than the room come out ahead.</p>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span>Play-to-earn vs skill-to-earn</span></div>
+    </section>
+
+    <!-- 14 -->
+    <section class="card" data-name="14">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/sewer-works.webp')"></div><div class="veil"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">14/15</p>
+          <h2>It's still <em>early</em></h2>
+          <p class="sub">Worth knowing before you jump in, and where the trust sits.</p>
+        </div>
+        <div class="right">
+          <div class="stages">
+            <div class="stage now"><div class="dot"></div><p class="label">Now</p><p>Solana devnet, test USDC with no cash value</p></div>
+            <div class="stage"><div class="dot"></div><p class="label">Next</p><p>An independent review of the escrow and payments</p></div>
+            <div class="stage"><div class="dot"></div><p class="label">Then</p><p>Mainnet, with real USDC</p></div>
+          </div>
+          <div class="trust" style="margin-top: 14px">
+            <div><b>The money</b><span>An on-chain escrow with fixed rules</span></div>
+            <div><b>The match</b><span>The room server runs it, reports the result and checks every hit</span></div>
+            <div><b>Upgrades</b><span>One offline key for now; a multisig before or at mainnet</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span class="src">From the RatPool white paper</span></div>
+    </section>
+
+    <!-- 15 -->
+    <section class="card" data-name="15">
+      <div class="bgart" style="background-image: url('../../../public/assets/lobbies/vault.webp'); inset: 0; opacity: 0.4"></div>
+      <div class="veil" style="background: linear-gradient(90deg, var(--bg) 25%, rgba(11, 10, 9, 0.7) 60%, rgba(11, 10, 9, 0.85))"></div>
+      <div class="frame">
+        <div class="left">
+          <p class="num">15/15</p>
+          <h2>So which one is <em>better?</em></h2>
+          <p class="sub">The one that can keep paying players without collapsing. It isn't close.</p>
+        </div>
+        <div class="right">
+          <div class="box red" style="padding: 28px 32px"><p class="label" style="color: var(--red)">Play-to-earn paid you with</p><p class="big" style="margin-top: 10px; font-size: 62px">the next player's money</p></div>
+          <div class="box gold" style="padding: 28px 32px"><p class="label" style="color: var(--gold)">Skill-to-earn pays you with</p><p class="big" style="margin-top: 10px; font-size: 62px; color: var(--gold-hi)">the money of the player you just beat</p></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px">
+            <img src="../../../public/assets/wordmark.png" alt="RatPool" style="height: 92px" />
+            <p style="padding: 18px 26px; border-radius: 8px; background: var(--gold); color: var(--ink); font-family: Anton; font-size: 34px; letter-spacing: 0.03em">FREE PLAY: RATPOOL.EXAMPLE/PLAY</p>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span class="brand"><img src="../../public/assets/badge.png" alt="" /> RatPool</span><span>@Ratpoolxyz</span></div>
+    </section>
+
+    <!-- 1, tall -->
+    <section class="card face tall" data-name="01-tall-1080x1350">
+      <div class="art"></div>
+      <div class="shade"></div>
+      <p class="kick">A thread · 1/15</p>
+      <h1>Who pays <em>you?</em></h1>
+      <div class="ptoe">
+        <p class="side-label r">Play-to-earn</p>
+        <p class="side-note">The next player's money</p>
+        <div class="tag small">
+          <p class="what">The average Axie</p>
+          <p class="when">2021</p>
+          <p class="was">$494</p>
+          <p class="when">2022</p>
+          <p class="now">$37</p>
+        </div>
+        <div class="stamp">−92%</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="stoe">
+        <p class="side-label" style="color: var(--gold-hi)">Skill-to-earn</p>
+        <p class="side-note">The player you beat</p>
+        <div class="podium">
+          <img class="rat r2" src="rats/second.png" alt="" />
+          <img class="rat r3" src="rats/third.png" alt="" />
+          <img class="rat r1" src="rats/first.png" alt="" />
+        </div>
+        <div class="board">
+          <p class="place p1"><b>1st</b><span>8.00 test USDC</span></p>
+          <p class="place p2"><b>2nd</b><span>7.20 test USDC</span></p>
+          <p class="place p3"><b>3rd</b><span>6.40 test USDC</span></p>
+        </div>
+      </div>
+      <p class="handle"><img src="../../public/assets/badge.png" alt="" /> @Ratpoolxyz</p>
+      <p class="fine">Example at 1 test USDC × 40 players · 7 places paid</p>
+    </section>
+
+    <script>
+      // Forty rats for tweet 13, the first three lit.
+      const room = document.getElementById('room');
+      for (let i = 0; i < 40; i++) {
+        const img = document.createElement('img');
+        img.src = '../../public/assets/badge.png';
+        img.alt = '';
+        if (i < 7) img.className = 'paid';
+        room.append(img);
+      }
+    </script>
+  </body>
+</html>

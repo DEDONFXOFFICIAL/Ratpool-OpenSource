@@ -1,3 +1,5 @@
+import { escrowReady } from "../_readiness.js";
+import { PROGRAM_ID } from "../../src/chain/escrow.js";
 import { unpackAccount } from "@solana/spl-token";
 import { enumKey, matchPda, type PlayerStatus } from "../../src/chain/escrow.js";
 import { preflight, endpoint, mint, parseId, parsePubkey, program } from "../_lib.js";
@@ -30,6 +32,10 @@ import { FREE_WEAPONS, ITEM_WEAPON } from "../../src/economy/prices.js";
 export const maxDuration = 60;
 
 export const POST = endpoint(async (body) => {
+  if (body.readiness === true) {
+    return { economyVersion: 7, programId: PROGRAM_ID.toBase58(), escrowReady: await escrowReady(program()),
+      paidPoolsPaused: process.env.PAID_POOLS_PAUSED === "1" };
+  }
   if (body.owner !== undefined) {
     const owner = parsePubkey(body.owner).toBase58();
     const rows = await dbSelect<{ item: string }>(`purchases?wallet=eq.${owner}&select=item`);

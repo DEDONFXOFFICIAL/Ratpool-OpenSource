@@ -1,7 +1,7 @@
 import type { PublicKey } from "@solana/web3.js";
 import type { Character, CharacterTraits } from "@/state/types";
-import type { Board, BoardRow } from "@/state/leaderboard";
-import { BOARD_SIZE } from "@/state/leaderboard";
+import type { Board, BoardRow } from "@/state/boardTypes";
+import { BOARD_SIZE } from "@/state/boardTypes";
 import { CHAIN_ENABLED, CLUSTER, SERVER_URL } from "./config";
 import { signedForLines } from "./walletRequest";
 
@@ -334,7 +334,7 @@ export interface InviteInfo {
 }
 
 /** The link a player shares. The website keeps the code for whoever opens it. */
-export const inviteLink = (code: string) => `https://www.ratpool.xyz/r/${code}`;
+export const inviteLink = (code: string) => `https://www.ratpool.example/r/${code}`;
 
 /** A code a friend passed on: six letters and digits, none of 0/O or 1/I/L. */
 export const INVITE_CODE_RE = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/;

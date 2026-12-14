@@ -37,7 +37,7 @@ pub use constants::*;
 pub use instructions::*;
 pub use state::*;
 
-declare_id!("Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj");
+declare_id!("HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH");
 
 #[program]
 pub mod ratpool_escrow {

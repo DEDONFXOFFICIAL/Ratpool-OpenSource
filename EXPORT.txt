@@ -1,2 +1,0 @@
-Extracted from the private RatPool repository at commit ab928c4e1267a1645766fde1d614de1f183e60bc on 2026-12-01.
-Committed files only; see EXPORT-MANIFEST.json for per-file SHA-256 hashes.

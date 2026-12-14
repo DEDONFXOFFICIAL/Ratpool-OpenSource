@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/ratpool_escrow.json`.
  */
 export type RatpoolEscrow = {
-  "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj",
+  "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH",
   "metadata": {
     "name": "ratpoolEscrow",
     "version": "0.1.0",
@@ -710,7 +710,7 @@ export type RatpoolEscrow = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "programData"
@@ -942,7 +942,7 @@ export type RatpoolEscrow = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "programData"
@@ -1004,7 +1004,7 @@ export type RatpoolEscrow = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "programData"
@@ -1151,7 +1151,7 @@ export type RatpoolEscrow = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "programData"
@@ -1421,7 +1421,7 @@ export type RatpoolEscrow = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "programData"
@@ -1501,7 +1501,7 @@ export type RatpoolEscrow = {
         },
         {
           "name": "program",
-          "address": "Ctu4Q9hJKUksKZ9mXrydtua2LcuvmM8Wt34Xc6VK1wmj"
+          "address": "HqTrffwBeu3KVYFGjbUvKXABZ7VbDAD6wzbLVn9otqUH"
         },
         {
           "name": "programData"

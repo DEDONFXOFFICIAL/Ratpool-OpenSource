@@ -5,7 +5,7 @@ use solana_instructions_sysvar::{load_current_index_checked, load_instruction_at
 use crate::{
     constants::*,
     error::EscrowError,
-    events::MatchSettled,
+    events::{MatchCancelled, MatchSettled},
     state::{Config, Guard, Match, MatchState, PlayerStatus},
 };
 
@@ -85,12 +85,25 @@ pub fn handle_settle_signed<'info>(ctx: Context<'info, SettleSigned<'info>>, id:
         ctx.accounts.match_account.collected_at,
     )?;
 
+    // Only the room can authorize a scoreless refund. Its separate domain
+    // cannot be interpreted as a payout, even with an empty/invalid ranking.
+    if ranking.is_empty() {
+        let m = &mut ctx.accounts.match_account;
+        require!(m.economy_version == DYNAMIC_VERSION && ctx.remaining_accounts.is_empty(), EscrowError::BadRanking);
+        m.state = MatchState::Cancelled;
+        emit!(MatchCancelled { id });
+        return Ok(());
+    }
+
     // The podium, chosen here.
     let winners: Vec<Pubkey> = {
         let m = &ctx.accounts.match_account;
-        require!(m.economy_version == ECONOMY_VERSION && m.winner_count > 0 && m.winner_count as usize <= MAX_WINNERS, EscrowError::BadPayoutPolicy);
+        require!(matches!(m.economy_version, ECONOMY_VERSION | DYNAMIC_VERSION) && m.winner_count > 0 && m.winner_count as usize <= MAX_WINNERS, EscrowError::BadPayoutPolicy);
         let n = m.collected_count().min(m.winner_count as usize);
         require!(n >= 1, EscrowError::BadPodium);
+        if m.economy_version == DYNAMIC_VERSION {
+            require!(ranking.len() == n, EscrowError::BadPodium);
+        }
         let mut w: Vec<Pubkey> = Vec::with_capacity(n);
         for k in ranking.iter() {
             if w.len() == n {
@@ -231,11 +244,16 @@ fn signed_ranking(sysvar: &AccountInfo, key: &Pubkey, program_id: &Pubkey, id: u
     let d0 = SETTLE_DOMAIN.len();
     let head = d0 + 32 + 8 + 8 + 1;
     require!(msg.len() >= head, EscrowError::BadRoomSignature);
-    require!(&msg[..d0] == SETTLE_DOMAIN, EscrowError::BadRoomSignature);
+    let refund = msg.starts_with(REFUND_DOMAIN);
+    require!(refund || &msg[..d0] == SETTLE_DOMAIN, EscrowError::BadRoomSignature);
     require!(&msg[d0..d0 + 32] == program_id.as_ref(), EscrowError::BadRoomSignature);
     require!(msg[d0 + 32..d0 + 40] == id.to_le_bytes(), EscrowError::BadRoomSignature);
     require!(msg[d0 + 40..d0 + 48] == started.to_le_bytes(), EscrowError::BadRoomSignature);
     let count = msg[head - 1] as usize;
+    if refund {
+        require!(count == 0 && msg.len() == head, EscrowError::BadRanking);
+        return Ok(Vec::new());
+    }
     require!(count >= 1 && count <= MAX_SIGNED_RANKING, EscrowError::BadRanking);
     require!(msg.len() == head + 32 * count, EscrowError::BadRoomSignature);
     let mut ranking: Vec<Pubkey> = Vec::with_capacity(count);

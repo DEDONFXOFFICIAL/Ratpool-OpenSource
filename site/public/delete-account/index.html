@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0a09" />
+    <meta name="description" content="Request permanent deletion of your RatPool account and associated data, or request a copy of your data. No app installation or sign-in required." />
+    <title>Delete your account &amp; request your data | RatPool</title>
+    <link rel="canonical" href="https://www.ratpool.example/delete-account" />
+    <link rel="icon" type="image/png" href="/assets/badge.png" />
+    <link rel="preload" href="/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: Anton; src: url('/fonts/anton-400.woff2') format('woff2'); font-display: swap; }
+      :root { color-scheme: dark; --bg: #0b0a09; --panel: #14110e; --bone: #ece5d6; --text: #d0c8b8; --muted: #a99f8d; --gold: #d8ad4e; --line: #393026; }
+      * { box-sizing: border-box; }
+      html { scroll-padding-top: 24px; }
+      body { margin: 0; background: radial-gradient(ellipse 80% 460px at 80% 0, #c62a2a17, transparent), var(--bg); color: var(--text); font: 17px/1.7 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-underline-offset: 4px; overflow-wrap: anywhere; }
+      a:hover { color: var(--gold); }
+      a:focus-visible { outline: 3px solid #f0cd6e; outline-offset: 5px; }
+      ::selection { background: #c62a2a; color: #fff; }
+      .wrap { width: min(76ch, calc(100% - 40px)); margin-inline: auto; }
+      .site-header { padding-block: 22px; border-bottom: 1px solid var(--line); }
+      .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--bone); font: 24px Anton, Impact, sans-serif; letter-spacing: .02em; text-decoration: none; }
+      .brand img { display: block; }
+      main { padding-block: clamp(40px, 7vw, 76px); }
+      h1, h2, h3 { color: var(--bone); font-family: Anton, Impact, sans-serif; font-weight: 400; letter-spacing: .01em; line-height: 1.15; text-transform: uppercase; text-wrap: balance; }
+      h1 { margin: 12px 0 24px; font-size: clamp(40px, 8vw, 64px); }
+      h2 { margin: 0 0 18px; font-size: clamp(27px, 4vw, 34px); }
+      h3 { font-size: 23px; margin: 26px 0 12px; }
+      p, ul, ol { margin: 0 0 18px; }
+      ul, ol { padding-left: 24px; }
+      li { margin-bottom: 10px; }
+      .eyebrow, .updated { color: var(--muted); font-size: 14px; }
+      .eyebrow { letter-spacing: .12em; text-transform: uppercase; }
+      .intro { color: var(--bone); font-size: 19px; }
+      .jump-links, .actions { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+      .jump-links { margin-block: 26px 32px; }
+      section { margin-top: 42px; }
+      .request { padding: clamp(22px, 4vw, 32px); border: 1px solid var(--line); border-top: 3px solid #c62a2a; background: var(--panel); }
+      .request-data { border-top-color: var(--gold); }
+      .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 20px; background: #a92323; color: #fff; text-decoration: none; font-weight: 650; border: 1px solid #d04438; }
+      .button:hover { background: #c62a2a; color: #fff; }
+      .button-secondary { background: transparent; border-color: var(--gold); color: var(--bone); }
+      .button-secondary:hover { background: #292117; }
+      .note { border-left: 2px solid var(--gold); padding-left: 18px; }
+      .email { font-weight: 650; color: var(--bone); }
+      .site-footer { border-top: 1px solid var(--line); background: var(--panel); padding-block: 28px; color: var(--muted); font-size: 14px; }
+      .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 28px; }
+      @media (max-width: 420px) { .wrap { width: calc(100% - 32px); } .site-header .wrap { flex-wrap: wrap; } .button { width: 100%; } }
+    </style>
+  </head>
+  <body>
+    <!--email_off-->
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="RatPool home"><img src="/assets/badge.png" width="32" height="35" alt="" /> RATPOOL</a>
+        <a href="/privacy/">Privacy policy</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <article aria-labelledby="account-title">
+        <p class="eyebrow">Account &amp; privacy</p>
+        <h1 id="account-title">Account deletion<br />&amp; data requests</h1>
+        <p class="intro">Request permanent deletion of your <strong>RatPool</strong> account and its associated data, or ask for a copy of your data.</p>
+        <p>You can send a request even if you have uninstalled the app or cannot sign in.</p>
+        <nav class="jump-links" aria-label="Account requests"><a href="#delete-account">Delete my account</a><a href="#request-data">Request my data</a><a href="#retention">What is deleted or retained</a></nav>
+
+        <section class="request" id="delete-account" aria-labelledby="delete-title">
+          <h2 id="delete-title">Delete your account</h2>
+          <p>Send an account deletion request to <a class="email" href="mailto:support@ratpool.example">support@ratpool.example</a> with the subject <strong>Delete my RatPool account</strong>.</p>
+          <ol>
+            <li>Include your RatPool wallet's <strong>public address</strong> and your player name, if you know them. If you cannot access these, tell us how you signed in so we can help identify your account.</li>
+            <li>State that you want your <strong>RatPool account and associated personal data permanently deleted</strong>. You do not need to provide a reason.</li>
+            <li>Send the email. Our support team will verify account ownership, process the request and email you when it is complete. We aim to complete verified requests within <strong>30 days</strong>; we will explain any necessary delay or required retention.</li>
+          </ol>
+          <div class="actions"><a class="button" href="mailto:support@ratpool.example?subject=Delete%20my%20RatPool%20account&amp;body=Please%20permanently%20delete%20my%20RatPool%20account%20and%20associated%20personal%20data.%0A%0AWallet%20public%20address%20%28if%20known%29%3A%0APlayer%20name%20%28if%20known%29%3A%0ASign-in%20method%20%28if%20needed%29%3A">Email deletion request</a></div>
+          <p style="margin-top:18px;margin-bottom:0">This button opens an email draft. <strong>Your request is sent only when you send the email.</strong> If no email app opens, use your webmail and write to the address above.</p>
+        </section>
+
+        <section aria-labelledby="before-title">
+          <h2 id="before-title">Before deletion</h2>
+          <p>Deletion is permanent: your profile, saved character, progress, settings and purchased in-game inventory cannot be restored. Request a data copy first if you want to keep one.</p>
+          <p>Before confirming deletion, finish any active pool or pending payout and secure access to your wallet or transfer any remaining funds. Tell support about unresolved transactions when you send your request so they can be handled safely. You can start your request now.</p>
+          <p class="note"><strong>Keep your wallet secure.</strong> Never email a private key, recovery phrase, password or sign-in code. If ownership verification is needed, support will explain a safe method, such as a wallet message signature. Deleting your RatPool account does not erase your Google account or the Solana blockchain.</p>
+        </section>
+
+        <section class="request request-data" id="request-data" aria-labelledby="data-title">
+          <h2 id="data-title">Request a copy of your data</h2>
+          <p>Email <a class="email" href="mailto:support@ratpool.example">support@ratpool.example</a> with the subject <strong>Request my RatPool data</strong>. Include your wallet's public address and player name if available, or explain how you signed in.</p>
+          <p>After verifying ownership, support will provide a copy of the account data we hold, including your profile, saved progress, settings and associated game records. We aim to complete verified requests within <strong>30 days</strong>. A data-copy request does not delete your account.</p>
+          <div class="actions"><a class="button button-secondary" href="mailto:support@ratpool.example?subject=Request%20my%20RatPool%20data&amp;body=Please%20provide%20a%20copy%20of%20the%20personal%20data%20associated%20with%20my%20RatPool%20account.%0A%0AWallet%20public%20address%20%28if%20known%29%3A%0APlayer%20name%20%28if%20known%29%3A%0ASign-in%20method%20%28if%20needed%29%3A">Email data-copy request</a></div>
+        </section>
+
+        <section id="retention" aria-labelledby="retention-title">
+          <h2 id="retention-title">What is deleted or retained</h2>
+          <h3>Deleted from our account systems</h3>
+          <p>Your profile and display name, character appearance, saved progress and statistics, settings, loadout and inventory, referral identifiers and other personal data associated with your account. We remove your profile from public leaderboards and delete or anonymize linked game history unless a specific record must be retained for the reasons below.</p>
+          <p>We also handle deletion of associated sign-in and account data held by our service providers, including Privy, as applicable. RatPool's game database identifies accounts by wallet address; Google sign-in email information is handled by the sign-in provider.</p>
+          <h3>Records that may remain</h3>
+          <ul>
+            <li><strong>Public blockchain records:</strong> Solana transactions, public wallet addresses, entries, payouts and refunds are permanent public records. RatPool cannot alter or delete them.</li>
+            <li><strong>Limited financial, dispute, security or legal records:</strong> we may retain only what is needed to settle outstanding payments, resolve disputes, prevent fraud or meet legal obligations. Any such records are restricted to that purpose. If this applies to your request, we will tell you what we retain, why, and for how long; we delete or anonymize it when the reason expires.</li>
+          </ul>
+          <p>Uninstalling the app or signing out does not delete your server account. After deletion is confirmed, clear the app's storage or uninstall it to remove saved copies from that device; clear site data in browsers where you played.</p>
+        </section>
+
+        <section aria-labelledby="in-app-title">
+          <h2 id="in-app-title">From the game</h2>
+          <p>In versions with account controls, open <strong>Settings → Account &amp; privacy → Delete account</strong> or <strong>Request my data</strong>. These open this page. If your installed version does not show these controls, you can still request deletion directly by email using the steps above.</p>
+          <p>For full details, read our <a href="/privacy/">Privacy Policy</a>. For account requests, contact <a href="mailto:support@ratpool.example">support@ratpool.example</a>.</p>
+        </section>
+        <p class="updated">Last updated 25 November 2026</p>
+      </article>
+    </main>
+    <footer class="site-footer"><div class="wrap"><a href="/">RatPool home</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/responsible-play/">Responsible play</a><a href="mailto:support@ratpool.example">Account support</a></div></footer>
+    <!--/email_off-->
+  </body>
+</html>

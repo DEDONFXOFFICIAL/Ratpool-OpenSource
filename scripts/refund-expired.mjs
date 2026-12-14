@@ -52,11 +52,11 @@ const MATCH_DISC = Buffer.from(idl.accounts.find((a) => a.name === "Match").disc
 const CLAIM_DISC = Buffer.from(idl.instructions.find((i) => i.name === "claim_refund").discriminator);
 const coder = new anchor.BorshCoder(idl);
 
-/** Decode the actual generated v6 IDL, including pinned policy fields. */
+/** Decode the shared v6/v7 account layout, including pinned policy fields. */
 export function readMatch(data) {
   const m = coder.accounts.decode("Match", data);
-  if (m.economy_version !== 6) throw new Error("Unknown escrow layout; use its matching refund tool.");
-  return { id: BigInt(m.id.toString()), entry: BigInt(m.entry.toString()),
+  if (![6, 7].includes(m.economy_version)) throw new Error("Unknown escrow layout; use its matching refund tool.");
+  return { version: m.economy_version, id: BigInt(m.id.toString()), entry: BigInt(m.entry.toString()),
     refundAfter: BigInt(m.refund_after.toString()), state: Object.keys(m.state)[0],
     pool: BigInt(m.pool.toString()), players: m.players.map((p) => ({ key: p.key,
       tokenAccount: p.token_account, status: Object.keys(p.status)[0] })) };
@@ -67,6 +67,26 @@ const usdc = (units) => (Number(units) / 1e6).toFixed(2);
 
 // Ends by setting the exit code and returning: process.exit() with the RPC's
 // sockets still closing aborts Node on Windows.
+/** Ignore unrelated accounts. Report incomplete coverage without preventing
+ * recovery for other, recognized matches. The chain rechecks each claim. */
+export function refundPlan(accounts, now) {
+  const owed = [], skipped = [], seen = {};
+  for (const { pubkey, account } of accounts) {
+    if (!account.data.subarray(0, 8).equals(MATCH_DISC)) continue;
+    let m;
+    try { m = readMatch(account.data); }
+    catch { skipped.push(pubkey.toBase58()); continue; }
+    seen[m.state] = (seen[m.state] ?? 0) + 1;
+    const due = m.state === "Cancelled" || ((m.state === "Open" || m.state === "Collected") &&
+      m.refundAfter !== 0n && now >= m.refundAfter);
+    if (!due) continue;
+    for (const player of m.players) {
+      if (player.status === "Collected") owed.push({ match: pubkey, id: m.id, entry: m.entry, player: player.key });
+    }
+  }
+  return { owed, seen, skipped };
+}
+
 async function main() {
 if (!DRY && !payer) {
   console.error("Give a wallet to pay the network fees: --payer <keypair.json>   (or --dry to list only)");
@@ -76,28 +96,19 @@ const conn = new Connection(RPC, "confirmed");
 const now = BigInt((await conn.getBlockTime(await conn.getSlot())) ?? Math.floor(Date.now() / 1000));
 const config = await conn.getAccountInfo(CONFIG);
 if (!config) {
-  console.error(`No RatPool escrow at ${PROGRAM.toBase58()} on ${RPC}.`);
+  console.error(`No RatPool escrow at ${PROGRAM.toBase58()} on this network.`);
   return 1;
 }
 const mint = configMint(config.data);
 
-const owed = [];
-const seen = {};
-for (const { pubkey, account } of await conn.getProgramAccounts(PROGRAM)) {
-  if (!account.data.subarray(0, 8).equals(MATCH_DISC)) continue;
-  const m = readMatch(account.data);
-  seen[m.state] = (seen[m.state] ?? 0) + 1;
-  // The program's own rule (claim_refund.rs): cancelled, or past its deadline unpaid.
-  const open = m.state === "Cancelled" || ((m.state === "Open" || m.state === "Collected") && m.refundAfter !== 0n && now >= m.refundAfter);
-  if (!open) continue;
-  for (const p of m.players) if (p.status === "Collected") owed.push({ match: pubkey, id: m.id, entry: m.entry, player: p.key });
-}
+const { owed, seen, skipped } = refundPlan(await conn.getProgramAccounts(PROGRAM), now);
+for (const address of skipped) console.error("Incomplete scan. Unsupported or unreadable match", address);
 
 console.log(`Read ${Object.values(seen).reduce((a, b) => a + b, 0)} pool(s): ${Object.entries(seen).map(([k, v]) => `${v} ${k.toLowerCase()}`).join(", ") || "none"}.`);
 const total = owed.reduce((a, s) => a + s.entry, 0n);
 console.log(`${owed.length} stake(s) owed back, ${usdc(total)} USDC in all, in ${new Set(owed.map((s) => s.id)).size} pool(s).`);
 for (const s of owed) console.log(`  pool ${s.id}: ${usdc(s.entry)} USDC to ${s.player.toBase58()}`);
-if (DRY || !owed.length) return 0;
+if (DRY || !owed.length) return skipped.length ? 1 : 0;
 
 let done = 0;
 for (const s of owed) {
@@ -129,7 +140,7 @@ for (const s of owed) {
   }
 }
 console.log(`${done} of ${owed.length} returned.`);
-return done === owed.length ? 0 : 1;
+return done === owed.length && !skipped.length ? 0 : 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) process.exitCode = await main();
