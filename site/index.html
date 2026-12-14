@@ -9,13 +9,13 @@
     <meta property="og:title" content="RatPool. Small rats. Big trouble." />
     <meta
       property="og:description"
-      content="A real-time multiplayer arena shooter. Build a rat, stake USDC, and fight to win a share of the pool. Play now on Solana devnet."
+      content="Two to 40 players, one moving zone and up to seven prizes. Explore RatPool on Solana devnet with test USDC."
     />
     <meta property="og:image" content="https://www.ratpool.example/assets/hero/war.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="description"
-      content="RatPool is a real-time multiplayer arena shooter. Build your rat, stake USDC, and fight other players to win a share of the pool. Play free in your browser on Solana devnet."
+      content="Play RatPool for free or join a 2–40 player pool. Compare match length, leaderboard points and test USDC payouts at every room size."
     />
     <title>RatPool. Small rats. Big trouble.</title>
     <link rel="canonical" href="https://www.ratpool.example/" />
@@ -141,7 +141,7 @@
       <section id="arena" class="arena section" aria-labelledby="arena-title">
         <div class="section-head reveal">
           <p class="eyebrow">Inside the arena</p>
-          <h2 id="arena-title">Forty rats.<br /><em>One sewer.</em></h2>
+          <h2 id="arena-title">Two to forty.<br /><em>One sewer.</em></h2>
           <p class="section-lede">Real-time fights on a side-scrolling battlefield. Fly, flank, hold the zone and win a share of the pool.</p>
         </div>
         <div class="shots">
@@ -187,7 +187,7 @@
                 <p>Two or three players play for one prize. More prizes unlock at 4, 7, 10, 14, 19 and 25 players.</p>
               </div>
             </div>
-            <p class="shot-note">Two or three players play for one prize. More prizes unlock at 4, 7, 10, 14, 19 and 25 players.</p>
+            <p class="shot-note">The final prize split follows the number of entries collected at the start.</p>
           </figure>
         </div>
       </section>
@@ -198,7 +198,7 @@
             <p class="eyebrow">The pools</p>
             <h2>Pick your<br /><em>stakes.</em></h2>
           </div>
-          <p class="section-lede">Four rooms, four entries. Play 2 matches in a pool to unlock the next.</p>
+          <p class="section-lede">Four pools. Play twice in one to unlock the next. A win is optional.</p>
         </div>
         <div class="pool-grid">
           <article class="pool reveal reveal--pop" style="--tint: #8fa6d8; --art: url('/assets/pools/drain.webp')">
@@ -228,18 +228,25 @@
             <h3 class="calc-title">What each winner receives</h3>
             <fieldset class="calc-tiers">
               <legend class="sr-only">Pool</legend>
-              <label class="calc-tier"><input type="radio" name="calc-tier" value="1" checked /><span>1<small>The Drain</small></span></label>
-              <label class="calc-tier"><input type="radio" name="calc-tier" value="10" /><span>10<small>Sewer Works</small></span></label>
-              <label class="calc-tier"><input type="radio" name="calc-tier" value="20" /><span>20<small>The Furnace</small></span></label>
-              <label class="calc-tier"><input type="radio" name="calc-tier" value="50" /><span>50<small>The Vault</small></span></label>
+              <label class="calc-tier"><input type="radio" name="calc-tier" value="1" data-tier="t1" checked /><span>1<small>The Drain</small></span></label>
+              <label class="calc-tier"><input type="radio" name="calc-tier" value="10" data-tier="t2" /><span>10<small>Sewer Works</small></span></label>
+              <label class="calc-tier"><input type="radio" name="calc-tier" value="20" data-tier="t3" /><span>20<small>The Furnace</small></span></label>
+              <label class="calc-tier"><input type="radio" name="calc-tier" value="50" data-tier="t4" /><span>50<small>The Vault</small></span></label>
             </fieldset>
             <label class="calc-players" for="calc-range"
               ><span>Rats in the pool</span><b id="calc-n">40</b></label
             >
             <input id="calc-range" class="calc-range" type="range" min="2" max="40" step="1" value="40" />
+            <p class="calc-next" id="calc-next">All seven prizes are open.</p>
+            <dl class="calc-facts">
+              <div><dt>Match length</dt><dd id="calc-time">5 min</dd></div>
+              <div><dt>Paid places</dt><dd id="calc-places">7</dd></div>
+              <div><dt>Prizes · 90%</dt><dd id="calc-prizes">36.00</dd></div>
+              <div><dt>Fee · 10%</dt><dd id="calc-fee">4.00</dd></div>
+            </dl>
           </div>
           <div class="calc-out" aria-live="polite">
-            <p class="calc-pot"><span>Pool</span> <b id="calc-pot">40.00</b> <small>USDC</small></p>
+            <p class="calc-pot"><span>Pool</span> <b id="calc-pot">40.00</b> <small>test USDC</small></p>
             <ol class="calc-podium">
               <li class="calc-place calc-place--1"><span>1st</span><i style="--w: 100%"></i><b id="calc-1">8.00</b></li>
               <li class="calc-place calc-place--2"><span>2nd</span><i style="--w: 90%"></i><b id="calc-2">7.20</b></li>
@@ -249,14 +256,14 @@
               <li class="calc-place"><span>6th</span><i style="--w: 40%"></i><b id="calc-6">3.20</b></li>
               <li class="calc-place"><span>7th</span><i style="--w: 30%"></i><b id="calc-7">2.40</b></li>
             </ol>
-            <p class="calc-mult">First place takes home <b id="calc-mult">8x</b> the entry.</p>
-            <p class="fine">Direct inviters earn 20 referral leaderboard points when their invitee finishes in the top seven of a pool with at least 25 players, or 5 points for a top-seven Free Play finish. These points have no USDC payout. The platform keeps 10% of each settled pool.</p>
+            <p class="calc-mult">First receives <b id="calc-mult">8x</b> the entry. Net gain <b id="calc-net">7.00</b> test USDC · <b id="calc-skulls">100</b> Skulls.</p>
+            <p class="fine">Payouts include the entry. Places outside the prizes lose their entry. A scoreless match returns every entry in full with no fee.</p>
           </div>
         </div>
         <div class="volume-band glass" role="group" aria-labelledby="volume-label">
           <div class="volume-main">
             <p class="volume-value"><span id="volume-total">&ndash;</span> <small>USDC</small></p>
-            <p class="volume-label" id="volume-label">Volume played through RatPool</p>
+            <p class="volume-label" id="volume-label">Settled pool volume · test USDC</p>
           </div>
           <p class="volume-matches" id="volume-matches">&ndash; matches</p>
         </div>
@@ -289,18 +296,23 @@
           <div class="reveal">
             <p class="eyebrow">The ladder</p>
             <h2 id="ladder-title">Climb it<br /><em>for good.</em></h2>
-            <p class="section-lede">Prize places earn 1×, 2×, 3× or 4× skulls by entry tier. Other places start at 10 skulls. Below 25 players, all awards scale by opponents faced out of 24, rounded down. Free Play and Referrals have their own leaderboards.</p>
+            <p class="section-lede">Paid places earn the base Skulls below, multiplied by 1, 2, 3 or 4 by tier. Other places start at 10. Every award scales with opponents faced, up to 24, and rounds down.</p>
+            <p class="fine">Base awards for 25–40 players, before tier bonuses</p>
             <div class="skull-row">
-              <span class="glass skull reveal reveal--pop"><b data-count>+50</b> 1st</span>
-              <span class="glass skull reveal reveal--pop"><b data-count>+30</b> 2nd</span>
-              <span class="glass skull reveal reveal--pop"><b data-count>+20</b> 3rd</span>
-              <span class="glass skull reveal reveal--pop"><b data-count>+10</b> Everyone else</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+100</b> 1st</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+90</b> 2nd</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+80</b> 3rd</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+60</b> 4th</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+50</b> 5th</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+40</b> 6th</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+30</b> 7th</span>
+              <span class="glass skull reveal reveal--pop"><b data-count>+10</b> Other places</span>
             </div>
           </div>
           <div class="glass board reveal" aria-live="polite">
             <div class="board-head">
               <span class="board-title">Top 10</span>
-              <span class="technical">Points</span>
+              <span class="technical">Pool Skulls</span>
             </div>
             <ol id="board" class="board-rows">
               <li class="board-empty">Loading the ladder…</li>
@@ -359,13 +371,45 @@
         </div>
         <div class="faq-list">
           <details class="glass reveal">
+            <summary>How many rats do we need to start?</summary>
+            <p>Two approved players are enough when the one-minute lobby timer ends. A room holds up to 40 and can lock early when full. If you’re alone, the lobby keeps waiting and your entry stays in your wallet.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>How long is a pool match?</summary>
+            <p>With 2–3 players you get 3 minutes. With 4–6 you get 4, with 7–9 you get 5, with 10–14 you get 6, with 15–19 you get 7, and with 20–24 you get 8. From 25 to 40, The Drain and Sewer Works run for 5 minutes and The Furnace and The Vault for 10.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>How much can I win?</summary>
+            <p>One to seven players share 90% of the pot. RatPool keeps 10% on settlement. With two entries of 1 test USDC, the winner receives 1.80 including their entry. The other player loses 1. Try the <a href="#calc">payout calculator</a> for any room size.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>What if the room loses players?</summary>
+            <p>The preview changes while the lobby fills. The final player count, clock and prizes depend on collected entries. Leaving after the match starts does not shrink the pot or return your entry.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>How do scoring and ties work?</summary>
+            <p>Each credited kill earns 10 points and the zone earns 5 per second. Chain kills less than four seconds apart for up to 4 extra points per kill. Death resets the chain. Ties go to more kills, then earlier first kill, later first death, earlier first point and finally the lower seat number.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>When does everyone get a refund?</summary>
+            <p>If everyone finishes on zero points and zero kills, the room starts a full refund. Collected entries also become refundable after cancellation or if settlement misses the 30-minute deadline from first collection. No platform fee is taken. Returns can take time to confirm.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>Can I earn Skulls in a small pool?</summary>
+            <p>Yes. A two-player win in The Drain earns 4 Skulls and the other player earns 0. At 25 or more players, that win earns 100. Free Play uses a separate board.</p>
+          </details>
+          <details class="glass reveal">
+            <summary>Do invite points change my prize?</summary>
+            <p>No. A direct invitee’s top-seven finish earns you 20 points in a pool of 25 or more, or 5 in Free Play. Smaller staked pools award no referral points. Invite points stay on the referral leaderboard.</p>
+          </details>
+          <details class="glass reveal">
             <summary>What is RatPool?</summary>
             <p>A real-time multiplayer 2D arena shooter. Build a sewer rat, join a pool and fight up to thirty-nine other players. Up to seven players win a share of the pool.</p>
           </details>
           <details class="glass reveal">
             <summary>Is it free to play?</summary>
             <p>Yes. Free Play costs nothing and the pistol is yours forever. Weapons you buy in the store work in Free Play too, and you can switch between the two you equip before a match. Free Play is you against bots, any time.</p>
-            <p>Staked pools are optional, for when you want your skill to earn.</p>
+            <p>Free Play has its own leaderboard. Staked matches are optional.</p>
           </details>
           <details class="glass reveal">
             <summary>What is devnet and test USDC?</summary>

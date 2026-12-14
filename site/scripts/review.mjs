@@ -53,20 +53,45 @@ for (const [name, width, height, motion] of [
   if ((await page.locator('.pool').count()) !== 4) throw new Error('Expected four pools');
   const entries = await page.locator('input[name="calc-tier"]').evaluateAll((items) => items.map((item) => Number(item.value)));
   if (JSON.stringify(entries) !== '[1,10,20,50]') throw new Error('Pool entries do not match the current release');
-  // Exercise the actual calculator at the minimum and full-room sizes.
-  for (const [n, prizes] of [[2,[90]], [4,[52,38]], [7,[40,28,22]], [10,[32,24,19,15]],
-    [14,[27,21,17,14,11]], [19,[23,19,16,13,11,8]], [25,[20,18,16,12,10,8,6]], [40,[20,18,16,12,10,8,6]]]) {
-    await page.locator('#calc-range').evaluate((el, value) => { el.value = String(value); el.dispatchEvent(new Event('input', { bubbles: true })); }, n);
-    for (const entry of entries) {
-      await page.locator(`input[name="calc-tier"][value="${entry}"]`).check({ force: true });
-      const values = await page.locator('#calc-pot, #calc-1, #calc-2, #calc-3, #calc-4, #calc-5, #calc-6, #calc-7').allTextContents();
-      const expected = [entry * n, ...Array.from({length:7}, (_, i) => entry*n*(prizes[i] ?? 0)/100)];
-      if (await page.locator('.calc-place:visible').count() !== prizes.length) throw Error("Wrong number of prizes");
-      if (values.some((v, i) => Math.abs(Number(v.replaceAll(',', '')) - expected[i]) > .005))
-        throw new Error(`Wrong payout for ${n} players at ${entry} USDC: ${values}`);
+  // The clock and the prize count change at different roster sizes.
+  // Exercise every slider and tier combination once, plus boundary cases on touch screens.
+  await page.evaluate((all) => {
+    const slider = document.querySelector('#calc-range');
+    const value = (id) => Number(document.getElementById(id).textContent.replace(/[,x]| min/g, ''));
+    if (slider.min !== '2' || slider.max !== '40' || slider.step !== '1') throw Error('Wrong lobby range');
+    const sizes = all ? Array.from({ length: 39 }, (_, i) => i + 2) : [2, 5, 14, 19, 24, 25, 40];
+    for (const radio of document.querySelectorAll('input[name="calc-tier"]')) {
+      radio.click();
+      const entry = Number(radio.value);
+      for (const n of sizes) {
+        slider.value = String(n);
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
+        const shares = n < 4 ? [90] : n < 7 ? [52,38] : n < 10 ? [40,28,22] :
+          n < 14 ? [32,24,19,15] : n < 19 ? [27,21,17,14,11] :
+          n < 25 ? [23,19,16,13,11,8] : [20,18,16,12,10,8,6];
+        const minutes = n < 4 ? 3 : n < 7 ? 4 : n < 10 ? 5 : n < 15 ? 6 :
+          n < 20 ? 7 : n < 25 ? 8 : entry <= 10 ? 5 : 10;
+        const pot = entry * n;
+        const expected = {
+          n, pot, time: minutes, places: shares.length, fee: pot / 10, prizes: pot * 0.9,
+          net: pot * shares[0] / 100 - entry, mult: n * shares[0] / 100,
+          skulls: Math.floor(({ 1: 100, 10: 200, 20: 300, 50: 400 })[entry] * Math.min(n - 1, 24) / 24),
+        };
+        for (const [key, amount] of Object.entries(expected)) {
+          const actual = value('calc-' + key);
+          if (!Number.isFinite(actual) || Math.abs(actual - amount) > 0.001)
+            throw Error('Incorrect ' + key + ' for ' + n + ' players at ' + entry);
+        }
+        for (let i = 0; i < 7; i++) {
+          const id = 'calc-' + (i + 1);
+          const visible = document.getElementById(id).closest('li').offsetHeight > 0;
+          if (visible !== (i < shares.length) || Math.abs(value(id) - pot * (shares[i] ?? 0) / 100) > 0.001)
+            throw Error('Incorrect ' + id + ' for ' + n + ' players at ' + entry);
+        }
+      }
     }
-  }
-  await page.locator('input[name="calc-tier"][value="1"]').check({ force: true });
+    document.querySelector('input[name="calc-tier"][value="1"]').click();
+  }, name === 'desktop');
   if (await page.locator('.coin-lane, [data-weapon]').count())
     throw new Error('Removed hero coins or weapon picker came back');
   for (let i = 0; i < 5; i++) {

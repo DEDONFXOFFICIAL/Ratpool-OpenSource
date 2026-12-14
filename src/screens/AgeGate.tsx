@@ -36,8 +36,8 @@ function Doc({ href, children }: { href: string; children: React.ReactNode }) {
  *     assumed, and record that it was asked.
  *   * responsibility — that entering a pool is their decision and the result is
  *     theirs too. Said in the same breath as the thing that makes it true:
- *     matches are settled on where you finish, most players finish outside the
- *     paid places, and an entry fee is spent whatever happens.
+ *     on settlement, finishing outside the paid places costs the entry.
+ *     If nobody scores or gets a kill, every entry is refunded.
  *
  * The button stays disabled until all are ticked, and there is a way out that
  * disconnects rather than a dead end — somebody who cannot agree must be able
@@ -94,7 +94,7 @@ export function AgeGate() {
 
           <div style={{ padding: "20px 26px 22px", display: "flex", flexDirection: "column", gap: 14 }}>
             <p style={{ margin: 0, fontSize: "var(--text-body)", lineHeight: 1.6, color: "var(--bone-dim)" }}>
-              {STAKE_WORD.charAt(0).toUpperCase() + STAKE_WORD.slice(1)} stakes. Paid rooms hold 2–40 players. Up to {PAID_RANKS} win prizes.
+              {STAKE_WORD.charAt(0).toUpperCase() + STAKE_WORD.slice(1)} stakes. 2–40 players. Up to {PAID_RANKS} share 90% of the pot. If everyone ends with zero points and zero kills, all entries are refunded.
             </p>
 
             <Check checked={age} onChange={setAge}>
@@ -102,7 +102,7 @@ export function AgeGate() {
             </Check>
 
             <Check checked={risk} onChange={setRisk}>
-              I understand that <b>quitting a started match won’t refund my stake</b> and will only risk what I can afford to lose.
+              I can lose my stake. <b>Quitting does not trigger a refund.</b> I will only risk what I can afford to lose.
             </Check>
 
             <Check checked={transactions} onChange={setTransactions}>

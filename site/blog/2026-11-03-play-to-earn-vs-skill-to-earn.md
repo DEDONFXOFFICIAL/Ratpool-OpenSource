@@ -7,7 +7,7 @@ cover: images/play-to-earn-vs-skill-to-earn.jpg
 cover_alt: Play-to-earn versus skill-to-earn, with a crashing red chart on one side and a gold chart of seven payout shares on the other
 ---
 
-*Pool details updated 30 November 2026.*
+*Pool details updated 14 December 2026 for the [2–40 player rules](/blog/two-to-forty/).*
 
 
 Skill-to-earn is the better model for most players. In play-to-earn, your rewards are printed by the game and paid for by whoever joins after you. In skill-to-earn, every dollar you win was put on the table by someone you actually beat. Play-to-earn games like Axie Infinity and STEPN grew very fast because they paid people in tokens just for playing, and they shrank just as fast once new players stopped buying in. Skill-to-earn games pay out of entry stakes the players put up themselves, so the money in the game is real money that already exists, and the people who get paid are the ones who played best.
@@ -116,16 +116,18 @@ Explaining a model in theory only goes so far, so here's a real example of one b
 
 [RatPool](https://www.ratpool.example/) ([@Ratpoolxyz](https://x.com/Ratpoolxyz)) is a real-time multiplayer 2D arena shooter on Solana. You build a sewer rat, enter a lobby, and fight up to 39 other players in a side-scrolling arena with jetpacks, guns, grenades and a cutlass. Points come from two things, kills and holding a moving zone on the map, so a player who keeps control of the zone can outscore a player who just chases kills. Aim is manual, so there's no auto-aim doing the work for you.
 
-The way RatPool pays people follows the skill-to-earn model closely. According to the [RatPool whitepaper](https://www.ratpool.example/whitepaper/), players enter a staked pool and the escrow distributes the pot after the match. The seven highest-scoring players share 90% of the pot. Their shares of the full pot, from first through seventh, are 20%, 18%, 16%, 12%, 10%, 8% and 6%. RatPool keeps 10%. Devnet has four pools. Finish two matches in the preceding pool to unlock the next.
+The [RatPool whitepaper](/whitepaper/#economics) explains how each match pays out. One to seven winners share 90% of each settled pot. RatPool keeps 10%. Two or three players compete for one prize. Another place opens at 4, 7, 10, 14, 19 and 25 players. Playing twice in a tier opens the next. You do not need to win to progress.
 
-- The Drain, 1 test USDC entry, 5-minute matches, the starting pool
-- Sewer Works, 10 test USDC entry, 5 minutes, unlocked after 2 matches in The Drain
-- The Furnace, 20 test USDC entry, 10 minutes, unlocked after 2 matches in Sewer Works
-- The Vault, 50 test USDC entry, 10 minutes, unlocked after 2 matches in The Furnace
+- The Drain opens at 1 test USDC.
+- Sewer Works costs 10 test USDC.
+- The Furnace costs 20 test USDC.
+- The Vault costs 50 test USDC.
+
+Rounds last 3 minutes for 2–3 players, 4 for 4–6, 5 for 7–9, 6 for 10–14, 7 for 15–19 and 8 for 20–24. With 25–40 players, the 1 and 10 tiers run for 5 minutes and the 20 and 50 tiers for 10.
 
 These are the devnet entry prices. Test USDC has no cash value, and entry prices could change on mainnet.
 
-A staked pool needs at least 25 approved players to start and holds up to 40. Here is what the seven payouts look like in a full room.
+Two approved players are enough at the end of the lobby timer. Up to 40 can join. At the same 1 test USDC entry, a duel pays its winner 1.80. Here is the split when all 40 places fill.
 
 <figure class="diagram">
 <p class="diagram-title">A full 1 test USDC room with 40 in the pot</p>
@@ -151,18 +153,18 @@ You don't need to buy anything to get in. In Axie you needed a team of NFTs befo
 
 You can't buy your way into a better payout. RatPool has seven weapons, and the store sells weapons with trade-offs. The whitepaper says the store doesn't sell health, armour or a bigger share of the pool, and purchases don't change the payout formula. So spending money can change your playstyle, but it can't make you win.
 
-The money is locked in before the match. Stakes go into an on-chain escrow on Solana, and when the match ends the escrow pays the top seven. If a match isn't settled within 30 minutes of the stakes being collected, every stake goes back to the players in full with no fee taken, per the [whitepaper](https://www.ratpool.example/whitepaper/). The money in the pot is there before anyone fires a shot, which is exactly the right-way-up order that play-to-earn lost.
+The escrow holds collected entries before the match starts. If everyone finishes with zero points and zero kills, refund processing begins automatically. Cancellation or failure to settle within 30 minutes of the first collection also makes collected entries refundable in full. No platform fee is taken. Refunds can take time to confirm.
 
 <figure class="diagram">
 <p class="diagram-title">Where a RatPool stake goes</p>
 <ol class="flow">
 <li><b>Players approve an entry</b><span>Their test USDC stays in their wallet while they wait</span></li>
-<li><b>The room locks</b><span>At least 25 approved players are needed. The escrow collects the stakes at lock</span></li>
+<li><b>The room locks</b><span>Two approvals are enough at the bell. Only collected entries count toward the final field.</span></li>
 <li><b>The match is played</b><span>The room server reports the finishing order</span></li>
 </ol>
 <div class="versus">
-<div class="side good"><p class="side-name">Settled</p><p>The escrow pays the top seven a combined 90% of the pot. RatPool keeps 10%.</p></div>
-<div class="side safe"><p class="side-name">Not settled in 30 minutes</p><p>Every stake goes back to its player in full, with no fee taken.</p></div>
+<div class="side good"><p class="side-name">Settled</p><p>One to seven players share 90% of the pot. RatPool keeps 10%.</p></div>
+<div class="side safe"><p class="side-name">Scoreless or past the deadline</p><p>Each entry is refundable in full, with no fee.</p></div>
 </div>
 </figure>
 
@@ -176,7 +178,7 @@ Skill-to-earn isn't a way for everyone to earn. It's a way for the best players 
 
 That might sound worse than play-to-earn, where almost everyone was earning something every day. But think about what that "everyone earns" actually meant. It meant everyone was earning a minted token whose value was being propped up by newcomers, until it wasn't. The 2021 scholars weren't really earning from the game. They were earning from the growth, and when the growth ended, almost everyone lost together, including people who had worked hard for months.
 
-Skill-to-earn is upfront about the trade. You can see the split before joining. The top seven receive a share of the pool. As you improve, you may reach those places more often. If you're not, you can stay in Free Play for as long as you want without losing a thing. Being honest about who earns is less exciting than "everyone gets paid," but it's the only version that doesn't end with the last people in the door holding the losses.
+The lobby shows a preview that changes as players join. Check the confirmed prizes at the start. For example, second place misses out in a three-player pool and earns a prize with four players. You can practise in Free Play without staking anything.
 
 ## Is skill-to-earn just gambling?
 
@@ -215,5 +217,5 @@ Earning from games was always a good idea. It just needed to be built the right 
 - **The core difference:** play-to-earn needs growth to keep paying; skill-to-earn only needs people to keep playing.
 - **Axie Infinity:** about 2.5M daily users in November 2021, about 1.2M by April 2022; SLP fell 99% from its February 2022 peak.
 - **STEPN:** GST peaked at $9.36 in April 2022 and fell about 98% in roughly two months.
-- **RatPool:** a skill-to-earn 2D arena shooter on Solana. No token, Google sign-in, sponsored fees, 25–40 players, top seven split 90% of the pool, 10% platform fee, current devnet entries of 1, 10, 20 and 50 test USDC.
+- **RatPool** supports 2–40 players, with 1, 10, 20 or 50 test USDC per entry. One to seven places share 90% of a settled pot. The platform fee is 10%. [Explore the different room sizes](/#calc).
 - **Status (November 2026):** RatPool is live on Solana devnet with test USDC; mainnet follows an independent audit.

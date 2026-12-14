@@ -1,4 +1,6 @@
-import { grossShares, PAID_RANKS } from "../../src/state/payout";
+import { grossShares, PAID_RANKS, POOL_BRACKETS } from "../../src/state/payout";
+import { matchSecondsFor } from "../../src/state/poolClock";
+import { poolSkulls } from "../../src/state/skulls";
 
 // The interactive layer: scroll progress and hero depth, the live strip
 // (rats in pools now, the latest podiums), the pinned match story, the payout
@@ -96,6 +98,17 @@ if (calcRange) {
     });
     set('#calc-n', String(n));
     set('#calc-pot', money.format(pot));
+    const tier = $<HTMLInputElement>('input[name="calc-tier"]:checked');
+    const minutes = matchSecondsFor(tier?.dataset.tier, n) / 60;
+    const next = POOL_BRACKETS.find(bracket => bracket.min > n);
+    set('#calc-time', minutes + ' min');
+    set('#calc-places', String(prizes.length));
+    set('#calc-fee', money.format(pot / 10));
+    set('#calc-prizes', money.format(pot * 9 / 10));
+    set('#calc-net', money.format(pot * prizes[0] / 100 - entry));
+    set('#calc-skulls', String(poolSkulls(1, entry, n)));
+    set('#calc-next', next ? 'Next prize opens at ' + next.min + ' players.' : 'All seven prizes are open.');
+    calcRange.setAttribute('aria-valuetext', n + ' players, ' + minutes + ' minutes, ' + prizes.length + (prizes.length === 1 ? ' prize' : ' prizes'));
     for (let i = 0; i < PAID_RANKS; i++) {
       const el = $<HTMLElement>(`#calc-${i + 1}`);
       const row = el?.closest<HTMLElement>('.calc-place');
@@ -158,14 +171,14 @@ async function loadPodiums() {
   if (!DB || !headers || !wrap || !track) return;
   try {
     const r = await fetch(
-      `${DB}/rest/v1/matches?select=id,tier,settled_at,results(wallet,rank,payout)&settled_at=not.is.null&order=settled_at.desc&limit=8`,
+      `${DB}/rest/v1/matches?select=id,tier,settled_at,results(wallet,rank,payout)&state=eq.settled&settled_at=not.is.null&order=settled_at.desc&limit=8`,
       { headers, signal: AbortSignal.timeout(15000) },
     );
     const matches = (await r.json()) as { tier: string; results: { wallet: string; rank: number; payout: number | string }[] }[];
     if (!r.ok || !Array.isArray(matches)) return;
     const podium = matches.flatMap((m) =>
       (m.results ?? [])
-        .filter((x) => x.rank >= 1 && x.rank <= 3 && Number(x.payout) > 0)
+        .filter((x) => x.rank >= 1 && x.rank <= PAID_RANKS && Number(x.payout) > 0)
         .sort((a, b) => a.rank - b.rank)
         .map((x) => ({ ...x, payout: Number(x.payout), pool: POOL_NAMES[m.tier] ?? '' })),
     );
@@ -177,7 +190,7 @@ async function loadPodiums() {
       signal: AbortSignal.timeout(15000),
     }).catch(() => null);
     if (p?.ok) for (const row of (await p.json()) as { wallet: string; name: string }[]) names.set(row.wallet, row.name);
-    const place = ['1st', '2nd', '3rd'];
+    const place = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
     const items = podium
       .map((x) => {
         const who = names.get(x.wallet) && names.get(x.wallet) !== x.wallet ? names.get(x.wallet)! : `${x.wallet.slice(0, 4)}…${x.wallet.slice(-4)}`;

@@ -7,7 +7,7 @@ cover: images/where-the-money-comes-from.jpg
 cover_alt: "When you get paid, whose money is it? A full RatPool room's ledger, 40 USDC staked and 40 USDC paid out, beside RatPool art of a rat sniper and a stack of USDC coins"
 ---
 
-*Pool details updated 30 November 2026.*
+*Pool details updated 14 December 2026 for the [2–40 player rules](/blog/two-to-forty/).*
 
 
 Every crypto game that promises to pay you has to answer one quiet question before anything else, and the answer decides whether it lasts one season or ten: when you get paid, whose money is it? In play-to-earn games like Axie Infinity and STEPN, the money mostly came from new players buying into the game, which is why payouts collapsed once growth slowed. In skill-to-earn games, the money comes from entry stakes that players in the same match have already put into a prize pool, so every payout is backed by funds that exist before the game starts.
@@ -101,11 +101,11 @@ Theory only goes so far, so here's exactly how the money moves in a live skill-t
 [RatPool](https://www.ratpool.example/) ([@Ratpoolxyz](https://x.com/Ratpoolxyz)) is a real-time multiplayer 2D arena shooter on Solana where players score from kills and from holding a moving zone. Players who want to compete for money join staked pools, and the [RatPool whitepaper](https://www.ratpool.example/whitepaper/) lays out the money flow in four steps:
 
 1. **Approve.** Joining a pool approves exactly one entry. No funds move while you wait in the lobby.
-2. **Collect.** When the room locks with 25 to 40 players whose entries have been approved, the stakes are collected into a match vault held by an on-chain escrow program.
-3. **Settle.** When the match ends, the escrow pays the top seven and sends the platform its fee.
-4. **Refund if needed.** If the match isn't settled within 30 minutes of collection, settlement is refused and every stake goes back in full, with no fee deducted.
+2. **Collect.** The lobby can lock with 2–40 approved players. The number of collected entries determines the pot, clock and prize places.
+3. **Settle.** The escrow pays the prize places and the platform fee.
+4. **Refund if needed.** If everyone finishes with zero points and zero kills, refund processing begins automatically. Cancellation or failure to settle within 30 minutes of the first collection also makes collected entries refundable in full. No platform fee is taken. Refunds can take time to confirm.
 
-The seven highest-scoring players share 90% of the pot. Their shares of the full pot, from first through seventh, are 20%, 18%, 16%, 12%, 10%, 8% and 6%. RatPool keeps 10%. Direct inviters earn 20 referral leaderboard points when their invitee finishes in the top seven of a staked match, or 5 points for a top-seven Free Play finish. These points have no USDC payout. The current entries are 1, 10, 20 and 50 test USDC.
+One to seven winners share 90% of each settled pot. RatPool keeps 10%. Two or three players compete for one prize. Another place opens at 4, 7, 10, 14, 19 and 25 players. A direct invitee’s top-seven finish earns the inviter 20 referral points in a pool with 25–40 players, or 5 in Free Play. Pools with fewer than 25 award no referral points. These points do not affect payouts.
 
 At 1 test USDC per entry, a full room has a 40 test USDC pot. The 33 players outside the top seven lose their entry in that match.
 
@@ -129,13 +129,13 @@ At 1 test USDC per entry, a full room has a 40 test USDC pot. The 33 players out
 <figcaption>The seven finishers receive 36.00 test USDC together, including their own entries. The platform receives 4.00.</figcaption>
 </figure>
 
-At the 25-player minimum, the same 1 test USDC entry produces a 25 test USDC pot. The seven payouts are 5.00, 4.50, 4.00, 3.00, 2.50, 2.00 and 1.50. The platform receives 2.50.
+At the two-player minimum, the same 1 test USDC entry produces a pot of 2. The winner receives 1.80, including their entry. The other player loses 1. The fee is 0.20. With five players, two prizes pay 2.60 and 1.90 and the fee is 0.50.
 
 ## The part most earning games never show you: expected value
 
 This is where follow-the-money analysis gets uncomfortable, and it's the part that separates an honest earning game from a dishonest one.
 
-In a skill-to-earn pool, the average player loses money over time. That's just arithmetic. If the platform takes 10% of every pool, then across all players combined, every 1 USDC staked returns 0.90 USDC on average. So a player of exactly average skill should expect to lose about 10% of what they stake over many matches.
+In a settled match, players collectively receive 0.90 for every 1 test USDC entered. That ratio describes the whole pot. It cannot predict an individual result. A refunded pool returns each collected entry without a fee.
 
 That sounds bad until you compare it with the alternative. In play-to-earn, an average player's expected value wasn't a fixed number at all. It depended almost entirely on when they joined. Early players had hugely positive returns, and late players had hugely negative ones, often losing most of what they paid for their NFTs. And nobody showed those players the maths before they joined.
 
@@ -143,15 +143,15 @@ That sounds bad until you compare it with the alternative. In play-to-earn, an a
 <p class="diagram-title">What a player can expect, and when they find out</p>
 <div class="versus">
 <div class="side bad"><p class="side-name">Play-to-earn</p><ol><li>Early players: large gains</li><li>Late players: often most of what they paid for their NFTs, lost</li><li>Decided by when you joined</li><li>Shown to you: never</li></ol></div>
-<div class="side good"><p class="side-name">Skill-to-earn</p><ol><li>Average players: about the 10% fee, over time</li><li>Above-average players: can come out ahead</li><li>Decided by how you play</li><li>Shown to you: before you stake</li></ol></div>
+<div class="side good"><p class="side-name">RatPool</p><ol><li>Settled pot split 90/10</li><li>Individual outcome depends on finish</li><li>Prize preview before the match</li></ol></div>
 </div>
-<figcaption>Across every player in a pool, each 1 USDC staked comes back as 0.90. Skill decides who gets more than that.</figcaption>
+<figcaption>Every settled pool returns 90% to the prize places. Individual results vary.</figcaption>
 </figure>
 
 In skill-to-earn, the maths is fixed and visible before you stake anything:
 
-- **Average players** lose roughly the platform fee over time, the same way the average poker player loses the rake.
-- **Above-average players** can come out ahead, because they earn a larger share of payouts than the average player.
+- **All entrants together** receive 90% of a settled pool.
+- **Prize winners** receive different amounts based on rank and room size.
 - **Players who are still learning** don't have to stake at all. RatPool's [Free Play](https://www.ratpool.example/) is open against bots at any time, and the pistol is free forever, so you can get good before you put money in.
 
 That's what an honest earning game looks like. It tells you up front that the edge comes from skill, it shows you the fee, and it gives you a free way to find out whether you have the skill before you pay for it.
@@ -200,6 +200,6 @@ If you want to follow a dollar through a pool yourself, [RatPool](https://www.ra
 - **Play-to-earn** relied mainly on new players, through reward tokens like Axie's SLP and STEPN's GST whose value depended on newcomers buying in.
 - **Outside revenue** is real but limited. Dota 2's The International 10 pool reached $40,018,195 in 2021, funded largely by 25% of Battle Pass sales, and the next year's pool, funded the same way, came to about $18.9 million.
 - **Skill-to-earn** pays from stakes the players in a match put up, so payouts exist before the match starts and don't depend on growth.
-- **Expected value:** with a 10% platform fee, an average-skill player loses about 10% of what they stake over time, and above-average players can come out ahead.
-- **RatPool:** a skill-to-earn 2D arena shooter on Solana. No token, on-chain escrow (approve, collect, settle, or full refund after 30 minutes), top seven split 90%, 10% platform fee, referral leaderboard points, 25–40 players per pool, and current devnet entries of 1, 10, 20 and 50 test USDC.
+- **The platform fee** is 10% of settled entries. It is zero for a full refund.
+- **RatPool** supports 2–40 players, with 1, 10, 20 or 50 test USDC per entry. One to seven places share 90% of a settled pot. The platform fee is 10%. [Explore the different room sizes](/#calc).
 - **Status (November 2026):** RatPool is live on Solana devnet with test USDC; mainnet follows an independent audit.

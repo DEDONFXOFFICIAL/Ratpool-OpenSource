@@ -173,7 +173,7 @@ const slides = [
   { title: 'One shot. <em>One pool.</em>', lede: 'Aim, movement and timing decide every fight. Nothing in the store buys a stat.' },
   { title: 'Rats <em>drop in.</em>', lede: 'Staked matches seat 2–40 players.' },
   { title: 'Nobody fights <em>clean.</em>', lede: 'Seven weapons, each with a range it lives and dies by. The pistol is free, forever.' },
-  { title: 'Last rats <em>get paid.</em>', lede: 'Up to seven winners share 90% of the pot. Test USDC has no cash value.' },
+  { title: 'Top scores <em>get paid.</em>', lede: 'Up to seven winners share 90% of the pot. Test USDC has no cash value.' },
 ];
 const hero = $<HTMLElement>('.hero');
 const slideEls = [...document.querySelectorAll<HTMLElement>('.slide')];
@@ -300,7 +300,7 @@ async function loadLive() {
 }
 void loadLive();
 
-// All stakes collected across every tier and state, since the first match.
+// Settled volume excludes pending collections and full refunds.
 const volumeTotal = $('#volume-total');
 const volumeMatches = $('#volume-matches');
 const volumeFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -340,7 +340,7 @@ async function loadVolume() {
     for (let offset = 0; ; offset += 1000) {
       if (document.hidden) return;
       const response = await fetch(
-        `${DB}/rest/v1/matches?select=pool&pool=gt.0&order=id.asc&limit=1000&offset=${offset}`,
+        `${DB}/rest/v1/matches?select=pool&state=eq.settled&pool=gt.0&order=id.asc&limit=1000&offset=${offset}`,
         { headers, signal: AbortSignal.timeout(30000) },
       );
       if (!response.ok) throw new Error('volume');

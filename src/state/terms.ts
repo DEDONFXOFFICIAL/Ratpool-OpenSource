@@ -24,7 +24,8 @@ import { profileScope } from "./profileScope";
 const KEY = "ratpool.terms";
 
 /** Bump this whenever the wording below changes materially. */
-export const TERMS_VERSION = 3;
+// Version 4 covers dynamic room sizes, scaled prizes and scoreless refunds.
+export const TERMS_VERSION = 4;
 
 export interface TermsRecord {
   version: number;

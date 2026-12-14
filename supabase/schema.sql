@@ -30,7 +30,7 @@ create table if not exists public.matches (
   id          text primary key,                 -- the program's u64 match id, as text
   tier        text not null,                    -- t1..t4
   entry       numeric(20,6) not null,           -- USDC per seat
-  state       text not null,                    -- open | collected | settled | cancelled | closed
+  state       text not null,                    -- open | collected | settled | refunded | cancelled | closed
   stakers     integer not null default 0,
   pool        numeric(20,6) not null default 0,
   fee         numeric(20,6) not null default 0,

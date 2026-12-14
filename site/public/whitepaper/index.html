@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b0a09" />
-    <meta name="description" content="RatPool White Paper v0.3: skill-based USDC arena pools, progression, payouts, escrow, security and risks. Live on Solana devnet with test USDC." />
+    <meta name="description" content="RatPool White Paper v0.6. Rules for 2–40 players, prize brackets, Skulls, referrals and refunds on Solana devnet." />
     <title>RatPool White Paper</title>
     <link rel="canonical" href="https://www.ratpool.example/whitepaper/" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="RatPool White Paper" />
-    <meta property="og:description" content="Skill-based USDC arena pools on Solana: progression, payouts, the escrow, security and risks." />
+    <meta property="og:description" content="How RatPool matches start with two players and grow to seven prizes. Includes match times, scorekeeping and refunds." />
     <meta property="og:url" content="https://www.ratpool.example/whitepaper/" />
     <meta property="og:image" content="https://www.ratpool.example/assets/hero/war.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -99,10 +99,10 @@
       <article aria-labelledby="paper-title">
         <header class="document-head">
           <h1 id="paper-title">RatPool White Paper</h1>
-          <p class="version">v0.5 · Updated 30 November 2026</p>
+          <p class="version">v0.6 · Updated 14 December 2026</p>
         </header>
         <div class="opening">
-          <p>RatPool is a real-time multiplayer 2D arena shooter on Solana. Players compete with guns, grenades, jetpacks and a cutlass, earning points from kills and from holding a moving zone. Paid pools distribute 90% of the players' USDC stakes to the top seven by score, with 10% allocated to the platform. An on-chain escrow program collects stakes when a room locks, settles the payouts and returns stakes in full if settlement misses its deadline. Google sign-in, an embedded wallet and sponsored transactions make the game accessible without a seed phrase or SOL.</p>
+          <p>RatPool is a real-time multiplayer arena game on Solana. A pool can start with two players and holds up to forty. As the field grows, more places earn prizes. The winners share 90% of collected entries in a settled match and RatPool receives 10%. Players can also practise against bots in Free Play.</p>
           <p class="status">RatPool is live on Solana devnet with test USDC. Mainnet follows an independent audit.</p>
         </div>
         <nav aria-label="Table of contents">
@@ -127,13 +127,14 @@
         </section>
         <section aria-labelledby="solution">
           <h2 id="solution">2. The solution</h2>
-          <p>RatPool organises arena matches into pools with a fixed USDC entry. Every player in a pool enters on the same stake. Performance determines the finishing order, and the top seven receive a defined share of the pool.</p>
+          <p>Each player in a room approves the same entry. Two players can compete for one prize. At 25 players, seven places pay out. This lets friends play between community sessions while larger groups compete for a wider spread of prizes.</p>
           <p>Rewards come from the players' own stakes. RatPool has no token, and pool payouts do not depend on token issuance or rewards for early holders. Free Play provides a way to learn the game without a stake.</p>
         </section>
         <section aria-labelledby="match">
           <h2 id="match">3. Gameplay</h2>
           <p>Rats fight in a real-time 2D arena using guns, grenades, jetpacks and a cutlass. Movement, aim and position all affect the result. Points come from kills and from holding a moving zone, so the contest rewards both combat and control of space.</p>
-          <p>The 1 and 10 USDC pools run for five minutes. The 20 and 50 USDC pools run for ten minutes. The room server owns the match clock and scores.</p>
+          <p>Each credited kill earns 10 points. The next kill within four seconds earns 11, then 12, 13 and 14. The streak can keep growing, but each further kill earns at most 14. Every credit restarts the clock. Death resets the streak and preserves points already earned. Only the scorer hears their streak callouts.</p>
+          <p>The active zone awards 5 points per second. Two seconds inside it equal a base kill. A player can win on zone points alone. Higher score wins. Ties go to more credited kills, then the earlier first kill, later first death, earlier first point and finally the lower seat number.</p>
           <h3>Free Play</h3>
           <p>The Yards offer ten-minute Free Play matches against bots with zero stake. Eligible finishes earn points on a separate leaderboard for human players. First through seventh earn 50, 45, 40, 30, 25, 20 and 15 points respectively. Finishes from 8th to 40th earn 10 points. Bots don’t appear on the leaderboard.</p>
         </section>
@@ -141,25 +142,43 @@
           <h2 id="rooms">4. Pools and progression</h2>
           <div class="table-scroll">
             <table>
-              <caption>Pool entry, match length and unlock requirements</caption>
-              <thead><tr><th scope="col">Pool</th><th scope="col" class="number">Entry (USDC)</th><th scope="col" class="number">Minutes</th><th scope="col">Unlock requirement</th></tr></thead>
+              <caption>Pool entries and unlock requirements. The last column shows the clock for 25–40 players only.</caption>
+              <thead><tr><th scope="col">Pool</th><th scope="col">Test USDC</th><th scope="col">Unlock</th><th scope="col">25–40 players</th></tr></thead>
               <tbody>
-                <tr><th scope="row">The Drain</th><td class="number">1</td><td class="number">5</td><td>Starting pool</td></tr>
-                <tr><th scope="row">Sewer Works</th><td class="number">10</td><td class="number">5</td><td>2 matches in the 1 USDC pool</td></tr>
-                <tr><th scope="row">The Furnace</th><td class="number">20</td><td class="number">10</td><td>2 matches in the 10 USDC pool</td></tr>
-                <tr><th scope="row">The Vault</th><td class="number">50</td><td class="number">10</td><td>2 matches in the 20 USDC pool</td></tr>
+                <tr><th scope="row">The Drain</th><td>1</td><td>Open</td><td>5 min</td></tr>
+                <tr><th scope="row">Sewer Works</th><td>10</td><td>Play The Drain twice</td><td>5 min</td></tr>
+                <tr><th scope="row">The Furnace</th><td>20</td><td>Play Sewer Works twice</td><td>10 min</td></tr>
+                <tr><th scope="row">The Vault</th><td>50</td><td>Play The Furnace twice</td><td>10 min</td></tr>
               </tbody>
             </table>
           </div>
           <h3>The lobby</h3>
-          <p>A pool starts with at least 25 players with approved entries and holds up to forty. Joining approves exactly one entry; no funds move while players wait in the lobby.</p>
-          <p>The room shares a one-minute lobby timer. While fewer than 25 players have approved entries, the minute restarts. The room can lock at the end of the first minute if 25–40 players are ready. The escrow then collects the stakes. Approving an entry and collecting it are separate steps.</p>
+          <p>Joining approves one entry. The balance stays in the player’s wallet while the lobby fills. A player can leave before the room locks.</p>
+          <p>Two approved players are enough when the one-minute lobby timer expires. A full room of 40 can lock early. If the room is short, it can keep waiting. At lock, collection starts. Only collected entries form the final field. Fewer than two cannot start a match.</p>
+          <h3>Match length</h3>
+          <p>Rounds last 3 minutes for 2–3 players, 4 for 4–6, 5 for 7–9, 6 for 10–14, 7 for 15–19 and 8 for 20–24. With 25–40 players, the 1 and 10 tiers run for 5 minutes and the 20 and 50 tiers for 10. These times exclude the lobby and five-second countdown. At 25 players the clock switches to the large-room time for that tier.</p>
           <h3>The unlock ladder</h3>
-          <p>The 1 USDC pool is open from the start. The 10 USDC pool unlocks after 2 matches in the 1 USDC pool. The 20 USDC pool unlocks after 2 matches in the 10 USDC pool. The 50 USDC pool unlocks after 2 matches in the 20 USDC pool.</p>
+          <p>Each collected entry counts toward the next unlock. A win is optional. Looking at a lobby or leaving before collection does not count.</p>
         </section>
         <section aria-labelledby="economics">
           <h2 id="economics">5. Economics</h2>
-          <p>The seven highest-scoring players share 90% of the pot. Their shares of the full pot, from first through seventh, are 20%, 18%, 16%, 12%, 10%, 8% and 6%. RatPool keeps 10%. Eighth place and below receive zero of the pot.</p>
+          <p>The pot is the entry multiplied by the number of confirmed players. The platform receives 10% only on settlement. The remaining 90% goes to the highest finishers in the applicable row. Anyone outside the paid places loses their entry.</p>
+          <div class="table-scroll">
+          <table id="prize-brackets">
+          <caption>Each share is a percentage of the entire pot, including the winner’s entry. Read from first place down.</caption>
+          <thead><tr><th scope="col">Players</th><th scope="col">Prizes</th><th scope="col">Shares of the pot</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">2–3</th><td>1</td><td>90%</td></tr>
+          <tr><th scope="row">4–6</th><td>2</td><td>52%, 38%</td></tr>
+          <tr><th scope="row">7–9</th><td>3</td><td>40%, 28%, 22%</td></tr>
+          <tr><th scope="row">10–13</th><td>4</td><td>32%, 24%, 19%, 15%</td></tr>
+          <tr><th scope="row">14–18</th><td>5</td><td>27%, 21%, 17%, 14%, 11%</td></tr>
+          <tr><th scope="row">19–24</th><td>6</td><td>23%, 19%, 16%, 13%, 11%, 8%</td></tr>
+          <tr><th scope="row">25–40</th><td>7</td><td>20%, 18%, 16%, 12%, 10%, 8%, 6%</td></tr>
+          </tbody>
+          </table>
+          </div>
+          <p>At 1 test USDC each, two players create a pot of 2. The winner receives 1.80, a net gain of 0.80. With five players at the same entry, first receives 2.60 and second receives 1.90. The fee is 0.50. Explore any field in the <a href="/#calc">payout calculator</a>.</p>
           <div class="table-scroll">
             <table>
               <caption>Examples for full 40-player rooms. All amounts are test USDC. Each payout includes the winner’s original entry. Percentages are of the full pot.</caption>
@@ -173,9 +192,10 @@
             </table>
           </div>
           <h3>Placement points</h3>
-          <p>The top seven in staked matches earn 100, 90, 80, 60, 50, 40 and 30 base points, multiplied by 1×, 2×, 3× or 4× for the 1, 10, 20 or 50 test USDC pool respectively. Finishes from 8th to 40th earn 10 points each.</p>
+          <p>Match score determines placement. Skulls track the pool leaderboard. Paid places use base awards of 100, 90, 80, 60, 50, 40 and 30 in order, multiplied by 1, 2, 3 or 4 for the 1, 10, 20 or 50 tier. Everyone outside the prizes starts at 10 with no tier multiplier.</p>
+          <p>Each award is multiplied by the number of opponents faced, up to 24, divided by 24 and rounded down. In a two-player Drain match, first earns 4 Skulls and second earns 0. At 25 players first earns 100. Skulls do not increase a payout.</p>
           <h3 id="invites">Invite rewards</h3>
-          <p>Direct inviters earn 20 referral leaderboard points when their invitee finishes in the top seven of a staked match, or 5 points for a top-seven Free Play finish. These points have no USDC payout.</p>
+          <p>A direct invitee’s top-seven finish earns the inviter 20 referral points in a pool with 25–40 players, or 5 in Free Play. Pools with fewer than 25 award no referral points. These points do not affect payouts.</p>
           <h3>No token or pay-to-win</h3>
           <p>RatPool has no token. The store sells weapons with trade-offs, never health, armour or a bigger share of the pool. Buying a weapon does not change the payout formula.</p>
           <p>Players never pay network fees. The platform sponsors every transaction, including entry approvals, collection, settlement and refunds. No SOL is needed to play.</p>
@@ -187,12 +207,12 @@
           <h3>The room server</h3>
           <p>The room server owns health, scores, the clock and the zone. It checks every hit against the shot that caused it and reports the finishing order for settlement. The platform admits on-chain seats only for players actually seated in the room.</p>
           <h3 id="escrow">The escrow lifecycle</h3>
-          <p>RatPool uses a non-custodial, on-chain escrow built as an Anchor program on Solana. Stakes are collected into a vault owned by the match and controlled by the program. Each match fixes its fee, fee destination, minimum players, payout weights and refund delay when it is created.</p>
+          <p>Each match has its own vault. The fee and refund delay are set when the match opens. At the start, the program fixes the prize split from the number of collected entries. Disconnecting later cannot change those shares.</p>
           <ol>
             <li><strong>Approve.</strong> Joining approves exactly one entry. Nothing moves while the player waits in the lobby.</li>
             <li><strong>Collect.</strong> When the room locks, the program collects the approved stakes into the match's vault.</li>
-            <li><strong>Settle.</strong> The room server signs the finishing order. The escrow pays the top seven and the platform in one settlement.</li>
-            <li><strong>Refund.</strong> If a match is not paid within 30 minutes of collection, settlement is refused and every stake is returned in full. No fee is deducted, and the platform pays the network fees.</li>
+            <li><strong>Settle.</strong> The room signs the finishing order. The escrow checks the result and pays the eligible winners and the platform.</li>
+            <li><strong>Refund.</strong> If everyone finishes with zero points and zero kills, refund processing begins automatically. Cancellation or failure to settle within 30 minutes of the first collection also makes collected entries refundable in full. No platform fee is taken. Refunds can take time to confirm.</li>
           </ol>
         </section>
         <section aria-labelledby="fair">
@@ -201,7 +221,7 @@
           <p>Escrow separates the collection and distribution of stakes from the game server. The program applies the match's fixed payout rules and refund deadline. It does not observe the arena or verify who won: the room server reports the results, and the escrow trusts them. Players therefore rely on the server's integrity for the finishing order.</p>
           <p>The program's upgrade key is held offline. It is a single key for now; a multisig is planned before or at mainnet. The key that pays out cannot change the program. The current single upgrade key remains a trust dependency because its holder can change the program.</p>
           <h3>Fair play</h3>
-          <p>RatPool never flags a player for skill. Only physically impossible actions are measured, such as moving or firing faster than the game allows. The room server checks every hit against the shot that caused it while retaining control of health, scores, the clock and the zone.</p>
+          <p>The room checks scoring events. Uncredited hits and integrity checks earn no points, kills or streaks. A disconnected player keeps earned points but cannot collect more zone points until they reconnect and report a valid position.</p>
           <h3>Transaction checks and audit</h3>
           <p>The app checks every transaction before the wallet signs it. This check sits alongside the escrow rules and the separation between the payout and upgrade keys. Mainnet follows an independent audit; the current deployment remains on devnet.</p>
         </section>
@@ -217,7 +237,7 @@
         <section aria-labelledby="risks">
           <h2 id="risks">9. Risks and disclaimer</h2>
           <p>RatPool currently runs on Solana devnet. Test USDC has no cash value. The pool amounts and examples in this paper describe the accounting rules, not cash earnings available from the current deployment.</p>
-          <p>Competitive pool play involves the risk of losing the entry stake. A top-seven finish is never guaranteed. Service interruptions, network disruption, software defects and compromised results reporting can affect matches or the timing of transactions. Escrow cannot establish the accuracy of the server's finishing order.</p>
+          <p>Competitive pool play involves the risk of losing the entry stake. A prize is never guaranteed. Service interruptions, network disruption, software defects and compromised results reporting can affect matches or the timing of transactions. Escrow cannot establish the accuracy of the server's finishing order.</p>
           <p>This paper describes the project and is not financial advice. Access to RatPool and paid pools is subject to applicable law and availability by jurisdiction.</p>
         </section>
         <section aria-labelledby="credits">

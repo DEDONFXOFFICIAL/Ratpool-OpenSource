@@ -362,6 +362,26 @@
   outline: 2px solid var(--gold-bright);
   outline-offset: 6px;
 }
+.calc-next {
+  color: var(--gold-bright);
+  font-size: 14px;
+  margin: 12px 0 0;
+}
+.calc-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 20px 0 0;
+  gap: 16px;
+}
+.calc-facts div { border-top: 1px solid var(--line); padding-top: 10px; }
+.calc-facts dt { color: var(--bone-dim); font-size: 14px; }
+.calc-facts dd {
+  margin: 4px 0 0;
+  font: 400 clamp(21px, 3vw, 32px)/1.25 var(--font-display);
+  color: var(--bone);
+  font-variant-numeric: tabular-nums;
+}
+.calc-controls { min-width: 0; }
 .calc-out {
   display: flex;
   flex-direction: column;

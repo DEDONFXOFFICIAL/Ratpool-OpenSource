@@ -7,7 +7,7 @@ cover: images/paid-for-getting-good.jpg
 cover_alt: "Paid for showing up, crossed out in red; paid for getting good, in gold, over RatPool art of rats flying on jetpacks"
 ---
 
-*Pool details updated 30 November 2026.*
+*Pool details updated 14 December 2026 for the [2–40 player rules](/blog/two-to-forty/).*
 
 
 Back in 2021, play-to-earn games like Axie Infinity got a lot of people earning from their phones. The part most people didn't look at was where that money was coming from, which was mostly new players buying their way into the game. So when new players stopped coming, the earnings dried up with them.
@@ -55,7 +55,7 @@ That changes a few important things for the people playing:
 - You don't need an owner or a manager, because you aren't renting someone else's asset to play.
 - A payout doesn't lose value the next day, because it's paid in money that already exists and not in a reward token.
 
-One project building on this model is RatPool ([@Ratpoolxyz](https://x.com/Ratpoolxyz)), a real-time multiplayer 2D arena shooter on Solana. Players score from kills and from holding a moving zone. The devnet pools seat 25–40 players and offer entries of 1, 10, 20 and 50 test USDC. The seven highest-scoring players share 90% of the pot. Their shares of the full pot, from first through seventh, are 20%, 18%, 16%, 12%, 10%, 8% and 6%. RatPool keeps 10%. See the [RatPool whitepaper](https://www.ratpool.example/whitepaper/) for examples. There's no token, and players sign in with Google without needing a seed phrase or paying network fees. Stakes sit in an on-chain escrow that pays the winners automatically and refunds everyone in full if a match isn't settled within 30 minutes.
+[RatPool](https://x.com/Ratpoolxyz) is a real-time multiplayer arena game on Solana. Players earn points from credited kills and time in a moving zone. Devnet rooms seat 2–40 players at 1, 10, 20 or 50 test USDC each. One to seven winners share 90% of each settled pot. RatPool keeps 10%. Two or three players compete for one prize. Another place opens at 4, 7, 10, 14, 19 and 25 players. If everyone finishes with zero points and zero kills, refund processing begins automatically. Cancellation or failure to settle within 30 minutes of the first collection also makes collected entries refundable in full. No platform fee is taken. Refunds can take time to confirm. See the [whitepaper](/whitepaper/#economics) for examples.
 
 What stands out to me about RatPool's design is how directly it answers the scholarship problem. In Axie, you needed to own NFTs before you could earn, which is why so many players ended up renting from managers. In RatPool, the [site says](https://www.ratpool.example/) the pistol is free forever, Free Play against bots is always open with no stake, and the store can't sell health, armour or a bigger share of the pool. A player with nothing to spend and a player with a lot to spend face exactly the same payout rules. The only edge you can build is skill, and you can build it for free.
 

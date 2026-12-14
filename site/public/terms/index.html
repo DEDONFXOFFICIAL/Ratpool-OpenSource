@@ -69,11 +69,11 @@
       <article aria-labelledby="terms-title">
         <header class="document-head">
           <h1 id="terms-title">Terms of Use</h1>
-          <p class="version">Last updated 30 November 2026</p>
+          <p class="version">Last updated 14 December 2026</p>
         </header>
         <div class="opening">
           <p>These terms are an agreement between you and RatPool ("RatPool", "we", "us") for the RatPool game: the Android app, the game at ratpool.example/play, and this website. By signing in or playing, you agree to them. If you do not agree, do not use RatPool.</p>
-          <p class="status">RatPool currently runs on Solana devnet. Pools and the store use test USDC, which has no cash value. The pool rules below describe the current devnet settings. We will tell you before real-money pools become available.</p>
+          <p class="status">RatPool currently runs on Solana devnet. Pools and the store use test USDC, which has no cash value. The pool rules below describe the 2–40 player update. We will tell you before real-money pools become available.</p>
         </div>
 
         <section aria-labelledby="who">
@@ -95,18 +95,28 @@
 
         <section aria-labelledby="pools">
           <h2 id="pools">3. Pools</h2>
-          <p>A pool is a match that players enter by staking the same amount of USDC. There are four pools: 1, 10, 20 and 50 USDC per entry. Matches in the 1 and 10 pools last five minutes; in the 20 and 50 pools, ten. You start with the 1 USDC pool; completing two matches in a pool opens the next one.</p>
+          <p>Each player in the same pool approves the same entry of 1, 10, 20 or 50 test USDC. Play twice in a tier to open the next one. Your entry counts when collected. Rounds last 3 minutes for 2–3 players, 4 for 4–6, 5 for 7–9, 6 for 10–14, 7 for 15–19 and 8 for 20–24. With 25–40 players, the 1 and 10 tiers run for 5 minutes and the 20 and 50 tiers for 10.</p>
           <ul>
-            <li><strong>Joining.</strong> Joining approves your entry. Nothing leaves your wallet while you wait. The room needs at least 25 players with approved entries and holds up to 40. The one-minute timer repeats while fewer than 25 are ready. You can leave while the room is waiting.</li>
-            <li><strong>The start.</strong> When the lobby locks, the Solana escrow collects the approved entries before the match begins. From then on your entry is at risk and is not refundable, except as described under refunds.</li>
+            <li><strong>Joining.</strong> Approval leaves your balance untouched while the room fills. A pool holds 2–40 players. Two approvals are enough at the end of the one-minute timer. A full room can lock early. If fewer than two are ready the room can keep waiting. You can leave before lock.</li>
+            <li><strong>Starting.</strong> Once the room locks, escrow collects approved entries. At least two collected entries are required. The final number sets the match clock and prize bracket. Leaving after the start does not entitle you to a refund.</li>
             <li><strong>Sponsored transactions.</strong> You authorize RatPool to submit the collection of the exact entry you approve and to process payouts or refunds when due. RatPool covers network fees for those transactions. Transfers and purchases still require your separate approval.</li>
-            <li><strong>Scoring.</strong> Points come from eliminations and from holding the moving zone. The game's room server records the match and decides the final order. Its order is final, except where we find cheating or a fault (section 7).</li>
-            <li><strong>Payouts.</strong> The seven highest-scoring players share 90% of the pot. Their shares of the full pot, from first through seventh, are 20%, 18%, 16%, 12%, 10%, 8% and 6%. RatPool keeps 10%. Eighth place and below receive zero of the pot. Payouts are sent by the escrow straight to the winners' wallets.</li>
-            <li><strong>Invite rewards.</strong> Direct inviters earn 20 referral leaderboard points when their invitee finishes in the top seven of a staked match, or 5 points for a top-seven Free Play finish. These points have no USDC payout.</li>
-            <li><strong>Refunds.</strong> If a pool is not paid out within 30 minutes of collection, the escrow refuses any payout and every entry is returned in full, with no fee taken.</li>
+            <li><strong>Scoring.</strong> Each credited kill earns 10 points, plus up to 4 more for consecutive kills less than four seconds apart. Holding the zone earns 5 points per second. Higher score wins. Ties go to more credited kills, then the earlier first kill, later first death, earlier first point and finally the lower seat number. The room server records the final order, subject to section 7.</li>
+            <li><strong>Payouts.</strong> One to seven players share 90% of the pot. RatPool takes 10% of a settled pot. Payouts include the entry. Players outside paid places lose their entry.</li>
+            <li><strong>Invites.</strong> A direct invitee’s top-seven finish earns the inviter 20 referral points in a pool with 25–40 players, or 5 in Free Play. Pools with fewer than 25 award no referral points. These points do not affect payouts.</li>
+            <li><strong>Refunds.</strong> If everyone finishes with zero points and zero kills, refund processing begins automatically. Cancellation or failure to settle within 30 minutes of the first collection also makes collected entries refundable in full. No platform fee is taken. Refunds can take time to confirm.</li>
             <li><strong>No house players.</strong> Pools contain only players who staked. RatPool does not enter its own players or bots into a pool.</li>
           </ul>
-          <p>The fee and payout split are fixed in each pool when it is created and shown before you join. We may change them for future pools, never for one already open.</p>
+          <p>The lobby shows estimated amounts while it fills. The following percentages apply to the whole pot, in finishing order. The bracket is fixed at match start.</p>
+          <ul>
+          <li><strong>2–3 players</strong> · 90%</li>
+          <li><strong>4–6 players</strong> · 52%, 38%</li>
+          <li><strong>7–9 players</strong> · 40%, 28%, 22%</li>
+          <li><strong>10–13 players</strong> · 32%, 24%, 19%, 15%</li>
+          <li><strong>14–18 players</strong> · 27%, 21%, 17%, 14%, 11%</li>
+          <li><strong>19–24 players</strong> · 23%, 19%, 16%, 13%, 11%, 8%</li>
+          <li><strong>25–40 players</strong> · 20%, 18%, 16%, 12%, 10%, 8%, 6%</li>
+          </ul>
+          <p>See the <a href="/#calc">calculator</a> for examples. Changes to these rules apply only to future pools.</p>
         </section>
 
         <section aria-labelledby="free">
@@ -147,7 +157,7 @@
 
         <section aria-labelledby="risk">
           <h2 id="risk">9. Your risk</h2>
-          <p>Staking in a pool means you can lose your entry. A top-seven finish is never guaranteed. Only play with money you can afford to lose. Our <a href="/responsible-play/">responsible play</a> page explains how to keep it a game.</p>
+          <p>Staking in a pool means you can lose your entry. A prize is never guaranteed. Only play with money you can afford to lose. Our <a href="/responsible-play/">responsible play</a> page explains how to keep it a game.</p>
           <p>USDC and Solana carry their own risks, including changes in value, network outages and changes in law. RatPool is a game, not an investment, and nothing we say is financial advice.</p>
         </section>
 

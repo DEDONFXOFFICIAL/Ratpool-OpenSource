@@ -7,7 +7,7 @@ cover: images/what-axie-and-stepn-taught-us.jpg
 cover_alt: Six lessons from the play-to-earn crash, with the falls of Axie Infinity, STEPN and Thetan Arena over RatPool's arena art
 ---
 
-*Pool details updated 30 November 2026.*
+*Pool details updated 14 December 2026 for the [2–40 player rules](/blog/two-to-forty/).*
 
 
 In November 2021, around 2.5 million people logged into Axie Infinity every single day, and by April 2022 more than half of them were gone, which tells you less about the game itself than it does about where its rewards were coming from. Axie, STEPN and Thetan Arena all rose fast and fell fast for the same reason: they paid players in tokens whose value depended on new players buying in. Skill-to-earn games learn from that by paying winners out of entry stakes that already sit in a prize pool, so the payout never depends on the next player showing up.
@@ -161,11 +161,11 @@ That one difference is the whole reason one model needed growth and the other on
 
 To make this concrete, here's how one skill-to-earn game currently being built handles each of those six lessons.
 
-[RatPool](https://www.ratpool.example/) ([@Ratpoolxyz](https://x.com/Ratpoolxyz)) is a real-time multiplayer 2D arena shooter on Solana. Players control sewer rats in a side-scrolling arena with jetpacks, guns, grenades and a cutlass, and they score points from kills and from holding a moving zone on the map. Staked matches run 5 or 10 minutes and seat 25–40 players. Aim is manual, so there's no auto-aim deciding fights for you.
+RatPool is a real-time 2D arena game on Solana. You score by eliminating opponents and holding a moving zone. Players aim manually. Staked matches seat 2–40 players and last 3–10 minutes depending on the field and tier.
 
 Going through the checklist one point at a time:
 
-**1. Payouts come from money that already exists.** According to the [RatPool whitepaper](https://www.ratpool.example/whitepaper/), players enter at 1, 10, 20 and 50 test USDC. The escrow collects the entries when the room locks. The seven highest-scoring players share 90% of the pot. Their shares of the full pot, from first through seventh, are 20%, 18%, 16%, 12%, 10%, 8% and 6%. RatPool keeps 10%. The whitepaper is direct about tokens too: "RatPool has no token." So there's no SLP or GST equivalent waiting for buyers.
+**1. Entries fund the prizes.** Each player chooses a tier of 1, 10, 20 or 50 test USDC. The room collects approved entries when it locks. One to seven winners share 90% of each settled pot. RatPool keeps 10%. Two or three players compete for one prize. Another place opens at 4, 7, 10, 14, 19 and 25 players. There is no RatPool token.
 
 **2. Getting in is cheap or free.** You don't need to buy an NFT to start. The [RatPool site](https://www.ratpool.example/) says the pistol is free forever, and Free Play against bots is open at any time with no stake. The 1 test USDC pool is open from the start. Complete two matches in each pool to unlock the 10, 20 and 50 test USDC tiers in order. Devnet prices may change on mainnet.
 
@@ -179,7 +179,7 @@ Going through the checklist one point at a time:
 
 ![RatPool's main menu: Start Game for the staked pools, and Free Play, The Yards, with no stake](images/what-axie-and-stepn-taught-us-free-play.jpg "Free Play sits right under the staked pools on the main menu, with no stake.")
 
-**6. Player money sits somewhere with clear rules.** Stakes go into an on-chain escrow program on Solana. When a match ends, the escrow pays the top seven, and if a match isn't settled within 30 minutes of the stakes being collected, every stake goes back in full with no fee taken, per the [whitepaper](https://www.ratpool.example/whitepaper/). Players sign in with Google, get an embedded Solana wallet with no seed phrase, and never pay network fees, because the platform sponsors every transaction.
+**6. Every stake has a defined refund path.** If everyone finishes with zero points and zero kills, refund processing begins automatically. Cancellation or failure to settle within 30 minutes of the first collection also makes collected entries refundable in full. No platform fee is taken. Refunds can take time to confirm. The [whitepaper](/whitepaper/#escrow) explains how this works.
 
 ## What the lessons still demand of skill-to-earn
 
@@ -215,5 +215,5 @@ For the full head-to-head comparison of the two models, read [Play-to-Earn vs Sk
 - **STEPN:** GST peaked at $9.36 in April 2022 and fell about 98% in roughly two months; basic sneaker earnings fell from up to $37 a day to about $0.72.
 - **Thetan Arena:** 10M downloads in its first two months; an early-2022 simulation found earners losing about $0.61 per match on average.
 - **The six lessons:** rewards need a real source of money, high entry costs turn players into investors, leaking economies force reward cuts, timing shouldn't beat skill, games must be fun without money, and player funds need clear rules.
-- **RatPool:** a skill-to-earn 2D arena shooter on Solana. No token, Free Play, Google sign-in, sponsored fees, top seven split 90% of the pot, 10% platform fee, 25–40 players, and current devnet entries of 1, 10, 20 and 50 test USDC.
+- **RatPool** supports 2–40 players, with 1, 10, 20 or 50 test USDC per entry. One to seven places share 90% of a settled pot. The platform fee is 10%. [Explore the different room sizes](/#calc).
 - **Status (November 2026):** RatPool is live on Solana devnet with test USDC; mainnet follows an independent audit.
