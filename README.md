@@ -138,6 +138,14 @@ Match score decides finishing order. **Skulls** track progression across matches
 - [Free Play](src/state/freePlay.ts) has a separate leaderboard. Its top seven base awards are 50, 45, 40, 30, 25, 20 and 15 Skulls.
 - For qualifying direct referrals, a paid top-seven finish in a version 7 room of 25 or more earns the inviter 20 points. An eligible Free Play top-seven finish earns 5. [Settlement](api/match/settle.ts) and the [database credit function](supabase/migrations/20261130182044_referral_credit_requires_profiles.sql) record these awards.
 
+## Where RatPool uses MagicBlock
+
+In a separate Solana Devnet duel, two scripted clients sent actions to a test room. A RatPool program on a MagicBlock Ephemeral Rollup tracked seven accepted health changes, including one after a reconnect. All seven matched. The account returned to Solana. One confirmation took 13.8 seconds, so the next step is testing delivery under load.
+
+In live pools the Cloudflare room server scores matches and signs results. Solana escrow handles test USDC. The rollup has no authority over standings, deposits, payouts, refunds or Skulls. Free Play and the public demo do not use it.
+
+[Read the test report and inspect the two transactions](site/blog/2026-12-15-magicblock-duel.md). This public checkout documents the test and contains the live room and escrow logic. The separate rollup test harness is outside this distribution.
+
 ## Architecture
 
 The client renders the action. The room server decides the standings. The escrow program checks the signed result and enforces the payment rules. This separation matters when reviewing a disputed match.

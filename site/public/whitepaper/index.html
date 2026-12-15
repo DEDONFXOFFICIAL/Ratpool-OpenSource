@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b0a09" />
-    <meta name="description" content="RatPool White Paper v0.6. Rules for 2–40 players, prize brackets, Skulls, referrals and refunds on Solana devnet." />
+    <meta name="description" content="RatPool White Paper v0.7. Rules for 2–40 players, prize brackets, Skulls, referrals and refunds on Solana devnet." />
     <title>RatPool White Paper</title>
     <link rel="canonical" href="https://www.ratpool.example/whitepaper/" />
     <meta property="og:type" content="article" />
@@ -99,7 +99,7 @@
       <article aria-labelledby="paper-title">
         <header class="document-head">
           <h1 id="paper-title">RatPool White Paper</h1>
-          <p class="version">v0.6 · Updated 14 December 2026</p>
+          <p class="version">v0.7 · Updated 15 December 2026</p>
         </header>
         <div class="opening">
           <p>RatPool is a real-time multiplayer arena game on Solana. A pool can start with two players and holds up to forty. As the field grows, more places earn prizes. The winners share 90% of collected entries in a settled match and RatPool receives 10%. Players can also practise against bots in Free Play.</p>
@@ -205,7 +205,11 @@
           <h3 id="access">Clients and accounts</h3>
           <p>RatPool runs in the browser at <a href="/play">ratpool.example/play</a> and as an Android app downloaded from <a href="/">ratpool.example</a>. Sign-in is Google only. An embedded Solana wallet is created for the player, with no seed phrase to manage and no SOL required.</p>
           <h3>The room server</h3>
-          <p>The room server owns health, scores, the clock and the zone. It checks every hit against the shot that caused it and reports the finishing order for settlement. The platform admits on-chain seats only for players actually seated in the room.</p>
+          <p>The Cloudflare room server tracks health, scores, the clock and zone control. It checks every hit against the shot that caused it and reports the finishing order for settlement. The platform admits on-chain seats only for players actually seated in the room.</p>
+          <h3 id="magicblock">MagicBlock health test on Devnet</h3>
+          <p>Two scripted browser sessions played a three-minute duel in an isolated room. A RatPool program on a MagicBlock Ephemeral Rollup applied the room’s accepted health changes to a test account. All seven changes matched the room record, including damage after a reconnect. The program returned the account to Solana Devnet with 100 and 85 health remaining.</p>
+          <p>Reading back the last confirmed change took 13.8 seconds in that run. A follow-up test using account updates still had two confirmations over four seconds. These measurements cover the full test path. We need to verify delivery under load and recovery after interruptions before relying on it during play.</p>
+          <p>The <a href="/blog/magicblock-duel/">duel report and transaction records</a> cover health only. Current matches use the signed room result. The test rollup cannot rank players, hold entries, send payouts or issue refunds.</p>
           <h3 id="escrow">The escrow lifecycle</h3>
           <p>Each match has its own vault. The fee and refund delay are set when the match opens. At the start, the program fixes the prize split from the number of collected entries. Disconnecting later cannot change those shares.</p>
           <ol>
@@ -229,6 +233,7 @@
           <h2 id="roadmap">8. Roadmap</h2>
           <ol>
             <li><strong>Current deployment:</strong> live multiplayer pools on Solana devnet with test USDC, browser access and the Android app.</li>
+            <li><strong>MagicBlock research.</strong> Test event delivery during busy matches and verify reconnects before considering a change to live scoring.</li>
             <li><strong>Independent audit:</strong> complete the audit and address its findings before mainnet.</li>
             <li><strong>Upgrade governance:</strong> replace the single offline upgrade key with a multisig before or at mainnet.</li>
             <li><strong>Mainnet:</strong> move to mainnet after the independent audit.</li>
