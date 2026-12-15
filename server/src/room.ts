@@ -10,6 +10,7 @@ import type {
   ServerMessage,
 } from "../../src/net/protocol";
 import { PROTOCOL_VERSION, SIM_VERSION } from "../../src/net/protocol";
+import { legacyMatchSecondsFor } from "../../src/state/poolClock";
 import { aimedAtDecoy, FIELD_MS, placeDecoys, recordAim, REVIEW_AT, type AimReview, type DecoyField } from "../../src/arena/aimReview";
 import { ARENA_SEWER, ARENA_YARDS } from "../../src/arena/arenas";
 import {
@@ -828,9 +829,11 @@ export class Room implements DurableObject {
     }
   }
 
-  /** A pool's length follows its stake; free play keeps the full length. */
+  /** Confirmed v7 seats set the duration at countdown. Preserve pre-v7 clocks. */
   private lengthForTier() {
-    if (!this.matchMsFixed && this.mode === "pool") this.matchMs = matchSecondsFor(this.tier) * 1000;
+    if (!this.matchMsFixed && this.mode === "pool") {
+      this.matchMs = (this.dynamic ? MATCH_SECONDS : legacyMatchSecondsFor(this.tier)) * 1000;
+    }
   }
 
   // ---------------------------------------------------------------- setup

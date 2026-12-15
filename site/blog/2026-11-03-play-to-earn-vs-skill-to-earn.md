@@ -123,7 +123,7 @@ The [RatPool whitepaper](/whitepaper/#economics) explains how each match pays ou
 - The Furnace costs 20 test USDC.
 - The Vault costs 50 test USDC.
 
-Rounds last 3 minutes for 2–3 players, 4 for 4–6, 5 for 7–9, 6 for 10–14, 7 for 15–19 and 8 for 20–24. With 25–40 players, the 1 and 10 tiers run for 5 minutes and the 20 and 50 tiers for 10.
+Rounds last 3 minutes for 2–3 players, 4 for 4–6, 5 for 7–9, 6 for 10–14, 7 for 15–19 and 8 for 20–24. With 25–40 players, every tier runs for 10 minutes.
 
 These are the devnet entry prices. Test USDC has no cash value, and entry prices could change on mainnet.
 

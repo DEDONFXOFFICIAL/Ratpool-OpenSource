@@ -70,7 +70,7 @@ for (const [name, width, height, motion] of [
           n < 14 ? [32,24,19,15] : n < 19 ? [27,21,17,14,11] :
           n < 25 ? [23,19,16,13,11,8] : [20,18,16,12,10,8,6];
         const minutes = n < 4 ? 3 : n < 7 ? 4 : n < 10 ? 5 : n < 15 ? 6 :
-          n < 20 ? 7 : n < 25 ? 8 : entry <= 10 ? 5 : 10;
+          n < 20 ? 7 : n < 25 ? 8 : 10;
         const pot = entry * n;
         const expected = {
           n, pot, time: minutes, places: shares.length, fee: pot / 10, prizes: pot * 0.9,

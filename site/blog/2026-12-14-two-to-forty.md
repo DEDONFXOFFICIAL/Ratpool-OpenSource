@@ -19,9 +19,9 @@ When the room locks, the entries that actually go through set the clock, pot and
 
 - **Two players, three minutes.** The winner receives 1.80. That includes the entry, so the gain is 0.80. The other player loses 1. The fee is 0.20.
 - **Five players, four minutes.** First place receives 2.60 and second receives 1.90. The fee is 0.50. Three players finish outside the prizes.
-- **Forty players, five minutes.** Seven places pay out. First receives 8 and seventh receives 2.40. Together the winners receive 36. The fee is 4.
+- **Forty players, ten minutes.** Seven places pay out. First receives 8 and seventh receives 2.40. Together the winners receive 36. The fee is 4.
 
-A new prize opens at 4, 7, 10, 14, 19 and 25 players. The clock follows a different schedule. For example, at 24 players every pool runs for eight minutes. At 25, the two lower tiers run for five minutes and the two higher tiers run for ten. [Move the slider](/#calc) to compare any two rooms.
+A new prize opens at 4, 7, 10, 14, 19 and 25 players. The clock follows a different schedule. For example, at 24 players every pool runs for eight minutes. At 25 players, every tier moves to ten minutes and stays there through 40. [Move the slider](/#calc) to compare any two rooms.
 
 ## What decides a close game?
 

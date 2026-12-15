@@ -87,17 +87,17 @@ See [tier definitions](src/state/types.ts) and [progression](src/state/progressi
 
 The confirmed roster sets the combat clock. The lobby wait and five-second countdown are separate.
 
-| Players | The Drain and Sewer Works | The Furnace and The Vault |
-| ---: | ---: | ---: |
-| 2–3 | 3 min | 3 min |
-| 4–6 | 4 min | 4 min |
-| 7–9 | 5 min | 5 min |
-| 10–14 | 6 min | 6 min |
-| 15–19 | 7 min | 7 min |
-| 20–24 | 8 min | 8 min |
-| 25–40 | 5 min | 10 min |
+| Confirmed players | Match length in all four pools |
+| ---: | ---: |
+| 2–3 | 3 min |
+| 4–6 | 4 min |
+| 7–9 | 5 min |
+| 10–14 | 6 min |
+| 15–19 | 7 min |
+| 20–24 | 8 min |
+| 25–40 | 10 min |
 
-At 25 players the [clock](src/state/poolClock.ts) switches to the tier's large-room duration. For example, a 24-player Drain match lasts eight minutes and a 25-player Drain match lasts five.
+The Drain, Sewer Works, The Furnace and The Vault share the same [match clock](src/state/poolClock.ts). A 24-player round lasts eight minutes. The 25th player takes it to ten minutes.
 
 ### Prize distribution
 

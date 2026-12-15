@@ -9,7 +9,7 @@ import { DB_ENABLED, dbUpdate, dbUpsert, dbSelect, dbInsertMissing, dbRpc, dbPat
 import { closeFinished, recordRefund, refundAll } from "../_refund.js";
 import { cancelDraw, paySigned, type Payout } from "../_settle.js";
 import { poolSkulls, skullsForRank } from "../../src/state/skulls.js";
-import { COUNTDOWN_SECONDS, matchSecondsFor } from "../../src/state/poolClock.js";
+import { COUNTDOWN_SECONDS, legacyMatchSecondsFor, matchSecondsFor } from "../../src/state/poolClock.js";
 import { signSponsoredTransaction } from "../_sponsorBudget.js";
 
 /**
@@ -111,7 +111,9 @@ export const POST = endpoint(async (body) => {
   // asks again later (a 409 is retried), so a slow clock costs nothing.
   const tier = PRICE_TIERS.find((t) => entryUnits(t) === BigInt(m!.entry.toString()));
   const override = Number(process.env.MATCH_SECONDS_OVERRIDE);
-  const playSeconds = Number.isFinite(override) && override > 0 ? override : matchSecondsFor(tier?.id, m!.economyVersion === 7 ? collectedPlayers(m!).length : undefined);
+  const playSeconds = Number.isFinite(override) && override > 0 ? override
+    : m!.economyVersion === 7 ? matchSecondsFor(tier?.id, collectedPlayers(m!).length)
+    : legacyMatchSecondsFor(tier?.id);
   const playedFrom = Number(m!.collectedAt);
   const earliest = playedFrom + COUNTDOWN_SECONDS + playSeconds - CLOCK_SLACK_S;
   if (playedFrom > 0 && Date.now() / 1000 < earliest) {

@@ -87,7 +87,7 @@ try {
     const {getLobbies}=await import('/src/state/matchmaker.ts');
     getLobbies().find(r=>r.tierId==='t1'&&r.state==='filling').players=39;
   });
-  await page.getByText('Estimated · 39 USDC · 5 min · 7 prizes',{exact:true}).waitFor();
+  await page.getByText('Estimated · 39 USDC · 10 min · 7 prizes',{exact:true}).waitFor();
   const leave=page.getByRole('button',{name:'Leave Lobby'}).first();
   const rect=await leave.boundingBox();
   assert.ok(rect && rect.y>=0 && rect.y+rect.height<=391);
