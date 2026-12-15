@@ -96,7 +96,7 @@ try {
   await page.goto(`${url}/?screen=terms`, { waitUntil: 'domcontentloaded' });
   const accept = page.getByRole('button', { name: 'Agree & Enter RatPool' });
   const checks = page.getByRole('checkbox');
-  await page.getByText('Test USDC stakes. Paid rooms hold 2–40 players. Up to 7 win prizes.', { exact: true }).waitFor();
+  await page.getByText('Test USDC stakes. 2–40 players. Up to 7 share 90% of the pot. If everyone ends with zero points and zero kills, all entries are refunded.', { exact: true }).waitFor();
   assert.equal(await checks.count(), 3);
   assert.equal(await accept.isEnabled(), false);
   await checks.nth(0).click();

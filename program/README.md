@@ -4,14 +4,14 @@ The [Anchor program](programs/ratpool-escrow/src) handles pool deposits, payouts
 
 ## Local build and tests
 
-Use Linux or WSL with the pinned Rust toolchain, Solana SBF tools and Anchor 1.2.0. From the repository root run
+Use Linux or WSL with Rust 1.98.1 for the host tests, Solana platform tools v1.57 for the program and Anchor 1.2.0. From the repository root run
 
 ```sh
 bash program/build.sh
 bash program/test.sh
 ```
 
-Both scripts use the same Cargo target directory. The tests load the built program from its deploy subdirectory. The build targets SBPF v0. Do not commit generated keypairs or build output.
+Both scripts use the same Cargo target directory. The tests load the built program from its deploy subdirectory. The build targets SBPF v3. Run the build again after editing the program so the simulator loads the updated binary. Do not commit generated keypairs or build output.
 
 The example program address has no associated deployment in this project. For your own test deployment use your own program ID in the Rust declaration and Anchor configuration, regenerate the IDL and bindings, and align the client, server and local test fixtures. Review the exact build before setting the API's byte length and SHA-256 pin. Replacing a program ID changes the binary.
 
