@@ -218,7 +218,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('.demo-play'))
       if (!id || !/^[\w-]{11}$/.test(id)) return;
       const player = document.createElement('iframe');
       player.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
-      player.title = 'RatPool demo';
+      player.title = 'RatPool gameplay';
       player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       player.allowFullscreen = true;
       // YouTube refuses to play an embed that does not say which site it is on.

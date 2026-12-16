@@ -1,0 +1,10 @@
+[toolchain]
+anchor_version = "1.2.0"
+
+[programs.localnet]
+ratpool_combat = "HgtZ49XKrTPRXPoYEbT7RNUSJ7JuuiddTUUD9XPSgG6W"
+ratpool_contest = "8SbhbCEviiR2BSTVP8fPKxLmtb93gVKapTRYPWTR2zqB"
+
+[provider]
+cluster = "Localnet"
+wallet = "~/.config/solana/id.json"

@@ -1,0 +1,20 @@
+[
+  {
+    "scenario": "zone",
+    "address": "GD3p8bbUnkdNDXFiWMrwgU7czm3wnxDibS83qfVLoqiM",
+    "delegate": "X6bL9wL4zht7oPtQ8fJKLLCHwHWQNgmqcpS8gaKi8oFUd3oEiqoa3t7ta2EAb2Nwpyk2jHHsXpoHGoC7sZXuXi6",
+    "returned": "2kmVWvNp6mggCFVZzgfb7yLdd2H51MfAR4fbSBWqEwnL6fytw1P33G3jMtG1SjN9KTzgC9qaH8V1yuTNyParHVFy"
+  },
+  {
+    "scenario": "tie",
+    "address": "B4bqHgbvs3edh9ghAXuTsw4iRoD5Tu8eqxmqyJv7ybRa",
+    "delegate": "5jAVvFdrpqM1EWx764S1kkzgrSSennvbix6LZCC7wkcgAHwHM8c9kJTjQHGZDDJAnutCu5LpK7WjeLjXeNmivMK8",
+    "returned": "27wkd92czX3NB9aPbXKfVtKwNCiuPK4RTQPeG1EFUo5sGMfkpj2Ed3CXuMhFPLY4nrKpZXHprh6KKG5x8vsnTnSn"
+  },
+  {
+    "scenario": "refund",
+    "address": "9Rt5YDv6bHH7YxBbdZau2A7RKrdR9m1MVPCFVDeMC1rA",
+    "delegate": "5icmXappeimdpCP2WftPk19U5jMU4ibvPcMLwo9jjwPYyGhZzXvvk4Gto18emDv1a7VimFnLyeqngszNxaGCAcNe",
+    "returned": "27E5MqbSfh8qWgoCvBU7zEijJvv9yt18AhudD8tdU9eK4ARAxHFXxxmP6UosSffpiLqCkmokuUdpcKTaFfd6gcy9"
+  }
+]

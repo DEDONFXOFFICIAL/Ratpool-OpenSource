@@ -1,0 +1,374 @@
+//! Blitz demonstration only. Synthetic seats, no escrow inputs, no token CPI.
+//! The initiating signer is the source of accepted facts. Never pay this result.
+use anchor_lang::prelude::*;
+use ephemeral_rollups_sdk::ephem::FoldableIntentBuilder;
+#[cfg(test)]
+mod tests;
+use ephemeral_rollups_sdk::{
+    anchor::{commit, delegate, ephemeral},
+    cpi::DelegateConfig,
+    ephem::MagicIntentBundleBuilder,
+};
+use ratpool_combat::{
+    competition::{Competition, Event, Fact, Identity, VERSION},
+    HealthEvent,
+};
+use ratpool_rules::{Outcome, Terms};
+
+declare_id!("8SbhbCEviiR2BSTVP8fPKxLmtb93gVKapTRYPWTR2zqB");
+const SEED: &[u8] = b"ratpool-blitz-contest-v1";
+const OPEN: u8 = 0;
+const SEALED: u8 = 1;
+const RUNNING: u8 = 2;
+const RANKED: u8 = 3;
+const REFUND: u8 = 4;
+const ABORTED: u8 = 5;
+const BATCH: usize = 20;
+
+fn now() -> Result<i64> {
+    Clock::get()?
+        .unix_timestamp
+        .checked_mul(1000)
+        .ok_or_else(|| error!(Fault::Time))
+}
+
+#[ephemeral]
+#[program]
+pub mod ratpool_contest {
+    use super::*;
+
+    pub fn create(
+        ctx: Context<Create>,
+        nonce: Pubkey,
+        count: u8,
+        entry: u64,
+        validator: Pubkey,
+    ) -> Result<()> {
+        require!(
+            nonce != Pubkey::default() && validator != Pubkey::default(),
+            Fault::Config
+        );
+        Terms::new(count, entry).map_err(|_| error!(Fault::Config))?;
+        let c = &mut ctx.accounts.contest;
+        c.authority = ctx.accounts.authority.key();
+        c.nonce = nonce;
+        c.validator = validator;
+        c.count = count;
+        c.entry = entry;
+        c.version = VERSION;
+        Ok(())
+    }
+
+    pub fn register(ctx: Context<Manage>, seats: Vec<Pubkey>) -> Result<()> {
+        let c = &mut ctx.accounts.contest;
+        require!(
+            c.phase == OPEN
+                && !seats.is_empty()
+                && seats.len() <= 16
+                && c.roster.len() + seats.len() <= c.count as usize,
+            Fault::Roster
+        );
+        for seat in seats {
+            require!(
+                seat != Pubkey::default() && !c.roster.contains(&seat),
+                Fault::Roster
+            );
+            c.roster.push(seat);
+        }
+        if c.roster.len() == c.count as usize {
+            c.phase = SEALED;
+        }
+        Ok(())
+    }
+
+    pub fn delegate_contest(ctx: Context<DelegateContest>, nonce: Pubkey) -> Result<()> {
+        let authority = ctx.accounts.authority.key();
+        let validator = {
+            let data = ctx.accounts.contest.try_borrow_data()?;
+            let c = Contest::try_deserialize(&mut data.as_ref())?;
+            require!(
+                c.phase == SEALED && c.authority == authority && c.nonce == nonce,
+                Fault::Phase
+            );
+            c.validator
+        };
+        ctx.accounts.delegate_contest(
+            &ctx.accounts.authority,
+            &[SEED, authority.as_ref(), nonce.as_ref()],
+            DelegateConfig {
+                validator: Some(validator),
+                ..Default::default()
+            },
+        )?;
+        Ok(())
+    }
+
+    pub fn begin(ctx: Context<Manage>) -> Result<()> {
+        let key = ctx.accounts.contest.key();
+        ctx.accounts.contest.begin(key, now()?)
+    }
+
+    pub fn record(ctx: Context<Manage>, first: u64, inputs: Vec<Input>) -> Result<()> {
+        let key = ctx.accounts.contest.key();
+        ctx.accounts.contest.record(key, first, inputs, now()?)
+    }
+
+    pub fn finish(ctx: Context<ReturnContest>, last: u64) -> Result<()> {
+        let key = ctx.accounts.contest.key();
+        ctx.accounts.contest.finish(key, last, now()?)?;
+        return_to_base(ctx.accounts)
+    }
+
+    // Explicit recovery for an interrupted synthetic test. Never a draw.
+    pub fn abort(ctx: Context<ReturnContest>) -> Result<()> {
+        let c = &mut ctx.accounts.contest;
+        require!(c.phase == SEALED || c.phase == RUNNING, Fault::Phase);
+        c.phase = ABORTED;
+        return_to_base(ctx.accounts)
+    }
+}
+
+fn return_to_base(a: &ReturnContest) -> Result<()> {
+    // Anchor rewrites the live prefix only. Do not commit an old, variable-
+    // length checkpoint in the padding after the compact final record.
+    a.contest.to_account_info().try_borrow_mut_data()?.fill(0);
+    a.contest.exit(&crate::ID)?;
+    MagicIntentBundleBuilder::new(
+        a.authority.to_account_info(),
+        a.magic_context.to_account_info(),
+        a.magic_program.to_account_info(),
+    )
+    .commit_and_undelegate(&[a.contest.to_account_info()])
+    .build_and_invoke()?;
+    Ok(())
+}
+
+#[derive(Accounts)]
+#[instruction(nonce: Pubkey, count: u8)]
+pub struct Create<'info> {
+    #[account(mut)]
+    authority: Signer<'info>,
+    #[account(init, payer=authority, space=Contest::space(count), seeds=[SEED,authority.key().as_ref(),nonce.as_ref()], bump)]
+    contest: Account<'info, Contest>,
+    system_program: Program<'info, System>,
+}
+#[derive(Accounts)]
+pub struct Manage<'info> {
+    authority: Signer<'info>,
+    #[account(mut,has_one=authority,seeds=[SEED,authority.key().as_ref(),contest.nonce.as_ref()],bump)]
+    contest: Account<'info, Contest>,
+}
+#[delegate]
+#[derive(Accounts)]
+#[instruction(nonce: Pubkey)]
+pub struct DelegateContest<'info> {
+    #[account(mut)]
+    authority: Signer<'info>,
+    /// CHECK: PDA, owner, signer, nonce, phase and discriminator checked before delegation.
+    #[account(mut,del,owner=crate::ID,seeds=[SEED,authority.key().as_ref(),nonce.as_ref()],bump)]
+    contest: UncheckedAccount<'info>,
+}
+#[commit]
+#[derive(Accounts)]
+pub struct ReturnContest<'info> {
+    #[account(mut)]
+    authority: Signer<'info>,
+    #[account(mut,has_one=authority,seeds=[SEED,authority.key().as_ref(),contest.nonce.as_ref()],bump)]
+    contest: Account<'info, Contest>,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone)]
+pub struct Input {
+    pub ms: u32,
+    pub action: Action,
+}
+#[derive(AnchorSerialize, AnchorDeserialize, Clone)]
+pub enum Action {
+    Damage {
+        attacker: u8,
+        victim: u8,
+        life: u32,
+        amount: u32,
+        gas: bool,
+    },
+    Heal {
+        slot: u8,
+        life: u32,
+    },
+    Respawn {
+        slot: u8,
+        life: u32,
+    },
+    Connection {
+        slot: u8,
+        online: bool,
+    },
+    Position {
+        slot: u8,
+        life: u32,
+        x: i32,
+        y: i32,
+    },
+    Tick,
+}
+
+#[account]
+#[derive(Default)]
+pub struct Contest {
+    pub authority: Pubkey,
+    pub nonce: Pubkey,
+    pub validator: Pubkey,
+    pub version: u16,
+    pub count: u8,
+    pub phase: u8,
+    pub entry: u64,
+    pub start_ms: i64,
+    pub deadline_ms: i64,
+    pub sequence: u64,
+    pub roster: Vec<Pubkey>,
+    pub scores: Vec<u32>,
+    pub health: Vec<u32>,
+    pub order: Vec<u8>,
+    pub skulls: Vec<u16>,
+    pub proposals: [u64; 7],
+    pub fee: u64,
+    pub snapshot: Vec<u8>,
+}
+
+impl Contest {
+    // Includes discriminator, identity, fixed map, vectors, health, repeat pairs,
+    // standings and final results. At most 8,384 bytes for 40 synthetic seats.
+    fn space(count: u8) -> usize {
+        1024 + 184 * usize::from(count.min(40))
+    }
+    fn identity(&self, key: Pubkey) -> Identity {
+        Identity {
+            authority: self.authority,
+            match_key: key,
+            context: self.nonce.to_bytes(),
+            version: self.version,
+        }
+    }
+    fn save(&mut self, game: &Competition) -> Result<()> {
+        self.sequence = game.sequence();
+        self.scores.clear();
+        self.scores.extend(game.standings().iter().map(|s| s.score));
+        self.health.clear();
+        self.health.extend(game.health().seats.iter().map(|s| s.hp));
+        self.snapshot.clear();
+        game.serialize(&mut self.snapshot)?;
+        Ok(())
+    }
+    fn begin(&mut self, key: Pubkey, t: i64) -> Result<()> {
+        require!(
+            self.phase == SEALED && self.roster.len() == self.count as usize,
+            Fault::Phase
+        );
+        let game = Competition::synthetic(self.identity(key), &self.roster, self.entry, t)
+            .map_err(|_| error!(Fault::Config))?;
+        self.start_ms = t;
+        self.deadline_ms = game.deadline();
+        self.phase = RUNNING;
+        self.save(&game)
+    }
+    fn load(&self) -> Result<Competition> {
+        require!(
+            self.phase == RUNNING && self.version == VERSION,
+            Fault::Phase
+        );
+        let game = Competition::try_from_slice(&self.snapshot)?;
+        require!(
+            game.sequence() == self.sequence && game.deadline() == self.deadline_ms,
+            Fault::Sequence
+        );
+        Ok(game)
+    }
+    fn record(&mut self, key: Pubkey, first: u64, inputs: Vec<Input>, observed: i64) -> Result<()> {
+        require!(
+            !inputs.is_empty()
+                && inputs.len() <= BATCH
+                && self.sequence.checked_add(1) == Some(first),
+            Fault::Sequence
+        );
+        let mut game = self.load()?;
+        for (i, input) in inputs.into_iter().enumerate() {
+            let fact = match input.action {
+                Action::Damage {
+                    attacker,
+                    victim,
+                    life,
+                    amount,
+                    gas,
+                } => Fact::Health(HealthEvent::Damage {
+                    attacker,
+                    victim,
+                    life,
+                    amount,
+                    gas,
+                }),
+                Action::Heal { slot, life } => Fact::Health(HealthEvent::Heal { slot, life }),
+                Action::Respawn { slot, life } => Fact::Health(HealthEvent::Respawn { slot, life }),
+                Action::Position { slot, life, x, y } => Fact::Position { slot, life, x, y },
+                Action::Connection { slot, online } => Fact::Connection { slot, online },
+                Action::Tick => {
+                    let (current, due) = game.zone();
+                    Fact::Tick {
+                        rotate_to: (input.ms >= due).then_some(1 - current),
+                    }
+                }
+            };
+            let event = Event {
+                id: self.identity(key),
+                sequence: first.checked_add(i as u64).ok_or(Fault::Sequence)?,
+                at_ms: self
+                    .start_ms
+                    .checked_add(input.ms.into())
+                    .ok_or(Fault::Time)?,
+                fact,
+            };
+            game.accept(event, observed)
+                .map_err(|_| error!(Fault::Event))?;
+        }
+        self.save(&game)
+    }
+    fn finish(&mut self, key: Pubkey, last: u64, observed: i64) -> Result<()> {
+        let mut game = self.load()?;
+        let outcome = game
+            .finish(self.identity(key), last, observed)
+            .map_err(|_| error!(Fault::Incomplete))?;
+        match outcome {
+            Outcome::RefundAll => self.phase = REFUND,
+            Outcome::Ranked {
+                order,
+                skulls_by_rank,
+                prizes,
+            } => {
+                self.order = order;
+                self.skulls = skulls_by_rank;
+                self.proposals = prizes.amounts;
+                self.fee = prizes.fee;
+                self.phase = RANKED;
+            }
+        }
+        self.snapshot.clear();
+        Ok(())
+    }
+}
+
+#[error_code]
+pub enum Fault {
+    #[msg("Invalid synthetic fixture or tier.")]
+    Config,
+    #[msg("Invalid roster.")]
+    Roster,
+    #[msg("Invalid contest phase.")]
+    Phase,
+    #[msg("Batch size or sequence rejected.")]
+    Sequence,
+    #[msg("Invalid clock.")]
+    Time,
+    #[msg("Invalid match event.")]
+    Event,
+    #[msg("Clock, final sequence or ticks incomplete.")]
+    Incomplete,
+}

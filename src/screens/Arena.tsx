@@ -39,7 +39,7 @@ import { saveProfile } from "@/chain/db";
 import { Backdrop } from "@/ui/Backdrop";
 import { Panel, ScreenHeader, StoneButton, UIState } from "@/ui/widgets";
 
-function resetHud(weaponIndex: number) {
+function resetHud(weaponIndex: number, timeLeft: number) {
   const weapon = WEAPONS[weaponIndex];
   Object.assign(hudStore, {
     hp: PLAYER_HP,
@@ -52,7 +52,8 @@ function resetHud(weaponIndex: number) {
     mag: weapon.kind === "MELEE" ? -1 : weapon.magazine,
     reserve: weapon.kind === "MELEE" ? -1 : weapon.reserve,
     reloading: false,
-    timeLeft: MATCH_SECONDS,
+    timeLeft,
+    tip: undefined,
     score: 0,
     kills: 0,
     streak: undefined,
@@ -252,6 +253,15 @@ function MatchArena({ freeSession }: { freeSession?: FreeSession }) {
   const mode = game.matchMode;
   const training = mode === "tutorial";
   const unpaid = mode !== "pool";
+  const [openingSeconds] = useState(() => {
+    if (unpaid) return MATCH_SECONDS;
+    if (room?.startsAt && room.endsAt && room.endsAt > room.startsAt) {
+      const now = Math.max(room.toLocal(room.startsAt), Date.now());
+      return Math.max(0, Math.ceil((room.toLocal(room.endsAt) - now) / 1000));
+    }
+    const count = room?.seats.size || game.receipt?.roster || game.activeMatch?.receipt?.roster;
+    return count && count >= 2 ? matchSecondsFor(game.selectedTier?.id, count) : -1;
+  });
   const [{ startingWeapon, arsenal }] = useState(() => {
     const selected = figureLoadout(game.loadout).weapon;
     const seat = room?.seats.get(room.you);
@@ -427,7 +437,7 @@ function MatchArena({ freeSession }: { freeSession?: FreeSession }) {
       return;
     }
     resetInput();
-    resetHud(startingWeapon);
+    resetHud(startingWeapon, openingSeconds);
     arenaInput.zoom = getSettings().defaultZoom; // start at the player's preferred zoom
     endedRef.current = false;
     sfx.unlock();
@@ -735,7 +745,7 @@ function MatchArena({ freeSession }: { freeSession?: FreeSession }) {
   return (
     <div data-arena-game className="field-surface" style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#0b0a09" }}>
       <div ref={hostRef} data-arena-world style={{ position: "absolute", inset: 0 }} />
-      <HUD onLeave={leave} startingWeapon={startingWeapon} staked={!unpaid} practice={game.matchMode === "tutorial"} />
+      <HUD onLeave={leave} startingWeapon={startingWeapon} openingSeconds={openingSeconds} staked={!unpaid} practice={game.matchMode === "tutorial"} />
       {game.matchMode === "tutorial" && <Coach onDone={intoTheYards} onFinish={game.markGuideSeen} />}
     </div>
   );

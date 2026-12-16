@@ -164,6 +164,46 @@ try {
       if (pixels(fuel) !== pixels(icon)) throw Error("Fuel pickup must use the same jerry can");
       const [p, bot, ...others] = scene.fighters;
       if (p.dead || p.kills || bot.kills) throw Error("Arena fixture started late");
+      const { hudStore: hud, WEAPONS: guns } = await import("/src/arena/shared.ts");
+      const clock = [scene.matchSeconds, scene.startedAt];
+      scene.matchSeconds = 180;
+      scene.startedAt = scene.time.now + 5000;
+      scene.updateHud(scene.time.now);
+      if (hud.timeLeft !== 180) throw Error("Pregame clock must hold at three minutes");
+      scene.updateHud(scene.startedAt + 1000);
+      if (hud.timeLeft !== 179) throw Error("Match clock failed to start");
+      [scene.matchSeconds, scene.startedAt] = clock;
+      const old = p.weaponIndex;
+      for (const [i, def] of guns.entries()) {
+        if (def.kind === "MELEE" || !def.reserve) continue;
+        p.weaponIndex = i;
+        p.mags[i] = 0;
+        p.reserves[i] = 1;
+        scene.updateWeapon(p, 1000);
+        const end = p.reloadEndsAt;
+        if (!p.reloading || end <= 1000) throw Error("No automatic reload " + i);
+        scene.updateWeapon(p, end);
+        if (p.mags[i] !== 1 || p.reserves[i] || p.reloading) throw Error("Reserve accounting " + i);
+        p.mags[i] = 0;
+        scene.updateWeapon(p, end + 1);
+        if (p.reloading || p.mags[i] || p.reserves[i]) throw Error("Invented ammo " + i);
+        p.mags[i] = def.magazine;
+        p.reserves[i] = def.reserve;
+      }
+      p.weaponIndex = old;
+      const pickup = kind => scene.onPickup(p.sprite, {
+        visible: true, active: true, disableBody() {},
+        getData: name => name === "kind" ? kind : undefined,
+      });
+      p.fuel = 1;
+      pickup("fuel");
+      if (p.fuel !== p.fuelMax) throw Error("Partial fuel refill");
+      p.mags[old] = p.reserves[old] = 0;
+      pickup("weapon");
+      if (p.mags[old] !== guns[old].magazine || p.reserves[old] !== guns[old].reserve ||
+          hud.killFeed.length || p.kills || p.score || hud.tip?.text !== "Ammo replenished")
+        throw Error("Ammo pickup leaked into kill feed or failed to replenish");
+      hud.tip = undefined;
       // Keep this short-lived meter visible while slower machines capture a frame.
       // The scene is already frozen. Advance the same monotonic clock explicitly.
       const start = Math.floor(performance.now());
@@ -278,6 +318,14 @@ try {
       const [p] = scene.fighters;
       scene.net = { toLocal: t => t };
       scene.slotToIdx = new Map(scene.fighters.map((_, i) => [i, i]));
+      const { hudStore: hud } = await import("/src/arena/shared.ts");
+      const frame = document.querySelector(".hud-hit-frame");
+      const beforeHit = p.hp;
+      scene.onNet({ type: "hp", s: 0, hp: 25, a: 1, dot: false });
+      if (!frame || frame.hidden || frame.dataset.critical !== "true" || hud.hp !== 25)
+        throw Error("Damage must be visible in the same turn as the health event");
+      scene.onNet({ type: "hp", s: 0, hp: beforeHit, a: 0, dot: false });
+      scene.updateHud(scene.time.now);
       const event = { type: "kill", a: 1, v: 17, respawnAt: Date.now() + 2200,
         streak: { count: 2, expiresAt: Date.now() + 4000 } };
       scene.onNet(event);

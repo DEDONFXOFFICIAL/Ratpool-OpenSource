@@ -206,10 +206,10 @@
           <p>RatPool runs in the browser at <a href="/play">ratpool.example/play</a> and as an Android app downloaded from <a href="/">ratpool.example</a>. Sign-in is Google only. An embedded Solana wallet is created for the player, with no seed phrase to manage and no SOL required.</p>
           <h3>The room server</h3>
           <p>The Cloudflare room server tracks health, scores, the clock and zone control. It checks every hit against the shot that caused it and reports the finishing order for settlement. The platform admits on-chain seats only for players actually seated in the room.</p>
-          <h3 id="magicblock">MagicBlock health test on Devnet</h3>
+          <h3 id="magicblock">MagicBlock tests on Devnet</h3>
           <p>Two scripted browser sessions played a three-minute duel in an isolated room. A RatPool program on a MagicBlock Ephemeral Rollup applied the room’s accepted health changes to a test account. All seven changes matched the room record, including damage after a reconnect. The program returned the account to Solana Devnet with 100 and 85 health remaining.</p>
           <p>Reading back the last confirmed change took 13.8 seconds in that run. A follow-up test using account updates still had two confirmations over four seconds. These measurements cover the full test path. We need to verify delivery under load and recovery after interruptions before relying on it during play.</p>
-          <p>The <a href="/blog/magicblock-duel/">duel report and transaction records</a> cover health only. Current matches use the signed room result. The test rollup cannot rank players, hold entries, send payouts or issue refunds.</p>
+          <p>On December 16, a second program calculated scores, standings and reward proposals in three scripted duels. The <a href="/blog/magicblock-duel/">test results</a> cover a zone win, a tiebreak and a scoreless refund proposal. No tokens moved. Live matches continue to use the signed room result.</p>
           <h3 id="escrow">The escrow lifecycle</h3>
           <p>Each match has its own vault. The fee and refund delay are set when the match opens. At the start, the program fixes the prize split from the number of collected entries. Disconnecting later cannot change those shares.</p>
           <ol>

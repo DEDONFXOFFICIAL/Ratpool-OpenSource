@@ -942,6 +942,7 @@ body,
 .hud-ammo__numbers span { font-size:18px; color:var(--bone-dim); }
 .hud-ammo__state { font-size:var(--text-caption); color:var(--gold-bright); letter-spacing:1px; }
 .hud-ammo--empty .hud-ammo__state { color:var(--status-danger); }
+.hud-tip { position:absolute; left:50%; bottom:18%; transform:translateX(-50%); max-width:48%; padding:5px 12px; border-radius:6px; background:#151611e8; color:var(--bone); font-size:var(--text-caption); text-align:center; pointer-events:none; }
 .hud-ammo--low { border-color:var(--gold-bright) !important; }
 .hud-magazine { position:absolute; left:12px; right:12px; bottom:5px; height:4px; background:var(--stone-3); overflow:hidden; }
 .hud-magazine span { display:block; height:100%; background:var(--gold-bright); transition:width .08s linear; }
@@ -978,7 +979,12 @@ body,
   .hud-editor-stage [data-hud-control="reload"] { bottom:60px !important; width:var(--control-size) !important; height:var(--control-size) !important; }
   .hud-editor-stage [data-hud-control="grenade"] { bottom:150px !important; width:var(--control-size) !important; height:var(--control-size) !important; }
 }
-.hud-hit-frame { position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 35px 9px #a7353277; border:3px solid #c45b4966; animation:damage-edge .18s ease-out both; }
+.hud-hit-frame { position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 38px 10px #cf412f99; border:3px solid #f2684eaa; }
+.hud-hit-frame[hidden] { display:none; }
+.hud-hit-frame[data-critical="true"] { box-shadow:inset 0 0 54px 14px #c32a21bf; }
+.hud-hit-frame::after { content:""; position:absolute; top:39%; left:50%; width:56px; height:12px; transform:translateX(-50%); border-top:5px solid #ff684f; border-radius:50%; filter:drop-shadow(0 1px 3px #370603); }
+.hud-hit-frame[data-side="left"]::after { top:50%; transform:translate(-50%,-50%) translateX(-62px) rotate(-90deg); }
+.hud-hit-frame[data-side="right"]::after { top:50%; transform:translate(-50%,-50%) translateX(62px) rotate(90deg); }
 .hud-status-row {
   position: absolute;
   top: 12px;
@@ -1047,9 +1053,8 @@ body,
 .hud-streak__time { position: absolute; inset: auto 0 0; height: 4px; background: var(--streak-color); transform-origin: left; transition: transform .1s linear; }
 @media (prefers-reduced-motion: reduce) { .hud-streak { animation: none; } .hud-streak__time { transition: none; } }
 .hud-kill-notice { position:absolute; left:50%; top:196px; transform:translateX(-50%); padding:6px 16px; color:var(--gold-bright); background:#171711de; border-bottom:2px solid var(--gold); font-size:var(--text-label); pointer-events:none; animation:kill-arrive .16s ease-out both; }
-@keyframes damage-edge { from { opacity:1; } to { opacity:0; } }
 @keyframes kill-arrive { from { opacity:0; margin-top:6px; } to { opacity:1; margin-top:0; } }
-@media (prefers-reduced-motion:reduce) { .hud-hit-frame, .hud-kill-notice { animation:none; } .hud-hit-frame { box-shadow:none; border-color:#c45b4944; } }
+@media (prefers-reduced-motion:reduce) { .hud-kill-notice { animation:none; } .hud-hit-frame[data-side] { box-shadow:none; border-color:#e1644eaa; } }
 
 /* In a match the plates sit over a game drawing 60 frames a second, and the
    phone composites them onto every one. Measured on a budget Android

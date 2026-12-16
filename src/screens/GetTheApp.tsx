@@ -4,8 +4,7 @@ import { appleHandheld } from "@/native/device";
 
 /**
  * What a phone or tablet browser gets instead of the sign-in: the app.
- * Android chooses Google Play or the website APK; Apple devices are pointed at the
- * demo until there is an iPhone app. Desktop never sees this screen.
+ * Android devices choose the website APK or Google Play.
  */
 export function GetTheApp() {
   const apple = appleHandheld();
@@ -29,8 +28,8 @@ export function GetTheApp() {
                 Download for Android
               </StoneButton>
             )}
-            <StoneButton onClick={() => go("https://www.ratpool.example/demo/")} style={{ fontSize: "var(--text-label)", padding: "12px 20px" }}>
-              Try the demo
+            <StoneButton onClick={() => go("https://www.ratpool.example/")} style={{ fontSize: "var(--text-label)", padding: "12px 20px" }}>
+              Back to RatPool
             </StoneButton>
             <div style={{ fontSize: "var(--text-caption)", color: "var(--bone-dim)", textAlign: "center" }}>
               {apple ? "Play the full game on desktop for now." : "Test USDC on devnet."}

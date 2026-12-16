@@ -142,7 +142,9 @@ Match score decides finishing order. **Skulls** track progression across matches
 
 In a separate Solana Devnet duel, two scripted clients sent actions to a test room. A RatPool program on a MagicBlock Ephemeral Rollup tracked seven accepted health changes, including one after a reconnect. All seven matched. The account returned to Solana. One confirmation took 13.8 seconds, so the next step is testing delivery under load.
 
-In live pools the Cloudflare room server scores matches and signs results. Solana escrow handles test USDC. The rollup has no authority over standings, deposits, payouts, refunds or Skulls. Free Play and the public demo do not use it.
+Three further [scripted Devnet contests](docs/MAGICBLOCK-CONTEST.md) used a MagicBlock Ephemeral Rollup to compute scores, rankings and proposed payouts or refunds. All three accounts returned to Solana. Verify the results with `node magicblock/verify-contests.mjs`. No tokens moved in this experiment.
+
+In live pools the Cloudflare room server scores matches and signs results. Solana escrow handles test USDC. The rollup has no authority over standings, deposits, payouts, refunds or Skulls. Free Play runs locally.
 
 [Read the test report and inspect the two transactions](site/blog/2026-12-15-magicblock-duel.md). This public checkout documents the test and contains the live room and escrow logic. The separate rollup test harness is outside this distribution.
 
@@ -237,7 +239,7 @@ Report sensitive findings through [private vulnerability reporting](SECURITY.md)
 
 [`main.tsx`](src/main.tsx) mounts [`App.tsx`](src/App.tsx). The [game provider](src/state/store.tsx) owns navigation, the selected tier and match state. [`Arena.tsx`](src/screens/Arena.tsx) creates the Phaser scene. The [HUD](src/arena/HUD.tsx) displays the scene's state and accepts touch input. [Desktop and controller input](src/arena/desktopInput.ts) feeds the same controls.
 
-The demo, web game and Android app share this code. [Chain configuration](src/chain/config.ts) selects the economy, and [network configuration](src/net/config.ts) determines whether a room service is available. The [mock](src/economy/MockEconomy.ts) and [chain](src/economy/ChainEconomy.ts) implementations share an [economy interface](src/economy/EconomyService.ts).
+The local mock game, web game and Android app share this code. [Chain configuration](src/chain/config.ts) selects the economy, and [network configuration](src/net/config.ts) determines whether a room service is available. The [mock](src/economy/MockEconomy.ts) and [chain](src/economy/ChainEconomy.ts) implementations share an [economy interface](src/economy/EconomyService.ts).
 
 ### Run the services
 
@@ -287,7 +289,7 @@ pnpm --dir site dev
 | Target | Command | Output |
 | --- | --- | --- |
 | Website | `pnpm --dir site build` | Static pages and articles in `site/dist/` |
-| Combined web project | `node scripts/build-all.mjs` | Website at the root, configurable game under `/play/` and mock economy under `/demo/` |
+| Combined web project | `node scripts/build-all.mjs` | Website at the root, configurable game under `/play/` with old demo links redirected there |
 | Android | `node scripts/build-app.mjs` | Builds `dist-app/` and syncs it into the Capacitor project. Open `android/` in Android Studio with JDK 21 for a debug build. |
 
 The [public workflow](.github/workflows/checks.yml) runs tests and builds with read-only repository permissions. It has no deployment step.

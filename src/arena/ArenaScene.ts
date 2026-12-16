@@ -2390,7 +2390,7 @@ export class ArenaScene extends Phaser.Scene {
       }
     } else if (kind === "fuel") {
       if (f.fuel < f.fuelMax) {
-        f.fuel = Math.min(f.fuelMax, f.fuel + 70);
+        f.fuel = f.fuelMax;
         took = true;
       }
     } else if (kind === "grenade") {
@@ -2435,9 +2435,10 @@ export class ArenaScene extends Phaser.Scene {
         if (f.mags[wi] >= def.magazine && f.reserves[wi] >= def.reserve) continue;
         f.mags[wi] = def.magazine;
         f.reserves[wi] = def.reserve;
+        if (wi === held) f.reloading = false;
         took = true;
       }
-      if (took && f.isPlayer) this.pushFeed("Ammo", WEAPONS[held].name);
+      if (took && f.isPlayer) this.tip("Ammo replenished");
     }
     if (!took) return;
     if (this.net) this.net.sendEvent({ k: "pickup", s: f.slot, id: this.pickupList.indexOf(pickup) });
@@ -2838,7 +2839,11 @@ export class ArenaScene extends Phaser.Scene {
       // Other players' rats too: one whose hit was missed while this game
       // was reconnecting kept a wrong bar until its next hit (review,
       // 2026-10-12).
-      if (!f.dead && !(sc.hp > f.hp && this.time.now - (f.predictedAt ?? -1e9) < 600)) f.hp = sc.hp;
+      if (!f.dead && !(sc.hp > f.hp && this.time.now - (f.predictedAt ?? -1e9) < 600)) {
+        const fell = sc.hp < f.hp - 0.01;
+        f.hp = sc.hp;
+        if (fell && f.isPlayer) this.hitFeedback(f);
+      }
     }
   }
 
@@ -3048,6 +3053,7 @@ export class ArenaScene extends Phaser.Scene {
         // change, so it does not flash twice.
         const fell = e.hp < f.hp - 0.01;
         f.hp = e.hp;
+        if (fell && f.isPlayer) this.hitFeedback(f, e.dot ? undefined : this.fighterBySlot(e.a));
         if (fell && !e.dot) {
           f.flinch = Math.min(1, f.flinch + 0.35);
           this.flash(f);
@@ -4109,6 +4115,12 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   private updateWeapon(f: Fighter, time: number) {
+    // Runs after the final shot's network event, even if fire was released.
+    // Also covers returning to an empty slot after cancelling a reload.
+    const held = f.weaponIndex;
+    if (!f.puppet && !f.reloading && !f.dead && f.mags[held] === 0 && f.reserves[held] > 0) {
+      this.startReload(f, time);
+    }
     if (f.reloading && time >= f.reloadEndsAt) {
       f.reloading = false;
       const i = f.weaponIndex;
@@ -4121,10 +4133,10 @@ export class ArenaScene extends Phaser.Scene {
 
   /** Begin a reload if there's reserve ammo and the clip isn't already full. */
   private startReload(f: Fighter, time: number, fromWire = false) {
-    if (this.net && !fromWire && !f.puppet) this.net.sendEvent({ k: "reload", s: f.slot });
     const i = f.weaponIndex;
     if (isMelee(i)) return; // nothing to load
     if (f.reloading || f.reserves[i] <= 0 || f.mags[i] >= WEAPONS[i].magazine) return;
+    if (this.net && !fromWire && !f.puppet) this.net.sendEvent({ k: "reload", s: f.slot });
     f.reloading = true;
     f.reloadEndsAt = time + WEAPONS[i].reload * 1000;
     if (f.isPlayer || this.inView(f.sprite.x, f.sprite.y)) sfx.event("weapon.reload", f.sprite.x);
@@ -4142,7 +4154,7 @@ export class ArenaScene extends Phaser.Scene {
         f.nextFireAt = time + 900;
         if (!this.saidBlade) {
           this.saidBlade = true;
-          this.pushFeed("Blade", "use your attack control to slash");
+          this.tip("Use your attack control to slash");
         }
       }
       return;
@@ -4877,7 +4889,7 @@ export class ArenaScene extends Phaser.Scene {
     if (f.arsenal.length < 2) {
       if (f.isPlayer) {
         sfx.event("weapon.dryfire", f.sprite.x);
-        this.pushFeed("One weapon selected", "choose a backup in Profile before your next match");
+        this.tip("Choose a backup in Profile before your next match");
       }
       return;
     }
@@ -4942,6 +4954,7 @@ export class ArenaScene extends Phaser.Scene {
       const predict = () => {
         victim.hp = Math.max(0.01, victim.hp - dealt);
         victim.predictedAt = this.time.now;
+        if (victim.isPlayer && dealt > 0) this.hitFeedback(victim, dot ? undefined : attacker);
       };
       if (attacker && attacker.puppet && victim.isPlayer && !victim.dead) {
         // Someone else's round, landing on you: theirs to report, but it is
@@ -4969,6 +4982,7 @@ export class ArenaScene extends Phaser.Scene {
     // Worn armour shaves a capped slice off everything, so gear changes how long
     // a fight lasts rather than who is allowed to win it.
     victim.hp -= dmg * (1 - victim.armour);
+    if (victim.isPlayer && dmg > 0) this.hitFeedback(victim, dot ? undefined : attacker);
     if (!dot) {
       // Bigger hits fold the rat further, so a sniper round looks like a sniper
       // round and a stray pellet looks like a graze.
@@ -4978,6 +4992,13 @@ export class ArenaScene extends Phaser.Scene {
         sfx.event("hit", victim.sprite.x);
     }
     if (victim.hp <= 0) this.kill(victim, attacker);
+  }
+
+  private hitFeedback(me: Fighter, source?: Fighter) {
+    const x = source && source !== me && (!source.puppet || source.wire)
+      ? source.sprite.x - me.sprite.x : 0;
+    hudStore.hp = Math.max(0, Math.ceil(me.hp));
+    matchPresentation.hit?.(x < -20 ? "left" : x > 20 ? "right" : "center", hudStore.hp);
   }
 
   private kill(victim: Fighter, attacker?: Fighter, respawnAt?: number, confirmed?: KillStreak) {
@@ -5224,6 +5245,10 @@ export class ArenaScene extends Phaser.Scene {
     f.hpFill.setTint(frac > 0.6 ? 0x63c26a : frac > 0.3 ? 0xd8ad4e : 0xcf4b4b);
   }
 
+  private tip(text: string) {
+    hudStore.tip = { text, until: performance.now() + 1600 };
+  }
+
   private pushFeed(killer: string, victim: string) {
     hudStore.killFeed = [{ id: ++this.feedId, killer, victim }, ...hudStore.killFeed].slice(0, 4);
   }
@@ -5311,7 +5336,8 @@ export class ArenaScene extends Phaser.Scene {
     hudStore.alive = !p.dead;
     if (hudStore.selfKO && (hudStore.alive || performance.now() >= hudStore.selfKO.until)) hudStore.selfKO = undefined;
     hudStore.respawnIn = p.dead ? Math.max(0, Math.ceil((p.respawnAt - time) / 1000)) : 0;
-    const elapsed = (time - this.startedAt) / 1000;
+    if (hudStore.tip && (p.dead || performance.now() >= hudStore.tip.until)) hudStore.tip = undefined;
+    const elapsed = Math.max(0, time - this.startedAt) / 1000;
     hudStore.timeLeft = Math.max(0, Math.ceil(this.matchSeconds - elapsed));
   }
 

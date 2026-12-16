@@ -33,8 +33,14 @@ In a follow-up run, we listened for account updates. The median confirmation tim
 
 Our next test will keep the match moving while confirmations arrive. We need to see what happens when several players act at once, a message arrives late or the connection drops.
 
+## Update on December 16
+
+We tested a second question. Can a rollup decide the result from the events of a match? We ran three scripted duels on MagicBlock. At 10 points each, the first player to score won the tiebreak. In the next scenario, a single zone tick changed the outcome to 15–10. When neither player scored, the program proposed a full refund and no fee.
+
+All three accounts returned to Solana Devnet. The tests moved no tokens. You can [check the results and transaction records](https://github.com/DEDONFXOFFICIAL/Ratpool-OpenSource/blob/main/docs/MAGICBLOCK-CONTEST.md).
+
 ## What this means when you play
 
-In current [live pools](/play/), the Cloudflare room server tracks health and points, ranks players and signs the result. Solana escrow checks that result and handles entries, payouts and refunds in test USDC. MagicBlock has no role in deciding your prize. Free Play and the public demo also run without the test rollup.
+In current [live pools](/play/), the Cloudflare room server tracks health and points, ranks players and signs the result. Solana escrow checks that result and handles entries, payouts and refunds in test USDC. MagicBlock has no role in deciding your prize. Free Play also runs without the test rollup.
 
 You can check [how the clock and prize places change](/blog/two-to-forty/) or read the [technical breakdown](/whitepaper/#magicblock).

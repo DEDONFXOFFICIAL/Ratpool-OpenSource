@@ -37,4 +37,4 @@ Winning The Drain against one opponent earns four Skulls. With 24 or more oppone
 
 Free Play still costs nothing and has its own leaderboard. A qualifying top-seven finish by a direct invitee earns you five referral points in Free Play or 20 in a pool with at least 25 players. Smaller pools do not generate referral points.
 
-RatPool uses test USDC on Solana devnet. It has no cash value. Read the [full rules](/whitepaper/#economics) or [try the demo](/demo/).
+RatPool uses test USDC on Solana devnet. It has no cash value. Read the [full rules](/whitepaper/#economics) or [play RatPool](/play/).

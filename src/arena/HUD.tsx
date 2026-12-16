@@ -90,12 +90,14 @@ function StreakMeter({ streak }: { streak: KillStreak }) {
 export function HUD({
   onLeave,
   startingWeapon,
+  openingSeconds,
   staked = true,
   editing = false,
   practice = false,
 }: {
   onLeave: () => void;
   startingWeapon?: number;
+  openingSeconds?: number;
   staked?: boolean;
   /** The walkthrough: it runs until it is done, so no clock is shown. */
   practice?: boolean;
@@ -109,6 +111,9 @@ export function HUD({
     const weapon = startingWeapon === undefined ? undefined : WEAPONS[startingWeapon];
     return weapon ? {
       ...hudStore,
+      timeLeft: openingSeconds ?? hudStore.timeLeft,
+      killFeed: [],
+      tip: undefined,
       weapon: weapon.name,
       weaponKind: weapon.kind,
       mag: weapon.kind === "MELEE" ? -1 : weapon.magazine,
@@ -120,9 +125,8 @@ export function HUD({
   const [scoresOpen, setScoresOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const helpId = useId();
-  const [hurt, setHurt] = useState(false);
+  const hitFrame = useRef<HTMLDivElement>(null);
   const [killNotice, setKillNotice] = useState(0);
-  const previousHp = useRef(s.hp);
   const previousKills = useRef(s.kills);
   const inputMode = useInputMode();
   const touchControls = editing || inputMode === "touch";
@@ -138,14 +142,25 @@ export function HUD({
     onHelp: () => { setConfirmLeave(false); setScoresOpen(false); setHelpOpen(true); },
   });
 
-  // Feedback follows published HUD state, so a speculative hit cannot claim a
-  // confirmed elimination. Neither effect changes scene time or input handling.
+  // Set an already-mounted element directly on impact. A burst extends one
+  // warning instead of flashing the entire screen once per pellet.
   useEffect(() => {
-    setHurt(s.hp < previousHp.current);
-    previousHp.current = s.hp;
-    const timer = window.setTimeout(() => setHurt(false), 180);
-    return () => clearTimeout(timer);
-  }, [s.hp]);
+    const frame = hitFrame.current;
+    if (editing || !frame) return;
+    let timer = 0;
+    const hit: NonNullable<typeof matchPresentation.hit> = (side, hp) => {
+      frame.dataset.side = side;
+      frame.dataset.critical = String(hp <= 30);
+      frame.hidden = false;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { frame.hidden = true; }, 420);
+    };
+    matchPresentation.hit = hit;
+    return () => {
+      window.clearTimeout(timer);
+      if (matchPresentation.hit === hit) matchPresentation.hit = undefined;
+    };
+  }, [editing]);
   useEffect(() => {
     if (s.kills > previousKills.current) setKillNotice(s.kills - previousKills.current);
     previousKills.current = s.kills;
@@ -198,7 +213,7 @@ export function HUD({
   const magazine = WEAPONS.find(w => w.kind === s.weaponKind)?.magazine ?? 1;
   const empty = s.mag === 0;
   const lowAmmo = s.mag > 0 && s.mag <= Math.ceil(magazine * .2);
-  const ammoState = s.reloading ? "RELOADING" : empty ? "EMPTY" : lowAmmo ? "LOW AMMO" : s.mag < 0 ? "MELEE" : "READY";
+  const ammoState = s.reloading ? "RELOADING" : empty && s.reserve === 0 ? "OUT · FIND AMMO" : empty ? "EMPTY" : lowAmmo ? "LOW AMMO" : s.mag < 0 ? "MELEE" : "READY";
   const timeStr = `${Math.floor(s.timeLeft / 60)}:${String(s.timeLeft % 60).padStart(2, "0")}`;
 
   return (
@@ -217,7 +232,7 @@ export function HUD({
         zIndex: 20,
       }}
     >
-      {hurt && !editing && <div className="hud-hit-frame" aria-hidden="true" />}
+      {!editing && <div ref={hitFrame} className="hud-hit-frame" aria-hidden="true" hidden />}
       {s.alive && killNotice > 0 && !s.streak && !editing && <div className="hud-kill-notice font-display" role="status">ELIMINATION +{killNotice}</div>}
       {/* top-left: avatar + health bar + rocket bar + lives */}
       <div className="hud-status-row">
@@ -267,7 +282,7 @@ export function HUD({
         <div data-hud-control="timer" className="hud-live" style={lay("timer")}>
           {!practice && (
             <div className="panel font-display" style={{ padding: "6px 26px", fontSize: 30, color: "var(--gold-bright)" }}>
-              {timeStr}
+              {s.timeLeft < 0 ? "–:––" : timeStr}
             </div>
           )}
           <div data-coach="zone" style={{ marginTop: 6, width: 220 }}>
@@ -378,6 +393,7 @@ export function HUD({
         </div>
       )}
 
+      {!editing && s.alive && s.tip && <div role="status" className="hud-tip">{s.tip.text}</div>}
       {/* kill feed */}
       <div data-hud-control="killfeed" className="panel hud-feed hud-live" style={{ position: "absolute", top: 158, right: 16, width: 200, padding: "8px 10px", fontSize: 13, ...lay("killfeed") }}>
         {s.killFeed.length === 0 && <div style={{ color: "var(--bone-dim)" }}>No kills yet…</div>}

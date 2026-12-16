@@ -28,14 +28,6 @@
     {
       "source": "/play/(.*)",
       "destination": "/play/index.html"
-    },
-    {
-      "source": "/demo",
-      "destination": "/demo/index.html"
-    },
-    {
-      "source": "/demo/(.*)",
-      "destination": "/demo/index.html"
     }
   ],
   "headers": [
@@ -59,33 +51,6 @@
     },
     {
       "source": "/play/index.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/demo",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/demo/",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/demo/index.html",
       "headers": [
         {
           "key": "Cache-Control",
@@ -173,6 +138,16 @@
       ],
       "destination": "https://play.google.com/store/apps/details?id=xyz.ratpool.app",
       "permanent": false
+    },
+    {
+      "source": "/demo",
+      "destination": "/play/",
+      "permanent": true
+    },
+    {
+      "source": "/demo/:path*",
+      "destination": "/play/",
+      "permanent": true
     }
   ]
 }

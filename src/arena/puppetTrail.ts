@@ -33,8 +33,8 @@ interface Sample extends TrailPoint {
   t: number;
 }
 
-/** Shortest delay: one send interval (20 a second, STATE_HZ) and the room's bundling. */
-const MIN_DELAY = 70;
+/** Stable links need about one send interval. Jitter adds its own margin. */
+const MIN_DELAY = 50;
 /**
  * Longest: past this the rat is too far behind to aim at fairly, and a shot
  * from where it really was lands on a player who has not seen it come
@@ -147,7 +147,9 @@ export class PuppetTrail {
   /** The delay the picture aims for now, ms. */
   private target(now: number): number {
     const eased = Math.max(0, this.peak - (SETTLE * (now - this.peakAt)) / 1000);
-    return Math.min(MAX_DELAY, MIN_DELAY + eased);
+    // Recover the original margin during a stall. Speed up steady links
+    // without asking the renderer to guess through a long gap.
+    return Math.min(MAX_DELAY, MIN_DELAY + eased + Math.min(20, Math.max(0, eased - 75) * 0.5));
   }
 
   /** Where the trail puts the rat at this moment (now: this phone's clock, ms; dt: s). */

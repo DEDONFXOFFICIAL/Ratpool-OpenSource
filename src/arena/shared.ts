@@ -470,6 +470,7 @@ export interface HudState {
   zoneLabel: string;
   zonePercent: number; // 0..100 local capture progress
   killFeed: KillFeedItem[];
+  tip?: { text: string; until: number };
   alive: boolean;
   selfKO?: { until: number; x: number; y: number; angle: number };
   respawnIn: number;

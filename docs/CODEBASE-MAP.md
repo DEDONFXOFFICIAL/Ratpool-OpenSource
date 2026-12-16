@@ -46,7 +46,8 @@ Line links are a snapshot; use the symbol names to relocate code after edits.
 | Arena scenery and material appearance | `src/arena/backdrop.ts`; `src/arena/platformArt.ts` | `ArenaScene.buildBackground`, `buildTextures`, `buildEmitters`; `src/arena/renderScale.ts` |
 | Rat art and animation | `src/arena/bakedRat.ts`; `src/arena/ratFigure.ts`; `src/arena/frontRat.ts` | `src/art/appearance.ts`, `garments.ts`, `headTraits.ts`; `src/state/traits.ts`; `public/assets/rat2d/`; `art/blender/` |
 | Weapon artwork | `src/art/weaponArt.ts`; `src/ui/ItemArt.tsx` | `public/assets/items/v2/`; `art/items/`; `ArenaScene.dressGun`, `muzzle`, `poseArm` |
-| Jet fuel artwork | `src/ui/FieldIcon.tsx` and `public/assets/ui/field/jet-fuel.png` | The fuel readout in `HUD.tsx` and `ArenaScene.preload` use the same jerry can. Pickup size stays 26 × 26. |
+| Jet fuel artwork | `src/ui/FieldIcon.tsx` and `public/assets/ui/field/jet-fuel.png` | The fuel readout in `HUD.tsx` and `ArenaScene.preload` use the same jerry can. A pickup fills the tank to the fighter's maximum. |
+| Initial clock, pickups and automatic reload | `src/screens/Arena.tsx` (`openingSeconds`), `src/arena/ArenaScene.ts` (`onPickup`, `updateWeapon`, `tip`, `updateHud`), `src/arena/HUD.tsx` | Start with the room clock or roster duration and exclude countdown seconds. Ammo collection and loadout hints use temporary notices. Only eliminations enter the feed. An empty slot reloads from available reserves after the last shot. Test both touch and desktop layouts with `node scripts/test-streaks.mjs`. |
 | HUD readouts, controls help and kill feedback | `src/arena/HUD.tsx`; `src/arena/ControlsGuide.tsx` | Question-mark button opens the native controls dialog; `hudStore` in `shared.ts`; `src/arena/matchPresentation.ts`; `ArenaScene.updateHud`, `pushFeed`; styles in `src/index.css` |
 | Settings combat layout editor | `src/screens/HudLayoutEditor.tsx`; `src/state/settings.ts` (`HUD_CONTROLS`, `hudStyle`) | Renders the live `HUD` in editing mode. Touch weapon swap has its own position, size, opacity and visibility, separate from the timer, zone display and zoom buttons. |
 | Tutorial and controls instructions | `src/arena/Coach.tsx` (`STEPS`, `Coach`) | `src/ui/TutorialOffer.tsx`; `src/screens/Guide.tsx`; tutorial mode in `Arena.tsx` |
@@ -80,7 +81,7 @@ Line links are a snapshot; use the symbol names to relocate code after edits.
 | Shared platform SOL budget and match recovery | `api/_sponsorBudget.ts` (`BudgetWallet`, `signSponsoredTransaction`, `fundMatchRecovery`) | The collect route reserves separate payout and refund allowances before moving stakes. Signed escrow transactions bind to their match PDA. Verified payout preparation and funded refunds use the match's reserve. The refund sweep reconciles closed holds at finality. No per-player game quota. See `README.md` |
 | Android wrapper, sign-in return and updates | `src/native/`; `android/app/src/main/java/xyz/ratpool/app/MainActivity.java` | `capacitor.config.ts`; `scripts/build-app.mjs`, `build-android.sh`, `publish-apk.mjs`; `README.md` |
 | Google Play update prompts and release activation | `src/native/updateCheck.ts`; `src/ui/UpdateBanner.tsx`; `scripts/activate-play-release.mjs` | New clients advertise only `channel: play` metadata and open RatPool's Play listing; Android prefers the Play app. Activation is prepared only after Play availability and preserves the current minimum. It adds legacy APK-update redirects while `source=website` retains explicit APK downloads. `publish-apk.mjs` writes separate `website-version.json` without activating Play updates. Building an APK/AAB does not publish a release |
-| MagicBlock disclosures | `site/blog/2026-12-15-magicblock-duel.md`, `site/index.html`, `site/public/whitepaper/index.html`, `site/public/privacy/index.html`, `site/public/terms/index.html` | Health-only test with scripted seats. Keep live scoring, test data, escrow and future plans distinct. |
+| MagicBlock disclosures | `site/blog/2026-12-15-magicblock-duel.md`, `site/index.html`, `site/public/whitepaper/index.html`, `site/public/privacy/index.html`, `site/public/terms/index.html` | Health and scoring experiments with scripted seats. Keep live scoring, test data, escrow and future plans distinct. |
 | Marketing website and blog | `site/src/main.ts`, `style.css`, `interactive.ts`, `interactive.css` | `site/index.html`; `site/blog/`; `site/scripts/blog.mjs`; separate from the game client |
 | Pool calculator and player rules | `site/index.html`, `site/src/interactive.ts`, `site/scripts/review.mjs` | `src/state/{payout,poolClock,skulls}.ts` drive previews. Keep `site/public/whitepaper/`, `site/public/terms/`, and `site/blog/2026-12-14-two-to-forty.md` aligned. |
 | Pool reporting definitions | `supabase/migrations/20261214180000_pool_rule_descriptions.sql` | Column descriptions only. Keep versioned historical rows intact. |
@@ -108,21 +109,12 @@ access. Later migrations alter earlier policies. Keep keys and credentials out
 of this guide. A live database inspection needs its own purpose and authorized
 connection; UI and input changes do not require reading player records.
 
-## Demo and game parity
+## Browser routes and shared clients
 
-`scripts/build-all.mjs` builds the same client twice:
-
-- `/play/`: normal configuration and chain-enabled sign-in when configured.
-- `/demo/`: `VITE_CHAIN=off`, mock wallet and economy.
-
-`src/chain/config.ts` defines `CHAIN_ENABLED`; `src/net/config.ts` defines network
-availability. `src/economy/EconomyService.ts` is the shared contract implemented
-by `ChainEconomy` and `MockEconomy`. Free Play and tutorial matches run locally;
-pool matches use rooms when networking is enabled. The demo intentionally differs
-in identity and economy, not in ownership of separate UI source files.
-
-For a stale published demo, compare the deployed commit, build outputs, asset
-paths and configuration before porting features that may already be shared.
+- `scripts/build-all.mjs` publishes one game under `/play/`. Both Vercel configs redirect old `/demo` links there. `vite.config.ts` selects `src/webEntry.ts` for this base only. Phones and tablets go to the download dialog in `site/src/main.ts` before sign-in. Desktop loads the game. Run `node scripts/test-web-entry.mjs` after building the site, or pass a deployed origin to check legacy redirects.
+- Local testing can run `VITE_CHAIN=off` with the mock economy. Free Play stays in the main game. The Android shell uses the original entry at the root.
+- Damage cues run from `ArenaScene.hitFeedback` through `matchPresentation.hit` to the mounted HUD. Verify with `scripts/test-streaks.mjs`.
+- [MagicBlock scripted contests](MAGICBLOCK-CONTEST.md) use `magicblock/programs/ratpool-contest`. Read-only verification is in `magicblock/verify-contests.mjs`.
 
 ## Build and release lookup
 
@@ -140,20 +132,20 @@ See [program setup](../program/README.md) and [local configuration](CONFIGURATIO
 | Referral release regression checks | Build the website with `pnpm --dir site build`, then `pnpm test:referrals`; isolated native/API fixtures and local website on 4207; no real claims, installs or transfers. Covers first-invite retention, encoded Play handoff, clipboard/network fallback, profile verification, immutable attribution and expected-referrer transaction signing |
 | Shared SOL budget SQL and signing checks | `pnpm test:sponsor-budget`; requires an explicitly supplied disposable local PostgreSQL database; see `README.md` |
 | Client production build | `pnpm build`; `vite.config.ts` controls base path, output and obfuscation |
-| Website plus game plus demo | `scripts/build-all.mjs` |
+| Website and game | `scripts/build-all.mjs` |
 | Streak scoring and audio checks | `pnpm test:streaks` checks private room messages, bonus cap, expiry, Free Play HUD and audio in desktop and phone browser layouts on port 4216. |
 | Browser smoke, combat and UI review | `scripts/smoke.mjs`, `combat.mjs`, `menus.mjs`, `perf.mjs`, `figures.mjs` |
 | Desktop, controller and touch regression checks | `pnpm test:controls` (`scripts/test-arena-controls.mjs`); starts its own local demo server, or uses `CONTROLS_TEST_URL`; real G throws, R/right-click reloads, scoped context menus, gun-melee removal, cutlass, modal blocking and mobile controls |
 | Combat loadout migration and account merge checks | `pnpm test:loadout` (`scripts/test-weapon-loadout.mjs`); two owned slots, legacy/fresh-device migration, duplicate/unowned protection, swapping, optional backup and purchase-preserving cross-device merges |
 | Fresh-login and account recovery checks | `pnpm test:account-recovery`; isolated synthetic wallet and mocked APIs on loopback port 4209. Checks first-login HUD/history, signer readiness, save recovery, ranked session retries and matte mobile results in both modes |
 | Controller menu and mapping regression checks | `pnpm test:controller-menus` (`scripts/test-controller-menus.mjs`); controller-only demo journey, sliders, custom button/axis/hat mapping and persistence |
-| Title keyboard/mouse coexistence checks | `pnpm test:controller-menus --title-only`; letters, Enter, Space and arrows, with absent, idle, held and unmapped pads; set `CONTROLS_TEST_URL` for the public demo |
+| Title keyboard/mouse coexistence checks | `pnpm test:controller-menus --title-only`; letters, Enter, Space and arrows, with absent, idle, held and unmapped pads; set `CONTROLS_TEST_URL` for a local mock build |
 | Server type check | `pnpm exec tsc -p server/tsconfig.json` |
 | Vercel routing and hosting | `vercel.json`; `site/vercel.json`; `.vercelignore` limits deployment uploads to web/API build inputs and excludes local releases, keys and probe folders; local CLI link is ignored under `.vercel/` |
 | Android release | `scripts/build-app.mjs`, `build-android.sh`, `publish-apk.mjs`; `README.md` |
 | Offline verification | Run pnpm test:offline for policy, room, refund, readiness and example configuration checks. |
 
-The public repository runs source checks only. Web, demo and Android share client code. Android requires its own build.
+The public repository runs source checks only. Web, local tests and Android share client code. Android requires its own build.
 
 ## Desktop and controller bindings
 
@@ -214,7 +206,7 @@ game page and press/release a pad button so the browser can expose it.
 native Chromium touch events. `CONTROLS_BROWSER_CHANNEL=chrome` selects installed
 Chrome if needed. Physical controller/Android testing remains separate from
 browser simulation. Test screenshots are ignored under `.probes/controls/`.
-For a public demo smoke check, set `CONTROLS_TEST_URL` to the demo URL and run
+For a local mock smoke check, set `CONTROLS_TEST_URL` to the local URL and run
 `pnpm test:controller-menus --public-menu-only`. This uses a disposable mock-wallet
 profile and does not sign into Google or enter a funded match.
 

@@ -1,0 +1,9 @@
+[workspace]
+members = ["programs/ratpool-combat", "programs/ratpool-contest", "rules"]
+resolver = "2"
+
+[profile.release]
+opt-level = "s"
+overflow-checks = true
+lto = "fat"
+codegen-units = 1

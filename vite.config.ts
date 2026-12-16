@@ -53,6 +53,14 @@ const scramble = obfuscator({
 export default defineConfig(({ command }) => ({
   base,
   plugins: [
+    // Only the combined website has a download page at its root.
+    base === "/play/" && {
+      name: "ratpool-browser-entry",
+      transformIndexHtml: {
+        order: "pre",
+        handler: (html) => html.replace("/src/main.tsx", "/src/webEntry.ts"),
+      },
+    },
     react(),
     // @solana/web3.js and spl-token were written against Node stdlib. Without
     // Buffer/process shimmed, importing the wallet layer throws in the browser.

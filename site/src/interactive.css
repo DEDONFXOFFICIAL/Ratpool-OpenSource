@@ -513,14 +513,7 @@
 }
 
 /* ---- Top bar on phones and tablets: Demo and the app, no Play ------------ */
-/* The touch-screen guess holds only until main.ts has decided: a touch-only
-   Windows desktop matches it too, and gets Play back as .is-desktop. */
-@media (hover: none) and (pointer: coarse) {
-  :root:not(.is-desktop) .nav-btn--play,
-  :root:not(.is-desktop) .footer-desktop {
-    display: none;
-  }
-}
+:root:not(.is-handheld) .get-app { display: none !important; }
 .is-handheld .nav-btn--play,
 .is-handheld .footer-desktop {
   display: none;

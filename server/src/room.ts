@@ -295,6 +295,9 @@ const SHOTS_RELAYED_PER_SEC = 40;
  * flush: 1,200 a second at forty, for 17 ms of added delay on average.
  */
 const STATE_FLUSH_MS = 33;
+// Small pools have few states to batch. Avoid making a duel wait two extra
+// display frames for an opponent's movement. Hits already bypass this queue.
+const SMALL_POOL_FLUSH_MS = 8;
 /**
  * A rat well outside a player's view reaches that player at most this
  * often, instead of every flush. It is off their screen (the map's dots move
@@ -1998,7 +2001,8 @@ export class Room implements DurableObject {
         }
         if (mine.length) {
           for (const f of mine) this.pendingStates.set(f.s, f);
-          this.flushTimer ??= setTimeout(() => this.flushStates(), STATE_FLUSH_MS) as unknown as number;
+          const delay = this.mode === "pool" && this.seats.length <= 4 ? SMALL_POOL_FLUSH_MS : STATE_FLUSH_MS;
+          this.flushTimer ??= setTimeout(() => this.flushStates(), delay) as unknown as number;
         }
         return;
       }

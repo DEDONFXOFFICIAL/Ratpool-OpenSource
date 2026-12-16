@@ -35,8 +35,7 @@
         <a href="#arena">Arena</a><a href="#pools">Pools</a><a href="#arsenal">Arsenal</a><a href="#ladder">Ladder</a><a href="#app">App</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="/blog/">Blog</a>
       </nav>
       <div class="nav-actions">
-        <a class="nav-btn nav-btn--ghost" href="/demo">Demo</a
-        ><a class="nav-btn nav-btn--play" href="/play">Play</a
+        <a class="nav-btn nav-btn--play" href="/play">Play</a
         ><button class="nav-btn nav-btn--ghost get-app" type="button">Download app</button>
       </div>
     </header>
@@ -80,7 +79,7 @@
             </div>
             <div class="hero-actions">
               <a class="button" href="/play" data-handheld-label="Download app">Play now</a
-              ><a class="underlink" href="/demo">Try the demo</a>
+              >
             </div>
             <p class="fine">Free to try. Test USDC on devnet.</p>
           </div>
@@ -111,7 +110,7 @@
              (src/interactive.ts). -->
         <div class="how-video reveal">
           <div class="demo-video">
-            <button class="demo-play" type="button" data-video="TXXcNRPqCqY" aria-label="Play the RatPool demo, a YouTube video">
+            <button class="demo-play" type="button" data-video="TXXcNRPqCqY" aria-label="Watch RatPool gameplay on YouTube">
               <img src="/assets/demo-cover.jpg" alt="" width="1280" height="720" loading="lazy" />
               <span class="demo-play-icon" aria-hidden="true"><svg viewBox="0 0 68 48" width="100%" height="100%" focusable="false"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg></span>
               <span class="demo-yt" aria-hidden="true"><span class="demo-yt-mark"><svg viewBox="0 0 68 48" width="100%" height="100%" focusable="false"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#f00"/><path d="M45 24 27 14v20" fill="#fff"/></svg></span>YouTube</span>
@@ -335,7 +334,7 @@
             </ol>
             <div class="app-actions">
               <button class="button get-app" type="button">Download for Android</button>
-              <a class="underlink footer-desktop" href="/play">Or play in your browser</a>
+              <a class="underlink footer-desktop" href="/play">Play in your browser</a>
             </div>
             <div class="invite-strip glass" id="invite-strip" hidden>
               <p>Invited by a friend. Your invite code: <b id="invite-code"></b></p>
@@ -355,7 +354,7 @@
           <li class="road-step is-done"><span class="road-tag">Done</span><b>Android on Google Play</b></li>
           <li class="road-step is-done"><span class="road-tag">Done</span><b>On-chain escrow, automatic payouts</b></li>
           <li class="road-step is-done"><span class="road-tag">Done</span><b>Invite rewards</b></li>
-          <li class="road-step is-done"><span class="road-tag">Tested</span><b>MagicBlock duel</b><small>Health only · Devnet</small></li>
+          <li class="road-step is-done"><span class="road-tag">Tested</span><b>MagicBlock tests</b><small>Scoring · Devnet</small></li>
           <li class="road-step is-now glass" aria-current="step"><span class="road-tag">You are here</span><b>Public test on devnet</b><small>Test USDC</small></li>
           <li class="road-step"><span class="road-tag">Next</span><b>External audit</b><small>Escrow and payments</small></li>
           <li class="road-step"><span class="road-tag">Next</span><b>Mainnet</b><small>Real USDC</small></li>
@@ -396,7 +395,7 @@
           </details>
           <details class="glass reveal">
             <summary>Does MagicBlock decide who wins?</summary>
-            <p>The Cloudflare room server scores live matches and signs the standings. Solana escrow checks the result and handles test USDC. We used MagicBlock to track health in a separate two-player test. It has no effect on your score, prize or refund. <a href="/blog/magicblock-duel/">Read the duel report</a>.</p>
+            <p>The Cloudflare room server scores live matches and signs the standings. Solana escrow checks the result and handles test USDC. In separate tests, MagicBlock tracked health and calculated standings and reward proposals for scripted players. Those tests have no effect on your score, prize or refund. <a href="/blog/magicblock-duel/">Read the test results</a>.</p>
           </details>
           <details class="glass reveal">
             <summary>Can I earn Skulls in a small pool?</summary>
@@ -490,7 +489,7 @@
             <p class="footer-head">Play</p>
             <a class="footer-desktop" href="/play">Play in the browser</a>
             <button class="get-app footer-link" type="button">Download app</button>
-            <a href="/demo">Demo</a>
+
           </div>
           <div class="footer-col">
             <p class="footer-head">Learn</p>
@@ -544,7 +543,7 @@
           <li><b>Can't find it:</b> Files → Downloads → RatPool.apk.</li>
         </ul>
       </details>
-      <p class="fine">Test USDC only. iPhone app coming; meanwhile, <a href="/demo">try the demo</a>.</p>
+      <p class="fine">Test USDC only. Available on Android and desktop browsers.</p>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

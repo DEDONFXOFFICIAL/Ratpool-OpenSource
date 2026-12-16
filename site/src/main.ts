@@ -113,14 +113,14 @@ $('#close-dialog').addEventListener('click', () => dialog.close());
 // download instead (desktop keeps /play). Same test as the game's own
 // (src/native/device.ts).
 const handheld =
+  (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile === true ||
   /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(navigator.userAgent) ||
   (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-// Phones and tablets get Demo and the app in the top bar; Play is the
-// desktop's (interactive.css, with a touch-screen media query before this runs).
+const android = /Android|Silk|Kindle/i.test(navigator.userAgent);
 document.documentElement.classList.toggle('is-handheld', handheld);
 document.documentElement.classList.toggle('is-desktop', !handheld);
 if (handheld) {
-  document.querySelectorAll<HTMLAnchorElement>('a[href="/play"]').forEach((a) =>
+  document.querySelectorAll<HTMLAnchorElement>('a[href="/play"], a[href="/play/"]').forEach((a) =>
     a.addEventListener('click', (e) => {
       e.preventDefault();
       dialog.showModal();
@@ -131,12 +131,17 @@ if (handheld) {
   document.querySelectorAll<HTMLElement>('[data-handheld-label]').forEach((el) => {
     el.textContent = el.dataset.handheldLabel ?? el.textContent;
   });
+  if (!android) {
+    $('.dl-intro').textContent = 'RatPool is available on Android. Open this link on Android to install, or play on a desktop browser.';
+    $('#dl-apk').setAttribute('hidden', '');
+    $('.dl-help').setAttribute('hidden', '');
+    $('.dl-after').setAttribute('hidden', '');
+  }
 }
 // Testers who open a shared link inside X, Instagram, Facebook, TikTok or another
 // app's own browser can't download the APK there: offer to reopen in Chrome
 // (an Android intent), which brings them straight back to this dialog.
 const ua = navigator.userAgent;
-const android = /Android/i.test(ua);
 const inApp = /FBAN|FBAV|FB_IAB|Instagram|Twitter|TwitterAndroid|musical_ly|TikTok|Snapchat|Line\/|LinkedInApp|; wv\)/i.test(ua);
 const androidMajor = Number(/Android (\d+)/i.exec(ua)?.[1] ?? 0);
 if (android && inApp) {
@@ -153,7 +158,7 @@ if (android && androidMajor > 0 && androidMajor < 7) {
   $('#dl-play').setAttribute('hidden', '');
   $('#dl-old').removeAttribute('hidden');
 }
-if (arrivalParams.get('get') === 'app') dialog.showModal();
+if (handheld && arrivalParams.get('get') === 'app') dialog.showModal();
 
 dialog.addEventListener('click', (event) => {
   if (event.target === dialog) {
