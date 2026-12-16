@@ -150,7 +150,8 @@ await new Promise((resolve) => server.listen(4207, '127.0.0.1', resolve));
 let browser;
 try {
   browser = await chromium.launch({ headless: true, channel: 'chromium' });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36' });
   await context.addInitScript(() => {
     window.__copies = []; window.__beacons = [];
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__copies.push(text); } } });

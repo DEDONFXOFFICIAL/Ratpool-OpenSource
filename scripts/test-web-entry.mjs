@@ -30,7 +30,7 @@ try {
     } : {});
     if (name==='ipad') await page.addInitScript(()=>Object.defineProperty(navigator,'maxTouchPoints',{value:5}));
     const apple = ['ipad','iphone'].includes(name);
-    for (const url of deployed ? ['/play/', '/play','/demo/','/demo/old'] : ['/play/']) {
+    for (const url of deployed ? ['/play/', '/play','/demo','/demo/','/demo/old'] : ['/play/']) {
       await page.goto(base+url+'?ref=ABC234',{waitUntil:'domcontentloaded',timeout:deployed ? 45000 : 180000});
       if (ua) {
         await page.locator('#app-dialog[open]').waitFor({timeout:15000});

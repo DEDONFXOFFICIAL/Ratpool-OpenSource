@@ -55,6 +55,11 @@
       "permanent": true
     },
     {
+      "source": "/demo/",
+      "destination": "/play/",
+      "permanent": true
+    },
+    {
       "source": "/demo/:path*",
       "destination": "/play/",
       "permanent": true
