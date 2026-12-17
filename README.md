@@ -146,29 +146,56 @@ Three further [scripted Devnet contests](docs/MAGICBLOCK-CONTEST.md) used a Magi
 
 In live pools the Cloudflare room server scores matches and signs results. Solana escrow handles test USDC. The rollup has no authority over standings, deposits, payouts, refunds or Skulls. Free Play runs locally.
 
-[Read the test report and inspect the two transactions](site/blog/2026-12-15-magicblock-duel.md). This public checkout documents the test and contains the live room and escrow logic. The separate rollup test harness is outside this distribution.
+[Read the test report and inspect the two transactions](site/blog/2026-12-15-magicblock-duel.md). This checkout includes the programs, public receipts and read-only verifier. Private signing and deployment tools are excluded.
 
 ## Architecture
 
-The client renders the action. The room server decides the standings. The escrow program checks the signed result and enforces the payment rules. This separation matters when reviewing a disputed match.
+### Live pools and the MagicBlock Devnet tests
+
+The solid arrows show the current game. The dashed arrows trace the separate MagicBlock tests. No live player data or tokens enter the test program.
 
 ```mermaid
 flowchart TD
-    Web["Browser"] --> Client["Shared React and Phaser client"]
-    Android["Android · Capacitor"] --> Client
-    Client <-->|WebSocket| Rooms["Cloudflare Worker · Lobby and Room"]
-    Client <-->|HTTPS| API["Vercel API · Node.js"]
-    Rooms -->|Signed requests and results| API
-    Client -->|Wallet approvals| Chain["Solana · Anchor escrow"]
-    API -->|Collection, settlement and refunds| Chain
-    API <-->|Profiles and results| DB["Supabase · PostgreSQL"]
+    Web["Desktop browser"] --> Client["React and Phaser"]
+    Android["Android app"] --> Client
+    Client <-->|WebSocket| Room["Cloudflare rooms - movement, validation and standings"]
+    Client <-->|HTTPS| API["Vercel API"]
+    Room -->|Signed live result| API
+    Client -->|Entry approval| Escrow["Solana escrow - test USDC"]
+    API -->|Collect, settle or refund| Escrow
+    API <-->|Profiles, history and stats| DB["Supabase"]
+    subgraph Proof["Isolated Devnet tests"]
+        Fixture["Scripted match events"] -.-> ER["MagicBlock Ephemeral Rollup"]
+        ER -.->|Commit and return| Results["Solana Devnet contest account"]
+        Results -.-> Verify["Read-only result verifier"]
+    end
 ```
+
+### Planned competitive match flow
+
+In this design, Cloudflare validates and orders player actions. A RatPool program on MagicBlock makes every competitive decision. The escrow program checks the returned result against the collected roster before paying anyone. **The live game has not switched to this flow.**
+
+```mermaid
+flowchart TD
+    Player["Web and Android"] <-->|Controls and movement| Room["Cloudflare - networking, NPCs and input checks"]
+    Room -->|Ordered actions| ER["MagicBlock - health, respawns, streaks, zones and timer"]
+    ER -->|Confirmed state| Room
+    ER --> Rank["MagicBlock - scores, ranks, prizes and Skulls"]
+    Rank -->|Return result| Result["Solana - final match record"]
+    Result -->|Check match, roster and amounts| Vault["Solana escrow - payout or refund"]
+    Vault -->|Confirmed receipts| API["RatPool API"]
+    Result -->|Final standings| API
+    API --> DB["Supabase - history and stats"]
+```
+
+The [contest source](magicblock/programs/ratpool-contest/src/lib.rs), [rules](magicblock/rules/src/lib.rs) and [public verifier](magicblock/verify-contests.mjs) cover the scripted tests. The [local capacity and recovery tests](docs/MAGICBLOCK-CONTEST.md#december-17-capacity-and-recovery-tests) exercise 40 simulated seats and interrupted delivery. Network load tests, authenticated live inputs and contract enforcement remain open. Free Play stays local.
 
 | Component | Responsibilities | Where to read |
 | --- | --- | --- |
 | Game client | React screens, TypeScript game state, Phaser simulation, input and audio | [App](src/App.tsx) · [State](src/state/store.tsx) · [Arena](src/arena/ArenaScene.ts) |
 | Wallet and economy | Mock balances, embedded Solana wallet integration, entry approvals and transaction validation | [Wallets](src/wallet) · [Economy](src/economy) · [Chain](src/chain) |
 | Multiplayer | Matchmaking, room state, live scores, reconnects and signed results in Cloudflare Durable Objects | [Lobby](server/src/lobby.ts) · [Room](server/src/room.ts) · [Protocol](src/net/protocol.ts) |
+| MagicBlock experiments | Isolated health, scoring, ranking and reward proposals | [Programs](magicblock/programs) and [receipts](docs/MAGICBLOCK-CONTEST.md) |
 | Serverless API | Account access, sponsored transactions, purchases, match processing and recovery | [API](api) · [Match routes](api/match) |
 | Database | Profiles, purchases, match history, leaderboards, referral credits and access policies | [Schema](supabase/schema.sql) · [Migrations](supabase/migrations) |
 | Escrow | Solana accounts, stake collection, prize distribution, receipts and refund claims | [Rust source](program/programs/ratpool-escrow/src) · [Client bindings](src/chain/escrow.ts) |

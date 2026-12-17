@@ -114,6 +114,11 @@ connection; UI and input changes do not require reading player records.
 - `scripts/build-all.mjs` publishes one game under `/play/`. Both Vercel configs redirect old `/demo` links there. `vite.config.ts` selects `src/webEntry.ts` for this base only. Phones and tablets go to the download dialog in `site/src/main.ts` before sign-in. Desktop loads the game. Run `node scripts/test-web-entry.mjs` after building the site, or pass a deployed origin to check legacy redirects.
 - Local testing can run `VITE_CHAIN=off` with the mock economy. Free Play stays in the main game. The Android shell uses the original entry at the root.
 - Damage cues run from `ArenaScene.hitFeedback` through `matchPresentation.hit` to the mounted HUD. Verify with `scripts/test-streaks.mjs`.
+- Version 2 local terminal statistics use `pack_receipt` in the contest program and `magicblock/contest-stats.mjs` for decoding. Preserve the registration order.
+- Entry confirmation uses `src/chain/entryConfirmation.ts` from `ChainEconomy.send`. Run `node --experimental-strip-types scripts/test-entry-confirmation.mjs`. For payout latency, follow `Room.end`, `Results.tsx`, `fetchMatchBoard` and `api/_refund.ts`. Exercise delayed responses and bounded refunds with `node scripts/test-dynamic-pools.mjs`.
+- The isolated room comparison in `scripts/test-contest-room.mjs` uses the optional health observer and `magicblock/room-contest.mjs` to encode events. The `replay_room` test in `magicblock/capacity.rs` compares both seats after every tick.
+- Map and seat checks use `scripts/test-contest-map.mjs` against `magicblock/programs/ratpool-contest/src/sewer.rs` and `magicblock/test-collected-roster.mjs` against `magicblock/collected-roster.mjs`. Both are offline. The roster reader only compares finalized v7 snapshots.
+- The [capacity and recovery tests](MAGICBLOCK-CONTEST.md) use `magicblock/capacity.rs` with `scripts/test-contest-capacity.sh` and `magicblock/contest-outbox.mjs` with `magicblock/test-contest-outbox.mjs`. Keep the local build separate from the deployed binary.
 - [MagicBlock scripted contests](MAGICBLOCK-CONTEST.md) use `magicblock/programs/ratpool-contest`. Read-only verification is in `magicblock/verify-contests.mjs`.
 
 ## Build and release lookup

@@ -2,6 +2,7 @@
 //! The initiating signer is the source of accepted facts. Never pay this result.
 use anchor_lang::prelude::*;
 use ephemeral_rollups_sdk::ephem::FoldableIntentBuilder;
+mod sewer;
 #[cfg(test)]
 mod tests;
 use ephemeral_rollups_sdk::{
@@ -24,6 +25,38 @@ const RANKED: u8 = 3;
 const REFUND: u8 = 4;
 const ABORTED: u8 = 5;
 const BATCH: usize = 20;
+const COMPACT_RECEIPT: u16 = 2;
+
+// A full position sample plus one zone tick fits in a single transaction.
+// Keep unrelated input batches at their tested limit. The engine still
+// validates each slot, life, position, timestamp and tick individually.
+fn valid_batch(count: u8, inputs: &[Input]) -> bool {
+    if inputs.is_empty() {
+        return false;
+    }
+    if inputs.len() <= BATCH {
+        return true;
+    }
+    let Some((tick, positions)) = inputs.split_last() else {
+        return false;
+    };
+    if positions.len() > usize::from(count)
+        || !matches!(tick.action, Action::Tick | Action::Rotate { .. })
+    {
+        return false;
+    }
+    let mut seen = 0u64;
+    for input in positions {
+        let Action::Position { slot, .. } = input.action else {
+            return false;
+        };
+        if slot >= count || slot >= 40 || seen & (1u64 << slot) != 0 {
+            return false;
+        }
+        seen |= 1u64 << slot;
+    }
+    true
+}
 
 fn now() -> Result<i64> {
     Clock::get()?
@@ -108,6 +141,12 @@ pub mod ratpool_contest {
         ctx.accounts.contest.begin(key, now()?)
     }
 
+    // Isolated trials on the same map used by pool rooms. No payment authority.
+    pub fn begin_sewer(ctx: Context<Manage>, initial: u8) -> Result<()> {
+        let key = ctx.accounts.contest.key();
+        ctx.accounts.contest.start_map(key, now()?, Some(initial))
+    }
+
     pub fn record(ctx: Context<Manage>, first: u64, inputs: Vec<Input>) -> Result<()> {
         let key = ctx.accounts.contest.key();
         ctx.accounts.contest.record(key, first, inputs, now()?)
@@ -124,11 +163,13 @@ pub mod ratpool_contest {
         let c = &mut ctx.accounts.contest;
         require!(c.phase == SEALED || c.phase == RUNNING, Fault::Phase);
         c.phase = ABORTED;
+
         return_to_base(ctx.accounts)
     }
 }
 
-fn return_to_base(a: &ReturnContest) -> Result<()> {
+fn return_to_base(a: &mut ReturnContest) -> Result<()> {
+    a.contest.pack_receipt()?;
     // Anchor rewrites the live prefix only. Do not commit an old, variable-
     // length checkpoint in the padding after the compact final record.
     a.contest.to_account_info().try_borrow_mut_data()?.fill(0);
@@ -210,6 +251,9 @@ pub enum Action {
         y: i32,
     },
     Tick,
+    Rotate {
+        next: u8,
+    },
 }
 
 #[account]
@@ -260,12 +304,25 @@ impl Contest {
         Ok(())
     }
     fn begin(&mut self, key: Pubkey, t: i64) -> Result<()> {
+        self.start_map(key, t, None)
+    }
+    fn start_map(&mut self, key: Pubkey, t: i64, sewer_zone: Option<u8>) -> Result<()> {
         require!(
             self.phase == SEALED && self.roster.len() == self.count as usize,
             Fault::Phase
         );
-        let game = Competition::synthetic(self.identity(key), &self.roster, self.entry, t)
-            .map_err(|_| error!(Fault::Config))?;
+        let game = match sewer_zone {
+            Some(active) => Competition::with_zones(
+                self.identity(key),
+                &self.roster,
+                self.entry,
+                t,
+                sewer::zones(),
+                active,
+            ),
+            None => Competition::synthetic(self.identity(key), &self.roster, self.entry, t),
+        }
+        .map_err(|_| error!(Fault::Config))?;
         self.start_ms = t;
         self.deadline_ms = game.deadline();
         self.phase = RUNNING;
@@ -285,9 +342,7 @@ impl Contest {
     }
     fn record(&mut self, key: Pubkey, first: u64, inputs: Vec<Input>, observed: i64) -> Result<()> {
         require!(
-            !inputs.is_empty()
-                && inputs.len() <= BATCH
-                && self.sequence.checked_add(1) == Some(first),
+            valid_batch(self.count, &inputs) && self.sequence.checked_add(1) == Some(first),
             Fault::Sequence
         );
         let mut game = self.load()?;
@@ -313,7 +368,13 @@ impl Contest {
                 Action::Tick => {
                     let (current, due) = game.zone();
                     Fact::Tick {
-                        rotate_to: (input.ms >= due).then_some(1 - current),
+                        rotate_to: (game.zone_count() == 2 && input.ms >= due).then(|| 1 - current),
+                    }
+                }
+                Action::Rotate { next } => {
+                    require!(game.zone_count() > 2, Fault::Event);
+                    Fact::Tick {
+                        rotate_to: Some(next),
                     }
                 }
             };
@@ -353,6 +414,50 @@ impl Contest {
         self.snapshot.clear();
         Ok(())
     }
+
+    // Keep the sealed roster byte-identical on both chains. The commit uses
+    // a diff against the base account. Store the changing stats in one run
+    // of nonzero bytes instead of hundreds of small patches in zero padding.
+    fn pack_receipt(&mut self) -> Result<()> {
+        require!(
+            matches!(self.phase, RANKED | REFUND | ABORTED) && self.version == VERSION,
+            Fault::Phase
+        );
+        require!(self.roster.len() == usize::from(self.count), Fault::Roster);
+        self.snapshot.clear();
+        if self.count <= 2 {
+            return Ok(());
+        }
+        self.version = COMPACT_RECEIPT;
+        if self.phase != ABORTED {
+            require!(
+                self.scores.len() == self.roster.len() && self.health.len() == self.roster.len(),
+                Fault::Roster
+            );
+            for value in self
+                .scores
+                .iter()
+                .chain(&self.health)
+                .copied()
+                .chain(self.skulls.iter().copied().map(u32::from))
+            {
+                pack_number(value, &mut self.snapshot);
+            }
+        }
+        self.scores.clear();
+        self.health.clear();
+        self.skulls.clear();
+        Ok(())
+    }
+}
+
+// Little-endian base 127. Bytes 1..127 terminate and 128..254 continue.
+fn pack_number(mut n: u32, out: &mut Vec<u8>) {
+    while n >= 127 {
+        out.push(128 + (n % 127) as u8);
+        n /= 127;
+    }
+    out.push(1 + n as u8);
 }
 
 #[error_code]

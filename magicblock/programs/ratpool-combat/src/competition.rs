@@ -65,6 +65,26 @@ impl Competition {
         entry: u64,
         start: i64,
     ) -> Result<Self, Rejection> {
+        let zones = [100, 1000]
+            .into_iter()
+            .map(|x| Zone {
+                x,
+                y: 100,
+                width: 100,
+                height: 100,
+            })
+            .collect();
+        Self::with_zones(id, wallets, entry, start, zones, 0)
+    }
+
+    pub fn with_zones(
+        id: Identity,
+        wallets: &[Pubkey],
+        entry: u64,
+        start: i64,
+        zones: Vec<Zone>,
+        active: u8,
+    ) -> Result<Self, Rejection> {
         if !(2..=40).contains(&wallets.len()) {
             return Err(Rejection::InvalidConfig);
         }
@@ -89,16 +109,7 @@ impl Competition {
                 respawn_at_ms: 0,
             });
         }
-        let zones = [100, 1000]
-            .into_iter()
-            .map(|x| Zone {
-                x,
-                y: 100,
-                width: 100,
-                height: 100,
-            })
-            .collect();
-        Self::start(id, health, entry, zones, 0, start, start)
+        Self::start(id, health, entry, zones, active, start, start)
     }
 
     pub fn start(
@@ -177,6 +188,10 @@ impl Competition {
         (self.active, self.rotate_at)
     }
 
+    pub fn zone_count(&self) -> usize {
+        self.zones.len()
+    }
+
     pub fn accept(&mut self, event: Event, observed: i64) -> Result<(), Rejection> {
         if self.health.ended {
             return Err(Rejection::Closed);
@@ -194,26 +209,43 @@ impl Competition {
         let ms = (at - self.start) as u32;
         match event.fact {
             Fact::Health(action) => {
-                // Stage the small health roster. A failed scoring transition must
-                // neither consume the event nor change a life.
-                let mut candidate = self.health.clone();
-                candidate
-                    .apply(candidate.last_sequence + 1, at, observed, action)
+                // Health touches one seat. Cloning the entire roster per action
+                // exhausts the SVM heap during a full-room burst.
+                let slot = match action {
+                    HealthEvent::Damage { victim, .. } => victim,
+                    HealthEvent::Respawn { slot, .. } | HealthEvent::Heal { slot, .. } => slot,
+                } as usize;
+                let prior = self
+                    .health
+                    .seats
+                    .get(slot)
+                    .ok_or(Rejection::Health)?
+                    .clone();
+                let seq = self.health.last_sequence;
+                let previous_at = self.health.last_event_at_ms;
+                self.health
+                    .apply(
+                        seq.checked_add(1).ok_or(Rejection::Sequence)?,
+                        at,
+                        observed,
+                        action,
+                    )
                     .map_err(|_| Rejection::Health)?;
-                match action {
+                let transition = match action {
                     HealthEvent::Damage {
                         attacker, victim, ..
-                    } if candidate.seats[victim as usize].hp == 0 => {
-                        self.round
-                            .eliminated(ms, attacker, victim)
-                            .map_err(|_| Rejection::Rules)?;
+                    } if self.health.seats[slot].hp == 0 => {
+                        self.round.eliminated(ms, attacker, victim).map(|_| ())
                     }
-                    HealthEvent::Respawn { slot, .. } => {
-                        self.round.revived(ms, slot).map_err(|_| Rejection::Rules)?
-                    }
-                    _ => (),
+                    HealthEvent::Respawn { slot, .. } => self.round.revived(ms, slot),
+                    _ => Ok(()),
+                };
+                if transition.is_err() {
+                    self.health.seats[slot] = prior;
+                    self.health.last_sequence = seq;
+                    self.health.last_event_at_ms = previous_at;
+                    return Err(Rejection::Rules);
                 }
-                self.health = candidate;
             }
             Fact::Connection { slot, online } => self
                 .round

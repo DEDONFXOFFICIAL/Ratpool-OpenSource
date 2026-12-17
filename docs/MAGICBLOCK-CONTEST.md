@@ -44,9 +44,55 @@ cargo build-sbf --manifest-path programs/ratpool-contest/Cargo.toml --tools-vers
 anchor idl build -p ratpool_contest -o "$PWD/target/idl/ratpool_contest.json"
 ```
 
-The native suite passed 16 tests, including every roster from two through 40 at four entry prices, serialized restarts, stale inputs, missing events and ranking. The existing room reference suite passed six traces and 156 policy combinations.
+The December 17 native suite passed 19 tests, including every roster from two through 40 at four entry prices, serialized restarts, stale inputs, missing events, receipt integrity and ranking. The existing room reference suite passed six traces and 156 policy combinations.
 
 Three overlapping three-minute runs on local Solana and MagicBlock validators returned the expected final results. The harness also tested early closure, wrong signer, sequence gaps and replay. Earlier runs exposed delayed subscription confirmations and ranked results that stayed delegated past the timeout. Polling the original signature and clearing the unused snapshot bytes before commit resolved these symptoms on the repeat run. Further load tests are needed.
+
+## December 17 capacity and recovery tests
+
+These results cover a newer local build. The December 16 public receipts still refer to the deployed binary above. To reproduce the older source, use public revision `4a7045f`.
+
+The December 16 program handled the position tests but exhausted its heap on a burst of 20 health changes with 40 players. The candidate saves only the affected player's prior health state and rolls it back if scoring fails. It also accepts up to 40 distinct position samples followed by a zone tick in one transaction. Ordinary batches remain limited to 20 events.
+
+| Compiled program in LiteSVM | Events before burst | Position and timer transactions | First player's zone score | Peak record compute units, including burst |
+| --- | ---: | ---: | ---: | ---: |
+| Two seats, three simulated minutes | 537 | 179 | 475 | 20,483 |
+| Forty seats, ten simulated minutes | 24,559 | 599 | 1,525 | 125,857 |
+
+The 40-seat test previously needed 1,797 transactions for the same positions and ticks. Both runs accepted the final damage burst on the new build. LiteSVM advances the clock locally. This measures execution and storage, not network latency, a live match or escrow settlement. The tested candidate SHA-256 is `150c8f3cbac9c4ef7796372507b3c17e20726e3f98bd83d2dce2d4cbbcd0f578`.
+
+On December 16, the Devnet runner recorded 38 batch submissions. The median time from transaction preparation to observed confirmation was 1,188 ms, the 95th percentile was 2,200 ms and the slowest was 2,958 ms. These numbers include RPC polling. A room waiting on each confirmation would fall behind the one-second zone clock. A full-room network test and an ordered delivery path independent of rendering are still required.
+
+The local SQLite outbox stores each encoded instruction and the original transaction signature. A test interrupted the first send and reopened the database. The runner checked the saved signature and skipped a duplicate. It also rejected a conflicting input, a sequence gap, a confirmation for another room and an overflowing backlog. The 599-frame test used simulated acknowledgements. A separate test recorded 30 frames while the first confirmation stalled. The consumer reopened the journal and confirmed all 1,230 events in order without sending a duplicate. The production room does not use this outbox.
+
+### Paid arena and roster checks
+
+The next local build adds the Sewer arena alongside the two-zone fixture. Its SHA-256 is `7ea2736c0643aa76d00f279e4bef9608fba9fb231d9a023b36aba3b136186ead`. The program stores the opening zone and accepts a new zone only at the rotation boundary. It rejects the previous zone and out-of-range indices. All 17 rectangles match the web and Android source. The full-room LiteSVM check passed with an 8,384-byte account, 599 position and timer batches and a 134,404 compute unit peak. Players on the exact border scored zero.
+
+The [read-only roster comparison](../magicblock/collected-roster.mjs) reads the escrow configuration, match, token vault and clock at the same finalized slot. It checks the collection instance and maps room slots to collected wallets in escrow order. An offline test encoded the Anchor layouts for all 39 room sizes and rejected 15 invalid snapshots. This reader cannot authorize payouts. A future escrow version must verify the binding on-chain.
+
+### Local room comparison and compact returns
+
+The first ten-minute, 40-seat run reached the end on the local Ephemeral Rollup. The base validator rejected its return as too large. All 600 submissions had been accepted. This is why the runner waits for finalized ownership on Solana and checks the returned data before reporting success.
+
+The second attempt replaced the roster with a digest at the end. The rollup sent a difference against the account before delegation. Removing 40 wallets increased the amount of data that had to change. This attempt also failed. Its SHA-256 was `f52590a286c2a1110a8b09247ec402864f1e71e72e5f438176385eb9b2dea388`. Do not deploy it.
+
+In LiteSVM the 40-seat Sewer run peaked at 132,904 compute units for a record. A separate three-minute replay used RatPool's Room class, a simulated clock and two synthetic seats mapped into reverse order. The room accepted damage, respawn and healing. The fixture supplied movements, a disconnect and reconnect, stale positions and four zone rotations. The [adapter](../magicblock/room-contest.mjs) wrote 534 facts in 185 batches and replayed the same inputs without duplicating them. LiteSVM executed the journal against the compiled program. Both players' scores and health matched the room at all 179 ticks. This checks a controlled input stream. It excludes real network delivery, input validation before acceptance, settlement and device latency.
+
+The next local binary, `f9fa9e22f7a67304e39006eeb9a74ff01bcd07d60a71f3f8ca1a7fd7b8831ae0`, preserves the original roster, ranked seat indices, fee and proposed amounts. It packs scores, health and any Skulls into a single contiguous series of nonzero bytes for terminal results with three or more seats. The [decoder](../magicblock/contest-stats.mjs) reads these version 2 statistics in that order. A refund has no Skulls. An interrupted match has no payable result. Active games and two-seat receipts retain their original format.
+
+On the first run with packed statistics, the local rollup sent a 1,060-byte transaction. The finalized Solana account matched all 40 wallets, health values, scores, ranked indices, Skulls, seven proposed amounts and the fee. The local validator pruned the opening transaction before the final history check. This run establishes the returned game state only. The median observed batch confirmation was 172 ms, the 95th percentile was 1,274 ms and the maximum was 25,651 ms. The validators were sharing a resource-constrained development machine. These are not phone-to-phone latency measurements.
+
+After building the contest, run these checks from the repository root. The capacity script uses the existing escrow workspace's pinned LiteSVM dependencies in a temporary directory and requires an offline Cargo cache. Use Node 24 with TypeScript support and the installed game dependencies. For split Windows and Linux environments, pass a fresh output filename to the room test and set `RATPOOL_ROOM_TRACE` to the resulting file in Linux.
+
+```sh
+bash scripts/test-contest-capacity.sh
+node magicblock/test-contest-outbox.mjs
+node magicblock/test-contest-stats.mjs
+node --experimental-strip-types scripts/test-contest-room.mjs
+node --experimental-strip-types scripts/test-contest-map.mjs
+node --experimental-strip-types magicblock/test-collected-roster.mjs
+```
 
 ## Remaining limits
 
