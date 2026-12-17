@@ -53,6 +53,14 @@ export function Results() {
     const matchId = lastResult.matchId;
     let cancelled = false;
     let timer: number;
+    const started = Date.now();
+    // Poll early while the room is still settling. Avoid overlapping reads
+    // and ease off on outages without treating elapsed time as confirmation.
+    const recheck = () => {
+      if (cancelled) return;
+      const elapsed = Date.now() - started;
+      timer = window.setTimeout(poll, elapsed < 5000 ? 1000 : elapsed < 30000 ? 3000 : 10000);
+    };
 
     // The room can pay after we leave. Rows only exist once it has paid.
     const poll = async () => {
@@ -66,10 +74,10 @@ export function Results() {
             await refreshBalance().catch(() => undefined);
             return;
           }
-          timer = window.setTimeout(poll, 10_000);
+          recheck();
           return;
         }
-        const rows = await fetchMatchBoard(matchId);
+        const rows = await fetchMatchBoard(matchId, false);
         if (cancelled) return;
         if (!rows?.length) {
           const state = await fetchMatchState(matchId);
@@ -109,10 +117,10 @@ export function Results() {
       } catch {
         // A failed read leaves the payout pending until the next check.
       }
-      if (!cancelled) timer = window.setTimeout(poll, 15_000);
+      recheck();
     };
 
-    timer = window.setTimeout(poll, 5_000);
+    timer = window.setTimeout(poll, 500);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);

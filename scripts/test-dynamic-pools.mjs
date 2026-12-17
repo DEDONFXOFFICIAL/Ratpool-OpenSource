@@ -101,6 +101,31 @@ try {
   await zone.end();
   assert.ok(!calls.at(-1).draw);
   assert.equal(calls.at(-1).ranking[0],zone.seats[1].wallet);
+  assert.equal(zone.events.at(-1).signature,"test");
+  const slow=roomOf(2);
+  await slow.judgeFill();
+  slow.phase="live";
+  slow.seats[0].score=5;
+  let release, started=0;
+  const blocked=new Promise(resolve=>{release=resolve;});
+  const pay=slow.pay.bind(slow);
+  slow.pay=async job=>{ started++; await blocked; return pay(job); };
+  let endReply;
+  const board=new Promise(resolve=>{endReply=resolve;});
+  slow.broadcast=e=>{if(e.type==="end")endReply(e);};
+  const done=slow.end();
+  let timeout;
+  try {
+    const early=await Promise.race([board,new Promise((_,reject)=>{
+      timeout=originalTimer(()=>reject(Error("Result board blocked by settlement")),4500);
+    })]);
+    assert.equal(early.ranking[0].score,5);
+    assert.equal(early.signature,null);
+    assert.equal(slow.store.size,1);
+  } finally { clearTimeout(timeout); release(); }
+  await done;
+  assert.equal(started,1);
+  assert.equal(slow.store.size,0);
 } finally { globalThis.fetch=originalFetch; globalThis.setTimeout=originalTimer; }
 // If opening the DB row failed, repair it before closing escrow. The
 // scheduled sweep can see only refunded statuses after an interrupted call.
@@ -108,7 +133,7 @@ await build({ entryPoints:["api/_refund.ts"], platform:"node", bundle:true,
   format:"cjs", external:["@solana/*","@anchor-lang/*","tweetnacl","@noble/*"], outfile:dir+"/refund.cjs",
   define:{"process.env.SUPABASE_URL":JSON.stringify("https://offline.invalid"),
           "process.env.SUPABASE_SERVICE_ROLE_KEY":JSON.stringify("test")} });
-const { recordRefund } = require("../"+dir+"/refund.cjs");
+const { recordRefund, refundAll } = require("../"+dir+"/refund.cjs");
 const refunded = { state:{cancelled:{}}, economyVersion:7, collectedAt:1000, entry:1000000n,
   winnerCount:1, winnerWeights:[90,0,0,0,0,0,0],
   players:["collected","refunded","dropped"].map(status=>({status:{[status]:{}}})) };
@@ -133,4 +158,37 @@ try {
   assert.equal(await recordRefund(79n,{...refunded,collectedAt:0,players:[]}),true);
   assert.equal(writes.at(-1).row.state,"closed","no entry taken");
 } finally { globalThis.fetch=originalFetch; }
+const { Keypair }=require("@solana/web3.js");
+const wallets=Array.from({length:40},()=>Keypair.generate().publicKey);
+const savedMint=process.env.USDC_MINT;
+process.env.USDC_MINT=Keypair.generate().publicKey.toBase58();
+try {
+  for (const funded of [false,true]) {
+    globalThis.fetch=async url=>{
+      assert.ok(url.includes("sponsor_match_holds"));
+      return Response.json(funded?[{match_address:"test"}]:[]);
+    };
+    let active=0,peak=0;
+    const seen=new Set();
+    const provider={provider:{connection:{getAccountInfo:async()=>({owner:wallets[0],data:Buffer.alloc(165)})}},
+      methods:{claimRefund:(_id,key)=>({accountsPartial:()=>({preInstructions:()=>({rpc:async()=>{
+        active++;
+        peak=Math.max(peak,active);
+        await new Promise(resolve=>setImmediate(resolve));
+        active--;
+        assert.ok(!seen.has(key));
+        seen.add(key);
+      }})})})}};
+    const match={players:wallets.map(key=>({key,status:{collected:{}}}))};
+    await refundAll(provider,42n,match,wallets[0]);
+    assert.equal(seen.size,40);
+    assert.equal(peak,funded?4:1);
+    await assert.rejects(refundAll(provider,42n,match,wallets[0],0),/40 refund/);
+    assert.equal(active,0);
+  }
+} finally {
+  globalThis.fetch=originalFetch;
+  if (savedMint===undefined) delete process.env.USDC_MINT;
+  else process.env.USDC_MINT=savedMint;
+}
 console.log("PASS 156 payout and timer combinations, paid rosters, room decisions, kill order, zone points and draw retries");

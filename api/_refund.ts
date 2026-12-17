@@ -22,10 +22,11 @@ export async function refundAll(p: EscrowProgram, id: bigint, m: MatchAccount, p
   // `until`, the rest is left for that retry rather than cut off mid-call.
   const failed: string[] = [];
   const funded = await hasMatchRecovery(payer, id);
-  for (const k of collectedPlayers(m)) {
+  const players = collectedPlayers(m);
+  const claim = async (k: PublicKey) => {
     if (Date.now() > until) {
       failed.push(k.toBase58());
-      continue;
+      return;
     }
     try {
       // The player's usual account and no other (escrow v4): reopened, the
@@ -61,7 +62,15 @@ export async function refundAll(p: EscrowProgram, id: bigint, m: MatchAccount, p
       failed.push(k.toBase58());
       console.error("[refund] not refunded yet", { id: id.toString(), player: k.toBase58(), error: (e as Error).message });
     }
-  }
+  };
+  // Reserved matches have a separate, atomically enforced refund budget.
+  // Keep each claim independent, so a closed account cannot block the line.
+  // Older matches still need their balance floor checked sequentially.
+  let next = 0;
+  const worker = async () => {
+    while (next < players.length) await claim(players[next++]);
+  };
+  await Promise.all(Array.from({ length: Math.min(players.length, funded ? 4 : 1) }, worker));
   if (failed.length) throw new Error(`${failed.length} refund(s) still owed`);
 }
 

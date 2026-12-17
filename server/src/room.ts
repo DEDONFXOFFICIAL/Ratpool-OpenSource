@@ -713,7 +713,16 @@ interface RoomSummary {
   short?: boolean;
 }
 
+export type HealthObservation =
+  | { type: "start"; at: number; count: number }
+  | { type: "damage"; at: number; slot: number; attacker: number; milli: number; gas: boolean }
+  | { type: "heal" | "respawn"; at: number; slot: number }
+  | { type: "finish"; at: number };
+
 export class Room implements DurableObject {
+  // An isolated test subclass can observe accepted transitions. No network or
+  // wallet access on the game loop. Production has no observer installed.
+  protected healthObserver?: (event: HealthObservation) => void;
   private id = "";
   private mode: RoomMode = "free";
   private tier: string | null = null;
@@ -2337,6 +2346,7 @@ export class Room implements DurableObject {
         s.dead = false;
         s.hp = PLAYER_HP;
         s.invulnUntil = now + SPAWN_PROTECT_MS;
+        this.healthObserver?.({ type: "respawn", at: now, slot: s.slot });
       }
       s.x = e.x;
       s.y = e.y;
@@ -2374,6 +2384,7 @@ export class Room implements DurableObject {
       // update, which is why healing "did not add up". One pickup fills the bar.
       if (!s.dead && s.hp < PLAYER_HP && this.pickupKind(e.id) === "health") {
         s.hp = PLAYER_HP;
+        this.healthObserver?.({ type: "heal", at: now, slot: s.slot });
         this.broadcast({ type: "hp", s: s.slot, hp: s.hp, a: s.slot, dot: false });
       }
     } else if ((e.k === "switch" || e.k === "reload") && this.mode === "pool" && !this.withinRate(s, "minor", MINOR_EVENTS_PER_SEC, MINOR_EVENTS_PER_SEC, now)) {
@@ -2986,9 +2997,14 @@ export class Room implements DurableObject {
       a.dmgSec += d;
     }
 
-    v.hp = Math.max(0, v.hp - d);
+    const before = v.hp;
+    v.hp = Math.max(0, before - d);
     this.broadcast({ type: "hp", s: v.slot, hp: v.hp, a: a.slot, dot: !!m.dot });
     if (v.hp <= 0) this.kill(v, a, now);
+    this.healthObserver?.({
+      type: "damage", at: now, attacker: a.slot, slot: v.slot,
+      milli: Math.round(before * 1000) - Math.round(v.hp * 1000), gas: !!m.dot,
+    });
   }
 
   /**
@@ -3145,6 +3161,7 @@ export class Room implements DurableObject {
         s.ammo = undefined;
         s.hp = PLAYER_HP;
         s.invulnUntil = now + SPAWN_PROTECT_MS;
+        this.healthObserver?.({ type: "respawn", at: now, slot: s.slot });
         // Only a rat no game is moving (gone, or a game that has stopped, such
         // as a browser tab in the background): one still reporting would be
         // pulled back by its next report, and stands up in its own game.
@@ -3239,6 +3256,7 @@ export class Room implements DurableObject {
     this.scheduleAlarm();
     this.scheduleEnd();
     this.log("live");
+    this.healthObserver?.({ type: "start", at: now, count: this.seats.length });
     void this.persist();
     void this.publish();
   }
@@ -3460,7 +3478,7 @@ export class Room implements DurableObject {
         } finally {
           checkingProgress = false;
         }
-      }, 3000);
+      }, 1500);
       let started = false;
       // Who paid, straight from the collection when it says (api/match/collect.ts).
       let roster: { players: { wallet: string; status: string }[]; collectedAt?: number } | null = null;
@@ -3819,6 +3837,7 @@ export class Room implements DurableObject {
     if (this.endTimer !== null) clearTimeout(this.endTimer);
     this.endTimer = null;
     const ranking = this.ranking();
+    this.healthObserver?.({ type: "finish", at: this.endsAt });
     // Said at once: the fight stops now, and the board is the one frozen
     // here. Paying a pool out takes seconds, and every game used to fight on
     // through them waiting for the "end" that follows (owner, 2026-09-28).
@@ -3835,6 +3854,7 @@ export class Room implements DurableObject {
     let fee = 0;
     let signature: string | null = null;
     let draw: "pending" | undefined;
+    let paying: Promise<SettleReply | null> | undefined;
     if (this.mode === "pool" && this.matchId) {
       const wallets = ranking.map((r) => this.seats[r.slot].wallet).filter((w): w is string => !!w);
       const now = Date.now();
@@ -3869,7 +3889,23 @@ export class Room implements DurableObject {
       // Do not freeze a scoreless board while individual refunds land.
       // The persisted alarm retries partial refunds after a restart.
       if (job.draw) draw = "pending";
-      const r = job.draw ? null : await this.pay(job);
+      // A slow settlement must not hold the frozen board hostage. Keep the
+      // original request alive, and never retry merely because the UI is due.
+      let r: SettleReply | null = null;
+      if (!job.draw) {
+        paying = this.pay(job);
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+          r = await Promise.race([
+            paying,
+            new Promise<null>((resolve) => {
+              timer = setTimeout(() => resolve(null), Math.max(0, 1500 - (Date.now() - now)));
+            }),
+          ]);
+        } finally {
+          if (timer !== undefined) clearTimeout(timer);
+        }
+      }
       if (r) {
         pool = r.pool;
         fee = r.fee;
@@ -3883,6 +3919,7 @@ export class Room implements DurableObject {
       // shows as PAYOUT PENDING, and the room keeps trying (see pay()).
     }
     this.broadcast({ type: "end", ranking, pool, fee, matchId: this.matchId, signature, draw });
+    if (paying) await paying;
     if (draw) {
       const refund = await this.state.storage.get<PayJob>(PAY_KEY);
       if (refund?.draw) await this.pay(refund);

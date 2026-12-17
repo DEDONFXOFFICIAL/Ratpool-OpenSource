@@ -15,6 +15,7 @@ import { purchaseMemo, STORE_PRICES } from "./prices";
 import { checkEscrowTx, checkReferralTx, checkTransferTx, TxRefused } from "./txCheck";
 import { buyDetail, leaveDetail, proveWalletRequest, sendDetail, type WalletAction, type WalletProof } from "@/chain/walletRequest";
 import type { EconomyService, EscrowReceipt, SettleOptions } from "./EconomyService";
+import { watchEntry } from "../chain/entryConfirmation";
 
 /**
  * The money, on chain.
@@ -368,7 +369,7 @@ export class ChainEconomy implements EconomyService {
     const tx = Transaction.from(Uint8Array.from(atob(r.tx), (c) => c.charCodeAt(0)));
     const want = { id, owner: this.owner, ownerAta: this.ata() };
     checkEscrowTx(tx, action === "join" ? { ...want, action, entry: entry! } : { ...want, action });
-    await this.send(tx, r);
+    await this.send(tx, r, undefined, action === "join");
   }
 
   /** This request, signed by the wallet it names (no prompt): see walletRequest.ts. */
@@ -459,6 +460,7 @@ export class ChainEconomy implements EconomyService {
     tx: Transaction,
     { blockhash, lastValidBlockHeight }: { blockhash: string; lastValidBlockHeight: number },
     onSent?: (signature: string) => void,
+    entry = false,
   ): Promise<string> {
     let signature: string;
     // The transaction's id before it is sent: the platform signed first, as
@@ -494,10 +496,12 @@ export class ChainEconomy implements EconomyService {
     const abort = new AbortController();
     const stop = setTimeout(() => abort.abort(), 90_000);
     try {
-      res = await this.connection.confirmTransaction(
+      const normal = this.connection.confirmTransaction(
         { signature, blockhash, lastValidBlockHeight, abortSignal: abort.signal },
         "confirmed",
       );
+      res = await (entry ? watchEntry(this.connection, signature, normal, abort.signal) : normal);
+      if (entry) abort.abort();
     } catch {
       // No answer is not a failure. A payment that landed while its answer
       // was lost used to be reported as failed, and sent again on the retry
@@ -755,13 +759,13 @@ export class ChainEconomy implements EconomyService {
   /** The match exists and its entry is the tier's; a new match may take a moment to show. */
   private async requireEntry(id: bigint, tier: PriceTier) {
     const program = escrowProgram(this.connection, this.wallet);
-    for (let i = 0; i < 4; i++) {
+    for (const delay of [0, 300, 700, 1300, 2100]) {
+      if (delay) await new Promise((r) => setTimeout(r, delay));
       const m = await program.account.match.fetchNullable(matchPda(id)).catch(() => null);
       if (m) {
         if (BigInt(m.entry.toString()) !== toBaseUnits(tier.entry)) throw new TxRefused("the match's entry is not the pool's");
         return m;
       }
-      await new Promise((r) => setTimeout(r, 800 * (i + 1)));
     }
     throw new TxRefused("the match could not be read");
   }

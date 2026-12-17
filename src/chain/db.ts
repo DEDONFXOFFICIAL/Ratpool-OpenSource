@@ -289,15 +289,16 @@ export async function fetchMatchState(matchId: string): Promise<string | null> {
 
 export async function fetchMatchBoard(
   matchId: string,
+  includeNames = true,
 ): Promise<{ wallet: string; name: string; rank: number; payout: number; skulls: number }[] | null> {
   const rows = await select<{ wallet: string; rank: number; payout: number; skulls: number }[]>(
     `results?match_id=eq.${encodeURIComponent(matchId)}&select=wallet,rank,payout,skulls&order=rank.asc`,
   );
   if (!rows || rows.length === 0) return null;
   const wallets = rows.map((r) => r.wallet);
-  const names = await select<{ wallet: string; name: string }[]>(
+  const names = includeNames ? await select<{ wallet: string; name: string }[]>(
     `profiles?wallet=in.(${wallets.map(encodeURIComponent).join(",")})&select=wallet,name`,
-  );
+  ) : null;
   const byWallet = new Map((names ?? []).map((p) => [p.wallet, p.name]));
   return rows.map((r) => ({
     wallet: r.wallet,
