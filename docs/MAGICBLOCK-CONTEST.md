@@ -83,6 +83,20 @@ The next local binary, `f9fa9e22f7a67304e39006eeb9a74ff01bcd07d60a71f3f8ca1a7fd7
 
 On the first run with packed statistics, the local rollup sent a 1,060-byte transaction. The finalized Solana account matched all 40 wallets, health values, scores, ranked indices, Skulls, seven proposed amounts and the fee. The local validator pruned the opening transaction before the final history check. This run establishes the returned game state only. The median observed batch confirmation was 172 ms, the 95th percentile was 1,274 ms and the maximum was 25,651 ms. The validators were sharing a resource-constrained development machine. These are not phone-to-phone latency measurements.
 
+### Verified ten-minute return on local validators
+
+On 17 December a fresh local ledger retained the entire session. Both the opening delegation and the later return were confirmed in finalized history. The same packed program returned a 1,059-byte transaction. The verifier checked all 40 ordered wallets and the full terminal state.
+
+| Check | Observed result |
+| --- | --- |
+| Inputs | 599 batches of 40 positions and a tick, then 20 damage events. 24,579 events in total. |
+| Highest score | 1,525 zone points and 33 elimination points for a total of 1,558. |
+| Synthetic pool of 40 | Proposed awards of 8, 7.2, 6.4, 4.8, 4, 3.2 and 2.4, plus a fee of 4. No tokens transferred. |
+| Batch confirmation | Median 153 ms, 95th percentile 972 ms, maximum 24,423 ms. Eleven of 600 exceeded five seconds. |
+| Finalized readback | 15,069 ms from the finish request. This includes base-chain finality and RPC polling. |
+
+The full-room run used the two-zone fixture. The separate Sewer tests on the same binary matched 179 room ticks and reached 131,404 compute units at peak for a 40-seat record in LiteSVM. Both tests used scripted inputs. The five-second target for user-visible confirmation remains unproven. The public Explorer links above cover the three Devnet duels only.
+
 After building the contest, run these checks from the repository root. The capacity script uses the existing escrow workspace's pinned LiteSVM dependencies in a temporary directory and requires an offline Cargo cache. Use Node 24 with TypeScript support and the installed game dependencies. For split Windows and Linux environments, pass a fresh output filename to the room test and set `RATPOOL_ROOM_TRACE` to the resulting file in Linux.
 
 ```sh

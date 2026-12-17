@@ -144,6 +144,8 @@ In a separate Solana Devnet duel, two scripted clients sent actions to a test ro
 
 Three further [scripted Devnet contests](docs/MAGICBLOCK-CONTEST.md) used a MagicBlock Ephemeral Rollup to compute scores, rankings and proposed payouts or refunds. All three accounts returned to Solana. Verify the results with `node magicblock/verify-contests.mjs`. No tokens moved in this experiment.
 
+A [ten-minute test with 40 scripted players](docs/MAGICBLOCK-CONTEST.md#verified-ten-minute-return-on-local-validators) processed 24,579 events on local validators. Packing the changing statistics let the complete result return to Solana with every wallet intact. Final verification took 15.1 seconds, above the five-second target.
+
 In live pools the Cloudflare room server scores matches and signs results. Solana escrow handles test USDC. The rollup has no authority over standings, deposits, payouts, refunds or Skulls. Free Play runs locally.
 
 [Read the test report and inspect the two transactions](site/blog/2026-12-15-magicblock-duel.md). This checkout includes the programs, public receipts and read-only verifier. Private signing and deployment tools are excluded.
