@@ -1,5 +1,6 @@
 // Comparison harness only. Receives accepted room facts, never client messages,
 // scores or payout instructions. Network delivery runs outside the room loop.
+import { RECORD } from "./contest-outbox.mjs";
 import { matchSecondsFor } from "../src/state/poolClock.ts";
 
 function check(ok, message) {
@@ -8,10 +9,10 @@ function check(ok, message) {
 
 // Anchor record(first: u64, inputs: Vec<Input>). Keep the bytes portable to a
 // Durable Object. The compiled program consumes these exact bytes in capacity.rs.
-function encode(first, events) {
+function encode(first, events, discriminator) {
   const bytes = new Uint8Array(20 + 18 * events.length);
   const view = new DataView(bytes.buffer);
-  bytes.set([222, 57, 201, 216, 199, 90, 247, 136]);
+  bytes.set(discriminator);
   view.setBigUint64(8, BigInt(first), true);
   view.setUint32(16, events.length, true);
   let i = 20;
@@ -52,7 +53,7 @@ export function roomContest(queue, { toChain, start, deadline, initial }) {
   const positions = new Map();
   let seq = 0, last = 0, ticks = 0, zone = initial, rotate = 42000, closed = false;
   function append(events) {
-    queue.append(encode(seq + 1, events));
+    queue.append(encode(seq + 1, events, queue.discriminator ?? RECORD));
     seq += events.length;
   }
   function flush(tick) {
@@ -66,7 +67,7 @@ export function roomContest(queue, { toChain, start, deadline, initial }) {
     // Never finalize an incomplete journal after invalid input or storage loss.
     closed = true;
     const ms = e.at - start;
-    check(Number.isSafeInteger(ms) && ms >= last && e.at <= deadline, "event time");
+    check(Number.isSafeInteger(e.at) && Number.isSafeInteger(ms) && ms >= last && e.at <= deadline, "event time");
     last = ms;
     if (e.type === "finish") {
       check(e.at === deadline && ticks === ms / 1000 - 1, "incomplete clock");

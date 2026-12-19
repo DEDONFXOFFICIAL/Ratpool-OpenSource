@@ -2786,3 +2786,53 @@ fn only_a_signed_dynamic_draw_unlocks_immediate_refunds() {
     assert_eq!(w.balance(&w.fee_ata), 0);
     assert_eq!(w.balance(&w.vault_pda(505)), 0);
 }
+
+// Migration baseline only. A test fixture keeps the existing account layout
+// and changes its version tag. This does not create a new settlement path.
+#[test]
+fn unsupported_match_versions_exclude_both_room_verdicts_and_preserve_timeout_claims() {
+    for version in [DYNAMIC_VERSION + 1, u8::MAX] {
+        let id = 506;
+        let mut w = World::new();
+        w.initialize(2).unwrap();
+        w.set_policy(&PODIUM_SHARES).unwrap();
+        w.update_config(Some(1_000), None).unwrap();
+        let players = started(&mut w, id, 2);
+        let podium = [(players[0].0.pubkey(), players[0].1)];
+        let authority = w.authority.insecure_clone();
+        let draw = w.settle_signed_ix(id, &authority.pubkey(), &w.fee_ata, &[], &[]);
+        let mut message = w.settle_message(id, &[]);
+        message[..REFUND_DOMAIN.len()].copy_from_slice(REFUND_DOMAIN);
+        let signed_draw = ed25519_ix(&w.room, &message);
+
+        let account = w.match_pda(id);
+        let mut fixture = w.svm.get_account(&account).unwrap();
+        assert_eq!(fixture.data[8], DYNAMIC_VERSION);
+        fixture.data[8] = version;
+        w.svm.set_account(account, fixture.clone()).unwrap();
+        assert_eq!(w.get_match(id).unwrap().economy_version, version);
+
+        expect_err(w.settle(id, &podium), "BadPayoutPolicy");
+        expect_err(w.send_all(&[signed_draw, draw], &[&authority]), "BadRanking");
+        expect_err(w.claim_refund(id, &players[0].1), "RefundNotOpen");
+        assert_eq!(w.svm.get_account(&account).unwrap().data, fixture.data);
+        assert_eq!(w.balance(&w.vault_pda(id)), 2 * USDC);
+        assert_eq!(w.balance(&w.fee_ata), 0);
+
+        // Timeout stays available to each original staker exactly once.
+        let deadline = w.get_match(id).unwrap().refund_after;
+        let now = w.svm.get_sysvar::<Clock>().unix_timestamp;
+        w.advance_clock(deadline - now);
+        w.claim_refund(id, &players[0].1).unwrap();
+        assert_eq!(w.balance(&w.vault_pda(id)), USDC);
+        expect_err(w.claim_refund(id, &players[0].1), "NotAStaker");
+        expect_err(w.settle(id, &podium), "DeadlineExpired");
+        w.claim_refund(id, &players[1].1).unwrap();
+        for (_, ata) in players {
+            assert_eq!(w.balance(&ata), 5 * USDC);
+        }
+        assert_eq!(w.balance(&w.vault_pda(id)), 0);
+        assert_eq!(w.balance(&w.fee_ata), 0);
+        w.close_match(id).unwrap();
+    }
+}

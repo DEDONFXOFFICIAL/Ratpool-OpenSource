@@ -4,7 +4,8 @@ import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { ARENA_SEWER } from "../src/arena/arenas.ts";
 import { roomContest } from "../magicblock/room-contest.mjs";
-import { ContestOutbox } from "../magicblock/contest-outbox.mjs";
+import { collectionSession } from "../magicblock/collection-session.mjs";
+import { ContestOutbox, RECORD_COLLECTION } from "../magicblock/contest-outbox.mjs";
 import { openContestStorage } from "../magicblock/local-contest-storage.mjs";
 
 const require = createRequire(import.meta.url);
@@ -19,6 +20,10 @@ const start = 1800000000000, deadline = start + 180000;
 // Reverse room order deliberately. Compare in the order used by the program.
 const config = { start, deadline, initial: 16, toChain: [1, 0] };
 const queue = new ContestOutbox(storage, "comparison", 256);
+const identity = { ...config, address: "12".repeat(32), context: "34".repeat(32) };
+const open = () => collectionSession(storage, identity, () => assert.fail("offline"), 256);
+let session = open();
+const bound = new ContestOutbox(storage, identity.address, 256, RECORD_COLLECTION);
 const noop = () => {};
 const original = Date.now;
 let at = start;
@@ -44,6 +49,7 @@ try {
   const accept = roomContest(queue, config);
   const observe = e => {
     trace.push(e);
+    session.ingest(trace.length, [e]);
     return accept(e);
   };
   room.healthObserver = observe;
@@ -73,12 +79,16 @@ try {
         observe({ type: "position", slot: seat.slot, x, y, at });
       }
     }
+    if (second === 90) session = open(); // recover unflushed positions
     at += 250;
     room.tick();
     observe({ type: "tick", zone: room.zoneIdx, at });
     const end = queue.progress().appended;
     while (next <= end) {
       const item = queue.lookup(next);
+      const other = Buffer.from(bound.lookup(next).payload);
+      assert.deepEqual([...other.subarray(0, 8)], [...RECORD_COLLECTION]);
+      assert.deepEqual(other.subarray(8), Buffer.from(item.payload).subarray(8));
       const fields = [second, Buffer.from(item.payload).toString("hex")];
       if (item.last_seq === end) fields.push(seats[1].score, seats[0].score,
         Math.round(seats[1].hp * 1000), Math.round(seats[0].hp * 1000));
@@ -89,6 +99,8 @@ try {
   assert.equal(observe({ type: "finish", at: deadline }), next - 1);
   assert.deepEqual(trace.filter(e => ["damage","heal","respawn"].includes(e.type))
     .map(e => e.type), ["damage","respawn","damage","heal"]);
+  assert.equal(open().progress().final, next - 1);
+  assert.throws(() => session.finishSequence(), /incomplete/);
   const recovered = roomContest(queue, config);
   for (const e of trace) recovered(e);
   assert.throws(() => recovered(trace.at(-1)), /closed/);

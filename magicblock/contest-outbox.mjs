@@ -1,6 +1,7 @@
 // One durable journal per contest. The caller owns signing and RPC validation.
 // Input is the exact Borsh-encoded record instruction, never a ranking.
-const RECORD = [222, 57, 201, 216, 199, 90, 247, 136];
+export const RECORD = Object.freeze([222, 57, 201, 216, 199, 90, 247, 136]);
+export const RECORD_COLLECTION = Object.freeze([135, 171, 37, 16, 147, 185, 54, 10]);
 function requireState(ok, reason) {
   if (!ok) throw new Error(reason);
 }
@@ -12,9 +13,11 @@ function same(a, b) {
 export class ContestOutbox {
   // storage supplies SQL exec and synchronous transactions, as in a SQLite
   // Durable Object. Persist the room input and enqueue in the same transaction.
-  constructor(storage, contest, maxPending = 128) {
+  constructor(storage, contest, maxPending = 128, discriminator = RECORD) {
     requireState(typeof contest === "string" && contest.length > 0 && contest.length <= 128, "contest");
     requireState(Number.isSafeInteger(maxPending) && maxPending > 0, "limit");
+    requireState(discriminator === RECORD || discriminator === RECORD_COLLECTION, "record type");
+    this.discriminator = discriminator;
     this.storage = storage;
     this.contest = contest;
     this.maxPending = maxPending;
@@ -46,7 +49,7 @@ export class ContestOutbox {
   append(input) {
     const data = new Uint8Array(input);
     requireState(data.length > 20 && data.length <= 1024 &&
-      RECORD.every((value,i) => data[i] === value), "record instruction");
+      this.discriminator.every((value,i) => data[i] === value), "record instruction");
     const view = new DataView(data.buffer);
     const first = Number(view.getBigUint64(8, true));
     const count = view.getUint32(16, true);
@@ -115,7 +118,7 @@ export async function deliverRecord(queue, payload, transport) {
     queue.signed(first, payload, signature);
     requireState(await prepared.send() === signature, "unexpected signature");
   }
-  requireState(await transport.confirm(signature) !== false, "confirmation pending");
+  requireState(await transport.confirm(signature) === true, "confirmation pending");
   queue.acknowledge({ contest: queue.contest, first, last, payload, signature });
   return signature;
 }

@@ -79,9 +79,11 @@ try {
   await assert.rejects(deliverRecord(new ContestOutbox(store,"room-C"), batch, mock), /dropped response/);
   const resumed = new ContestOutbox(reopen(),"room-C");
   let polls = 0;
+  await assert.rejects(deliverRecord(resumed,batch,{confirm: async () => undefined}),/confirmation pending/);
+  assert.equal(resumed.progress().acknowledged,0);
   const noResend = {
     prepare:async () => assert.fail("must not sign twice"),
-    confirm:async sig => { assert.equal(sig,"tx-sent"); polls++; }
+    confirm:async sig => { assert.equal(sig,"tx-sent"); polls++; return true; }
   };
   await assert.rejects(deliverRecord(resumed,frame(2,2).payload,noResend),/earlier batch pending/);
   assert.equal(await deliverRecord(resumed,batch,noResend),"tx-sent");

@@ -21,4 +21,16 @@ if [[ -z "${RATPOOL_ROOM_TRACE:-}" ]]; then
 fi
 test -s "$RATPOOL_ROOM_TRACE"
 sha256sum "$RATPOOL_CONTEST_SO"
+if [[ -n "${RATPOOL_DELEGATION_SO:-}" ]]; then
+  test -s "$RATPOOL_DELEGATION_SO"
+  sha256sum "$RATPOOL_DELEGATION_SO"
+  export RATPOOL_COLLECTION_FIXTURES="$stage/collections"
+  mkdir "$RATPOOL_COLLECTION_FIXTURES"
+else
+  unset RATPOOL_DELEGATION_SO RATPOOL_COLLECTION_FIXTURES
+  echo "Skipping delegation and active collection tests. Set RATPOOL_DELEGATION_SO to enable them."
+fi
 cargo test --offline --locked --manifest-path "$stage/Cargo.toml" -p ratpool-escrow --test capacity -- --nocapture
+if [[ -n "${RATPOOL_DELEGATION_SO:-}" ]]; then
+  node --experimental-strip-types magicblock/test-active-collection.mjs
+fi

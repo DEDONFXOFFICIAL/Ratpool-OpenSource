@@ -108,7 +108,13 @@ node --experimental-strip-types scripts/test-contest-map.mjs
 node --experimental-strip-types magicblock/test-collected-roster.mjs
 ```
 
-## Remaining limits
+## Collected roster comparison
+
+19 December 2026. The local comparison program binds the collected v7 escrow account, ordered roster and vault to a separate delegated collection. The reference traces use synthetic Room inputs and a reversed seat mapping. The public checkout uses an example escrow address. No production transaction or new Devnet submission is part of this check.
+
+With the deployment-address candidate on local Solana and MagicBlock, the ranked and scoreless traces first finalized after 534 and 537 facts. The abort had no prize or fee. A timeout after 465 of 599 full-room ticks prevented a complete comparison. A second run reached the expected duel receipts, but the stricter finalized snapshot reader rejected the clock. The next run must confirm the new bounded wait for the base clock and pass the full ten-minute comparison. The five-second confirmation target remains open.
+
+## Remaining limits of the original demonstration
 
 The signer selects the accepted event stream. The proof does not establish that every real-world player action was valid or delivered. The new program does not authenticate a collected escrow roster or enforce where every instruction ran. The demonstration uses a dedicated runner to delegate and submit to the rollup endpoint. A public receipt verifies the final state and account history, not all intermediate inputs.
 

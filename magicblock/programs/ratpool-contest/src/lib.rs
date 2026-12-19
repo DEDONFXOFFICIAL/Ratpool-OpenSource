@@ -1,6 +1,7 @@
-//! Blitz demonstration only. Synthetic seats, no escrow inputs, no token CPI.
-//! The initiating signer is the source of accepted facts. Never pay this result.
+//! Isolated M3 contests. Neither synthetic nor v7 comparison results can authorize payments.
+mod collection;
 use anchor_lang::prelude::*;
+use collection::*;
 use ephemeral_rollups_sdk::ephem::FoldableIntentBuilder;
 mod sewer;
 #[cfg(test)]
@@ -69,6 +70,88 @@ fn now() -> Result<i64> {
 #[program]
 pub mod ratpool_contest {
     use super::*;
+
+    pub fn bind_collection(
+        ctx: Context<BindCollection>,
+        id: u64,
+        collected_at: i64,
+        validator: Pubkey,
+        initial: u8,
+    ) -> Result<()> {
+        let _ = (id, collected_at); // checked by the account constraints
+        Collection::bind(ctx.accounts, validator, initial, now()?)
+    }
+
+    pub fn delegate_collection(ctx: Context<DelegateCollection>, collected_at: i64) -> Result<()> {
+        let a = ctx.accounts;
+        let source = a.source.key();
+        let validator = {
+            let mut data = a.collection.try_borrow_mut_data()?;
+            let mut c = Collection::try_deserialize(&mut data.as_ref())?;
+            c.authorize(a.delivery.key())?;
+            require!(
+                !c.delegated
+                    && c.game.phase == SEALED
+                    && c.source == source
+                    && c.collected_at == collected_at,
+                Fault::Phase
+            );
+            require!(
+                now()? < collection::latest_start(c.refund_after, c.game.count, c.game.entry)?,
+                Fault::Time
+            );
+            c.delegated = true;
+            c.try_serialize(&mut &mut data[..])?;
+            c.game.validator
+        };
+        a.delegate_collection(
+            &a.delivery,
+            &[COLLECTION, source.as_ref(), &collected_at.to_le_bytes()],
+            DelegateConfig {
+                validator: Some(validator),
+                ..Default::default()
+            },
+        )?;
+        Ok(())
+    }
+
+    pub fn begin_collection(ctx: Context<PlayCollection>) -> Result<()> {
+        let c = &mut ctx.accounts.collection;
+        c.authorize(ctx.accounts.delivery.key())?;
+        let key = c.key();
+        c.begin(key, now()?)
+    }
+
+    pub fn record_collection(
+        ctx: Context<PlayCollection>,
+        first: u64,
+        inputs: Vec<Input>,
+    ) -> Result<()> {
+        let c = &mut ctx.accounts.collection;
+        let key = c.key();
+        c.authorize(ctx.accounts.delivery.key())?;
+        c.game.record(key, first, inputs, now()?)
+    }
+
+    pub fn finish_collection(ctx: Context<ReturnCollection>, last: u64) -> Result<()> {
+        let a = ctx.accounts;
+        let c = &mut a.collection;
+        let key = c.key();
+        c.authorize(a.delivery.key())?;
+        let t = now()?;
+        require!(t / 1000 < c.refund_after, Fault::Time);
+        c.game.finish(key, last, t)?;
+        return_collection(a)
+    }
+
+    pub fn abort_collection(ctx: Context<ReturnCollection>) -> Result<()> {
+        let a = ctx.accounts;
+        let c = &mut a.collection;
+        c.authorize(a.delivery.key())?;
+        require!(matches!(c.game.phase, SEALED | RUNNING), Fault::Phase);
+        c.game.phase = ABORTED;
+        return_collection(a)
+    }
 
     pub fn create(
         ctx: Context<Create>,
@@ -166,6 +249,25 @@ pub mod ratpool_contest {
 
         return_to_base(ctx.accounts)
     }
+}
+
+fn return_collection(a: &mut ReturnCollection) -> Result<()> {
+    a.collection.game.pack_receipt()?;
+    // Anchor rewrites the live prefix only. Do not commit an old, variable-
+    // length checkpoint in the padding after the compact final record.
+    a.collection
+        .to_account_info()
+        .try_borrow_mut_data()?
+        .fill(0);
+    a.collection.exit(&crate::ID)?;
+    MagicIntentBundleBuilder::new(
+        a.delivery.to_account_info(),
+        a.magic_context.to_account_info(),
+        a.magic_program.to_account_info(),
+    )
+    .commit_and_undelegate(&[a.collection.to_account_info()])
+    .build_and_invoke()?;
+    Ok(())
 }
 
 fn return_to_base(a: &mut ReturnContest) -> Result<()> {
@@ -476,4 +578,6 @@ pub enum Fault {
     Event,
     #[msg("Clock, final sequence or ticks incomplete.")]
     Incomplete,
+    #[msg("Escrow vault does not match the collection.")]
+    Vault,
 }
