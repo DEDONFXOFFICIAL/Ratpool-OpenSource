@@ -1,6 +1,8 @@
 # RatPool • Competitive scoring on MagicBlock
 
-16 December 2026 · Solana Blitz v11 · isolated Devnet experiment
+16–19 December 2026 · Solana Blitz v11 · Devnet experiments and isolated validator tests
+
+[Where MagicBlock fits in a match](../magicblock/README.md) · [Latest signed match measurements](#signed-multiplayer-tests-on-isolated-validators)
 
 ## What changed
 
@@ -108,8 +110,32 @@ node --experimental-strip-types scripts/test-contest-map.mjs
 node --experimental-strip-types magicblock/test-collected-roster.mjs
 ```
 
+## Signed multiplayer tests on isolated validators
+
+**19 December 2026.** Two scripted wallets signed separate challenges, entered a three-minute match and each staked one synthetic token. They joined escrow in the opposite order from their room seats. The room rejected a mismatched admission and a duplicate hit. The contest on the MagicBlock Ephemeral Rollup processed all 179 gameplay ticks and returned a ranked result to Solana.
+
+The settlement service checked the finalized result against the match, roster and clock. Solana escrow paid 1.8 test tokens to the winner and 0.2 to the fee wallet. The winner received four Skulls. After the match and vault closed, retrying settlement returned the original receipt. Balances and standings stayed unchanged. Both runs passed.
+
+### Timing from the match deadline
+
+| Milestone | First run | Second run |
+| --- | ---: | ---: |
+| MagicBlock confirmed the finish | 0.515 s | 0.512 s |
+| Both web clients received the finish notice | Unmeasured | 0.513 s |
+| Solana account returned at confirmed commitment | 0.899 s | 0.907 s |
+| Finalized outcome passed validation | 15.032 s | 15.191 s |
+| Ranking received | 16.534 s | 15.291 s |
+| Finalized payout recorded | 29.036 s | 29.310 s |
+| Web query read the completed record | Unmeasured | 29.328 s |
+
+The first run timed the first ranking delivery. The second timed delivery to both clients. The room now sends the finalized board while payment is pending. The delay after ranking verification fell from 1.502 s to 0.100 s. The early finish message confirms only that MagicBlock accepted the finish. **The five-second target for final verification remains open.**
+
+These are individual measurements on a local Solana and MagicBlock validator pair with scripted WebSocket clients, an in-process room and API, and a disposable database. The web query measures a read after recording. It excludes browser rendering and the normal polling interval. These runs did not involve production funds or public Devnet transactions.
+
+Separate program tests covered a scoreless match with both stakes returned and a ten-minute, 40-seat match with seven winners and a platform fee. They used direct program calls. A full 40-client signed match remains to be tested.
+
 ## Remaining limits
 
-The signer selects the accepted event stream. The proof does not establish that every real-world player action was valid or delivered. The new program does not authenticate a collected escrow roster or enforce where every instruction ran. The demonstration uses a dedicated runner to delegate and submit to the rollup endpoint. A public receipt verifies the final state and account history, not all intermediate inputs.
+The signer selects the accepted event stream. The proof does not establish that every real-world player action was valid or delivered. The original Devnet demonstration does not authenticate a collected escrow roster or enforce where every instruction ran. The demonstration uses a dedicated runner to delegate and submit to the rollup endpoint. A public receipt verifies the final state and account history, not all intermediate inputs.
 
-Before live rollout, bind the paid roster and trusted authority, profile full matches under realistic traffic and outages, test event recovery, enforce the returned result inside a versioned escrow path, integrate the clients and reconcile receipts. Keep the original room authority for existing pools until that transition passes review.
+Before live rollout, test signed full-capacity rooms, reconnects and interrupted payments on hosted infrastructure. Verify the experience on player devices and independently review the escrow transition. Existing pools must finish under the rules they started with.

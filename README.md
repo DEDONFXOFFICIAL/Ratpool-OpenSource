@@ -140,15 +140,18 @@ Match score decides finishing order. **Skulls** track progression across matches
 
 ## Where RatPool uses MagicBlock
 
-In a separate Solana Devnet duel, two scripted clients sent actions to a test room. A RatPool program on a MagicBlock Ephemeral Rollup tracked seven accepted health changes, including one after a reconnect. All seven matched. The account returned to Solana. One confirmation took 13.8 seconds, so the next step is testing delivery under load.
+**Live pools still use the Cloudflare room server for scoring and Solana escrow for settlement.** Free Play runs locally. RatPool is testing a competitive mode in which a program on a MagicBlock Ephemeral Rollup processes accepted gameplay events and computes the result.
 
-Three further [scripted Devnet contests](docs/MAGICBLOCK-CONTEST.md) used a MagicBlock Ephemeral Rollup to compute scores, rankings and proposed payouts or refunds. All three accounts returned to Solana. Verify the results with `node magicblock/verify-contests.mjs`. No tokens moved in this experiment.
+| Stage | What RatPool tests | Public material |
+| --- | --- | --- |
+| Before play | Check the collected roster, map room seats to wallets and delegate the contest account | [Integration guide](magicblock/README.md) |
+| During play | Apply hits, health changes, respawns, streaks, zone control and the match clock | [Contest program](magicblock/programs/ratpool-contest/src/lib.rs) |
+| At the whistle | Compute scores, ranking, prize shares and Skulls, or identify a scoreless draw | [Competition rules](magicblock/rules/src/lib.rs) |
+| After play | Return the result to Solana and verify it. In the settlement test, separate escrow pays the winners or returns stakes. | [Evidence and limits](docs/MAGICBLOCK-CONTEST.md) |
 
-A [ten-minute test with 40 scripted players](docs/MAGICBLOCK-CONTEST.md#verified-ten-minute-return-on-local-validators) processed 24,579 events on local validators. Packing the changing statistics let the complete result return to Solana with every wallet intact. Final verification took 15.1 seconds, above the five-second target.
+**19 December 2026.** Two signed, three-minute matches passed on isolated validators using test tokens. In the latest run both scripted web clients received the finish notice in **0.513 s**. The result finalized in **15.191 s** and the web reader saw the completed payout in **29.328 s**. The five-second final verification target remains open. [See the timing breakdown](docs/MAGICBLOCK-CONTEST.md#signed-multiplayer-tests-on-isolated-validators).
 
-In live pools the Cloudflare room server scores matches and signs results. Solana escrow handles test USDC. The rollup has no authority over standings, deposits, payouts, refunds or Skulls. Free Play runs locally.
-
-[Read the test report and inspect the two transactions](site/blog/2026-12-15-magicblock-duel.md). This checkout includes the programs, public receipts and read-only verifier. Private signing and deployment tools are excluded.
+The public [health duel](site/blog/2026-12-15-magicblock-duel.md) and [three Devnet contests](docs/MAGICBLOCK-CONTEST.md#finalized-devnet-evidence) have separate receipts. Run `node magicblock/verify-contests.mjs` to inspect the Devnet contests without a wallet. The newer local payout tests used disposable accounts and have no public Devnet transactions.
 
 ## Architecture
 
@@ -173,13 +176,13 @@ flowchart TD
     end
 ```
 
-### Planned competitive match flow
+### Competitive match flow under test
 
-In this design, Cloudflare validates and orders player actions. A RatPool program on MagicBlock makes every competitive decision. The escrow program checks the returned result against the collected roster before paying anyone. **The live game has not switched to this flow.**
+In the isolated tests, the room validates and orders player actions. A RatPool program on MagicBlock computes the competitive outcome. The escrow program checks the returned result against the collected roster before paying anyone. **The live game has not switched to this flow.**
 
 ```mermaid
 flowchart TD
-    Player["Web and Android"] <-->|Controls and movement| Room["Cloudflare - networking, NPCs and input checks"]
+    Player["Scripted web clients"] <-->|Controls and movement| Room["Cloudflare - networking, NPCs and input checks"]
     Room -->|Ordered actions| ER["MagicBlock - health, respawns, streaks, zones and timer"]
     ER -->|Confirmed state| Room
     ER --> Rank["MagicBlock - scores, ranks, prizes and Skulls"]
@@ -190,14 +193,14 @@ flowchart TD
     API --> DB["Supabase - history and stats"]
 ```
 
-The [contest source](magicblock/programs/ratpool-contest/src/lib.rs), [rules](magicblock/rules/src/lib.rs) and [public verifier](magicblock/verify-contests.mjs) cover the scripted tests. The [local capacity and recovery tests](docs/MAGICBLOCK-CONTEST.md#december-17-capacity-and-recovery-tests) exercise 40 simulated seats and interrupted delivery. Network load tests, authenticated live inputs and contract enforcement remain open. Free Play stays local.
+The [contest source](magicblock/programs/ratpool-contest/src/lib.rs), [rules](magicblock/rules/src/lib.rs) and [public verifier](magicblock/verify-contests.mjs) cover the scripted tests. The [local capacity and recovery tests](docs/MAGICBLOCK-CONTEST.md#december-17-capacity-and-recovery-tests) exercise 40 simulated seats and interrupted delivery. Hosted load, recovery under real network interruptions and release review remain open. Free Play stays local.
 
 | Component | Responsibilities | Where to read |
 | --- | --- | --- |
 | Game client | React screens, TypeScript game state, Phaser simulation, input and audio | [App](src/App.tsx) · [State](src/state/store.tsx) · [Arena](src/arena/ArenaScene.ts) |
 | Wallet and economy | Mock balances, embedded Solana wallet integration, entry approvals and transaction validation | [Wallets](src/wallet) · [Economy](src/economy) · [Chain](src/chain) |
 | Multiplayer | Matchmaking, room state, live scores, reconnects and signed results in Cloudflare Durable Objects | [Lobby](server/src/lobby.ts) · [Room](server/src/room.ts) · [Protocol](src/net/protocol.ts) |
-| MagicBlock experiments | Isolated health, scoring, ranking and reward proposals | [Programs](magicblock/programs) and [receipts](docs/MAGICBLOCK-CONTEST.md) |
+| MagicBlock experiments | [Integration guide](magicblock/README.md), isolated gameplay and reward calculations | [Programs](magicblock/programs) and [receipts](docs/MAGICBLOCK-CONTEST.md) |
 | Serverless API | Account access, sponsored transactions, purchases, match processing and recovery | [API](api) · [Match routes](api/match) |
 | Database | Profiles, purchases, match history, leaderboards, referral credits and access policies | [Schema](supabase/schema.sql) · [Migrations](supabase/migrations) |
 | Escrow | Solana accounts, stake collection, prize distribution, receipts and refund claims | [Rust source](program/programs/ratpool-escrow/src) · [Client bindings](src/chain/escrow.ts) |
