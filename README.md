@@ -149,7 +149,9 @@ Match score decides finishing order. **Skulls** track progression across matches
 | At the whistle | Compute scores, ranking, prize shares and Skulls, or identify a scoreless draw | [Competition rules](magicblock/rules/src/lib.rs) |
 | After play | Return the result to Solana and verify it. In the settlement test, separate escrow pays the winners or returns stakes. | [Evidence and limits](docs/MAGICBLOCK-CONTEST.md) |
 
-**19 December 2026.** Two signed, three-minute matches passed on isolated validators using test tokens. In the latest run both scripted web clients received the finish notice in **0.513 s**. The result finalized in **15.191 s** and the web reader saw the completed payout in **29.328 s**. The five-second final verification target remains open. [See the timing breakdown](docs/MAGICBLOCK-CONTEST.md#signed-multiplayer-tests-on-isolated-validators).
+**20 December 2026 · Multiplayer testing.** Two scripted players entered a pool through the lobby, approved test stakes and started a match on an isolated MagicBlock validator. We’re still testing reconnection and final result delivery through that route. Separate tests verified a full draw refund and recovered a payout after a restart without paying twice. The five-second verification target remains open. Live scoring and payouts are unchanged.
+
+**19 December 2026.** Two signed, three-minute matches passed on isolated validators using test tokens. In that run both scripted web clients received the finish notice in **0.513 s**. The result finalized in **15.191 s** and the web reader saw the completed payout in **29.328 s**. The five-second final verification target remains open. [See the timing breakdown](docs/MAGICBLOCK-CONTEST.md#signed-multiplayer-tests-on-isolated-validators).
 
 The public [health duel](site/blog/2026-12-15-magicblock-duel.md) and [three Devnet contests](docs/MAGICBLOCK-CONTEST.md#finalized-devnet-evidence) have separate receipts. Run `node magicblock/verify-contests.mjs` to inspect the Devnet contests without a wallet. The newer local payout tests used disposable accounts and have no public Devnet transactions.
 
