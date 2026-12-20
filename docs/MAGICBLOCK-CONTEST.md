@@ -1,5 +1,7 @@
 # RatPool • Competitive scoring on MagicBlock
 
+**Hosted v8 evidence** · [520–145 duel and finalized payout](HOSTED-RECEIPT.md). Earlier scripted runs below have separate receipts.
+
 16–20 December 2026 · Solana Blitz v11 · Devnet experiments and isolated validator tests
 
 [Where MagicBlock fits in a match](../magicblock/README.md) · [Latest signed match measurements](#signed-multiplayer-tests-on-isolated-validators)

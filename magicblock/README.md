@@ -1,5 +1,7 @@
 # Where RatPool uses MagicBlock
 
+**Hosted v8 evidence** · [520–145 duel and finalized payout](../docs/HOSTED-RECEIPT.md). Earlier scripted runs below have separate receipts.
+
 In the hosted game, Cloudflare validates and orders actions for new competitive pools. RatPool’s program on a MagicBlock Ephemeral Rollup computes the result. Solana Devnet escrow checks that result against the collected entries before distributing test tokens. This guide covers the separate public test programs and their receipts.
 
 ## Follow a match through the public source

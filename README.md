@@ -140,9 +140,10 @@ Match score decides finishing order. **Skulls** track progression across matches
 
 ## Where RatPool uses MagicBlock
 
+On 20 December 2026, two players entered hosted competitive match [1797800959253938](https://www.ratpool.xyz/receipts/?match=1797800959253938) with 1.00 test USDC each. The winner scored **520 to 145** and received **1.80 test USDC** and four Skulls. The runner-up received zero of each. The remaining 0.20 went to the fee account. No refund was due. [Reproduce the verification](docs/HOSTED-RECEIPT.md) · [Browse receipts](https://www.ratpool.xyz/receipts/)
+
 **20 December 2026 · Hosted Devnet release.** New competitive pools use RatPool’s program on a MagicBlock Ephemeral Rollup for scoring and standings. Cloudflare checks and orders actions. Solana Devnet escrow checks the returned result against the roster and handles prizes or refunds in test USDC. Free Play runs locally.
 
-The deployment checks confirmed that the game services and programs agree on the new release. A hosted match still needs to be checked from entry through the final transfer. The examples in this repository document separate tests. Their timings and receipts apply only to those runs.
 
 | Stage | What RatPool tests | Public material |
 | --- | --- | --- |

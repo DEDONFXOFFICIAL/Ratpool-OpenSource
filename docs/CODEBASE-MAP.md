@@ -228,3 +228,7 @@ Do not use this map as a substitute for reading the current implementation.
 ## Public builds
 
 See [the setup guide](../README.md) for local builds, escrow tests and database setup. The public workflow runs offline checks only.
+
+## Hosted match receipts
+
+[Proof and reproduction](HOSTED-RECEIPT.md) · Public inputs in `docs/receipts.json` and read-only checker in `magicblock/verify-receipt.mjs`.

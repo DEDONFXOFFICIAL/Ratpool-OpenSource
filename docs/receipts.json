@@ -1,0 +1,18 @@
+[
+  {
+    "number": 1,
+    "id": "1797800959253938",
+    "opened": "2026-12-20T21:09:22Z",
+    "settled": "2026-12-20T21:13:34Z",
+    "recorded": "2026-12-20T21:13:35Z",
+    "scores": [520,145],
+    "skulls": [4,0],
+    "refund": false,
+    "entry": "1.00",
+    "fee": "0.20",
+    "paid": "1.80",
+    "delegation": "4JtiP1dexZaxEYdvQ6DH4paYGHPdBDXSHs6LGzwDWmgkVs7cfggGLgaBng2Enm4wuyFK4F5vdmzD5NMA6g3BChok",
+    "result": "9HXt2gGsyYCPf1BS9mXYbCV1fnZKeVQgFfMsgFRVfDEo",
+    "settlement": "4Lep1ndxrYPkyFH1SR6B2p9EtRTGTghNrShBpRT36mhC2xHz1XH3xZ9cDJ34Xk3HJTTuC2EcaXZyahXuDDn3Eryp"
+  }
+]
