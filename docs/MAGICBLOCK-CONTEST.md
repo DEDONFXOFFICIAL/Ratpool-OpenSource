@@ -1,6 +1,6 @@
 # RatPool • Competitive scoring on MagicBlock
 
-16–19 December 2026 · Solana Blitz v11 · Devnet experiments and isolated validator tests
+16–20 December 2026 · Solana Blitz v11 · Devnet experiments and isolated validator tests
 
 [Where MagicBlock fits in a match](../magicblock/README.md) · [Latest signed match measurements](#signed-multiplayer-tests-on-isolated-validators)
 
@@ -111,6 +111,8 @@ node --experimental-strip-types magicblock/test-collected-roster.mjs
 ```
 
 ## Signed multiplayer tests on isolated validators
+
+**20 December 2026 update.** In a full room of 40 scripted clients, all clients received the verified standings within 15.04 seconds of the match deadline. The test payout was recorded after 28.90 seconds. A separate scoreless match returned both stakes. A restart during a ranked payout recovered the original payment without paying twice. These measurements come from isolated validators with test tokens. Hosted multiplayer verification remains pending.
 
 **19 December 2026.** Two scripted wallets signed separate challenges, entered a three-minute match and each staked one synthetic token. They joined escrow in the opposite order from their room seats. The room rejected a mismatched admission and a duplicate hit. The contest on the MagicBlock Ephemeral Rollup processed all 179 gameplay ticks and returned a ranked result to Solana.
 
