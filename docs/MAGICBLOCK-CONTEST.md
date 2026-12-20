@@ -8,7 +8,7 @@
 
 In the first browser experiment the rollup tracked seven health updates. This second program calculates a match result from ordered, scripted events. The signer submits gameplay facts and never supplies a winner, score, ranking, fee or prize amount. The program uses the Solana clock to establish the start, bound incoming times and prevent an early result.
 
-The contest uses a fixed two-zone test map, test identities and synthetic entry amounts. It has no token instructions, no paid-match authorization and no connection to player wallets. Live pools continue to run on Cloudflare with separate Solana escrow. The public game and Free Play do not run this experiment.
+The contest uses a fixed two-zone test map, test identities and synthetic entry amounts. It has no token instructions, no paid-match authorization and no connection to player wallets. The hosted game uses a separate integration for competitive pools. Free Play runs locally.
 
 ## How to read a result
 

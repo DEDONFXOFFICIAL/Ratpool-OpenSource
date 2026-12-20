@@ -1,6 +1,6 @@
 # Where RatPool uses MagicBlock
 
-RatPool is testing a match flow that gives both players the same verified ranking and checks the eventual payout. The program on the MagicBlock Ephemeral Rollup computes the competitive result from accepted events. A separate Solana escrow program holds and transfers the test tokens. Live pools still use the existing room server for scoring.
+In the hosted game, Cloudflare validates and orders actions for new competitive pools. RatPool’s program on a MagicBlock Ephemeral Rollup computes the result. Solana Devnet escrow checks that result against the collected entries before distributing test tokens. This guide covers the separate public test programs and their receipts.
 
 ## Follow a match through the public source
 

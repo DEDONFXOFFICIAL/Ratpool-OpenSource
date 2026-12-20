@@ -140,7 +140,9 @@ Match score decides finishing order. **Skulls** track progression across matches
 
 ## Where RatPool uses MagicBlock
 
-**Live pools still use the Cloudflare room server for scoring and Solana escrow for settlement.** Free Play runs locally. RatPool is testing a competitive mode in which a program on a MagicBlock Ephemeral Rollup processes accepted gameplay events and computes the result.
+**20 December 2026 · Hosted Devnet release.** New competitive pools use RatPool’s program on a MagicBlock Ephemeral Rollup for scoring and standings. Cloudflare checks and orders actions. Solana Devnet escrow checks the returned result against the roster and handles prizes or refunds in test USDC. Free Play runs locally.
+
+The deployment checks confirmed that the game services and programs agree on the new release. A hosted match still needs to be checked from entry through the final transfer. The examples in this repository document separate tests. Their timings and receipts apply only to those runs.
 
 | Stage | What RatPool tests | Public material |
 | --- | --- | --- |
@@ -151,7 +153,7 @@ Match score decides finishing order. **Skulls** track progression across matches
 
 **20 December 2026 · Isolated multiplayer results.** Two scripted clients played through the room server with test tokens on disposable Solana and MagicBlock validators. Both received finalized standings within 0.839 seconds of the ranked match deadline. The payout was recorded at 1.064 seconds. In a draw, one player reconnected to the same seat. Both saw the result within 0.914 seconds and the refunds were recorded at 1.343 seconds.
 
-Separate tests drove the room directly. A restart recovered a payout without paying twice, and all 40 clients in a full room received finalized standings in 2.552 seconds. These measurements apply to the isolated test run. Hosted match timing remains unverified. Live scoring and payouts are unchanged.
+Separate tests drove the room directly. A restart recovered a payout without paying twice, and all 40 clients in a full room received finalized standings in 2.552 seconds. These measurements apply to the isolated test run. Hosted match timing remains unverified.
 
 **19 December 2026.** Two signed, three-minute matches passed on isolated validators using test tokens. In that run both scripted web clients received the finish notice in **0.513 s**. The result finalized in **15.191 s** and the web reader saw the completed payout in **29.328 s**. That run missed the five-second verification target. [See the timing breakdown](docs/MAGICBLOCK-CONTEST.md#signed-multiplayer-tests-on-isolated-validators).
 
@@ -159,34 +161,13 @@ The public [health duel](site/blog/2026-12-15-magicblock-duel.md) and [three Dev
 
 ## Architecture
 
-### Live pools and the MagicBlock Devnet tests
+### Competitive pools on Devnet
 
-The solid arrows show the current game. The dashed arrows trace the separate MagicBlock tests. No live player data or tokens enter the test program.
-
-```mermaid
-flowchart TD
-    Web["Desktop browser"] --> Client["React and Phaser"]
-    Android["Android app"] --> Client
-    Client <-->|WebSocket| Room["Cloudflare rooms - movement, validation and standings"]
-    Client <-->|HTTPS| API["Vercel API"]
-    Room -->|Signed live result| API
-    Client -->|Entry approval| Escrow["Solana escrow - test USDC"]
-    API -->|Collect, settle or refund| Escrow
-    API <-->|Profiles, history and stats| DB["Supabase"]
-    subgraph Proof["Isolated Devnet tests"]
-        Fixture["Scripted match events"] -.-> ER["MagicBlock Ephemeral Rollup"]
-        ER -.->|Commit and return| Results["Solana Devnet contest account"]
-        Results -.-> Verify["Read-only result verifier"]
-    end
-```
-
-### Competitive match flow under test
-
-In the isolated tests, the room validates and orders player actions. A RatPool program on MagicBlock computes the competitive outcome. The escrow program checks the returned result against the collected roster before paying anyone. **The live game has not switched to this flow.**
+The room server determines which actions the program receives. Players still depend on the server to report events accurately. The program calculates the outcome from those events, and the escrow checks the returned result before releasing funds.
 
 ```mermaid
 flowchart TD
-    Player["Scripted web clients"] <-->|Controls and movement| Room["Cloudflare - networking, NPCs and input checks"]
+    Player["Desktop and updated Android clients"] <-->|Controls and movement| Room["Cloudflare - networking, NPCs and input checks"]
     Room -->|Ordered actions| ER["MagicBlock - health, respawns, streaks, zones and timer"]
     ER -->|Confirmed state| Room
     ER --> Rank["MagicBlock - scores, ranks, prizes and Skulls"]
@@ -197,7 +178,7 @@ flowchart TD
     API --> DB["Supabase - history and stats"]
 ```
 
-The [contest source](magicblock/programs/ratpool-contest/src/lib.rs), [rules](magicblock/rules/src/lib.rs) and [public verifier](magicblock/verify-contests.mjs) cover the scripted tests. The [local capacity and recovery tests](docs/MAGICBLOCK-CONTEST.md#december-17-capacity-and-recovery-tests) exercise 40 simulated seats and interrupted delivery. Hosted load, recovery under real network interruptions and release review remain open. Free Play stays local.
+The [contest source](magicblock/programs/ratpool-contest/src/lib.rs), [rules](magicblock/rules/src/lib.rs) and [public verifier](magicblock/verify-contests.mjs) cover the scripted tests. The [local capacity and recovery tests](docs/MAGICBLOCK-CONTEST.md#december-17-capacity-and-recovery-tests) exercise 40 simulated seats and interrupted delivery. Hosted load and recovery during network interruptions still need verification. Free Play stays local.
 
 | Component | Responsibilities | Where to read |
 | --- | --- | --- |
