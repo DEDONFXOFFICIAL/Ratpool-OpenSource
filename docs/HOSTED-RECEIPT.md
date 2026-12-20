@@ -24,3 +24,9 @@ node magicblock/verify-receipt.mjs 1797800959253938
 The script reads public finalized Devnet RPC data. It checks the delegation instructions, result address, program owner, validator, match duration and standings. The raw seats scored 145 and 520. Ranking indices [1, 0] put the second seat first. Compare the settlement token changes in six-decimal units. The vault lost 2,000,000, the winner gained 1,800,000 and the fee account gained 200,000. The match and vault accounts closed. The RatPool history rows agreed with the recorded signature, ranks, prizes and Skulls.
 
 The script checks a two-seat duel with one atomic settlement. It cannot inspect private history or phone screens. Only published IDs are supported. RPC throttling, unavailable historical data or a Devnet reset may prevent a later check. An incomplete read is inconclusive. This match does not establish hosted refund behavior, reconnect reliability, full-room latency or mainnet readiness.
+
+## Following new matches
+
+[Match Receipts](https://www.ratpool.xyz/receipts/) lists hosted v8 competitive payouts after RatPool records the finalized transfer and player awards. Completed refunds link to escrow history because claims can span several transactions. Empty rooms and pending payments are excluded. The first page checks for updates every 30 seconds while visible. Use Refresh to return to the newest 100 or paste a full match ID or payout signature. Older pages use the last match ID as the cursor.
+
+The feed uses recorded settlement history. For subsequent payouts, the browser can load the returned account from public Solana Devnet RPC. If that service is unavailable, use the transaction links. A missing score does not mean a missing payment. The standalone script and JSON in this repository preserve the independently checked first duel. They do not update with the feed or certify every new match.
