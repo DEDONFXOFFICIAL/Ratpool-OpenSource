@@ -1,5 +1,7 @@
 # RatPool Open Source
 
+**Now on the Solana dApp Store.** Search for **RatPool** on Seeker or open [RatPool downloads](https://www.ratpool.xyz/#app) on your phone. Version 0.4.8.26 (Build 70) went live on 23 December 2026. Use the original install source for updates. Competitive matches use test USDC on Solana Devnet with no cash value.
+
 [![Source checks](https://github.com/DEDONFXOFFICIAL/Ratpool-OpenSource/actions/workflows/checks.yml/badge.svg)](https://github.com/DEDONFXOFFICIAL/Ratpool-OpenSource/actions/workflows/checks.yml)
 [![Licence AGPL-3.0-only](https://img.shields.io/badge/licence-AGPL--3.0--only-blue)](LICENSE)
 
